@@ -1236,6 +1236,33 @@ async function showAdmit(x,card,kind='Admit card'){
 .qz-q{white-space:pre-wrap;font-size:1.15rem;margin:8px 0 12px}
 .qz-row{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:8px;background:var(--card);color:var(--ink)}
 .pyq{background:linear-gradient(135deg,#7a2e0e,#e07a1f);color:#fff}
+
+.qz{padding-bottom:90px}
+.qz-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--soft)}
+.qz-score{background:var(--tab);color:#17302a;border-radius:99px;padding:3px 12px}
+.qz-prog{height:8px;border-radius:9px;background:var(--line);margin:10px 0 14px;overflow:hidden}
+.qz-prog i{display:block;height:100%;background:var(--main)}
+.qz-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 14px;overflow-wrap:anywhere}
+.qz-card small{display:block;color:var(--soft)}
+.qz-card .qz-q{font-size:1.2rem;font-weight:600;line-height:1.55;margin:0 0 16px}
+#list button.qz-opt{display:flex;justify-content:flex-start;align-items:center;gap:12px;width:100%;min-height:56px;margin:10px 0 0;padding:10px 12px;text-align:left;line-height:1.45;font-weight:500;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;box-shadow:none;opacity:1}
+.qz-opt b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--main)}
+#list button.qz-opt.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+#list button.qz-opt.no{background:#c0392b;border-color:#c0392b;color:#fff}
+#list button.qz-opt.pick{border-color:var(--main)}
+.qz-note{margin-top:12px;padding:14px;border-radius:14px;background:var(--card);border-left:5px solid var(--main);scroll-margin-bottom:190px}
+.qz-note.ok{border-color:#1f8a4c}.qz-note.no{border-color:#c0392b}
+.qz-note p{margin:6px 0}.qz-note small{display:block;color:var(--soft)}
+#list button.qz-bad{display:flex;margin:14px auto 0;background:none;border:0;box-shadow:none;color:var(--soft);font-size:.85rem}
+.qz-foot{position:fixed;left:0;right:0;z-index:4;max-width:640px;margin:auto;display:flex;gap:10px;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line)}
+#list .qz-foot button{flex:1;min-height:52px}
+#list .qz-foot button.qz-go{flex:2}
+#list .qz-foot button:disabled{opacity:.4}
+.qz-time{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--soft);font-variant-numeric:tabular-nums}
+.qz-time b{font-size:1.3rem;color:var(--main)}.qz-time b.low{color:#c0392b}
+.qz-end{text-align:center}.qz-end strong{display:block;font-size:2.6rem;margin:6px 0}
+#list .qz-end button{width:100%;margin-top:12px}
+#list button.qz-row{justify-content:space-between;text-align:left;min-height:56px}
 </style>
 <script>
 /* AUTO QUIZ: saari PDF dheere-dheere scan (Gemini API), har PDF sirf ek baar, Drive backup */
@@ -1366,27 +1393,37 @@ async function qzRun(){
   qzLater(next);
 }
 // ---- Drive backup ----
+// attempt history aur adhoora quiz: phone aur cloud ko milao (naya wala jeetta hai)
+function qzMerge(remote){
+  const clr=Math.max(+get('qzclr')||0,remote.clr||0),m=new Map();
+  for(const a of [...(remote.hist||[]),...J('qzhist',[])]){const old=m.get(a.id);if(a.id>clr&&(!old||(a.u||0)>=(old.u||0)))m.set(a.id,a)}
+  const at=J('qzat',{});
+  for(const [k,v] of Object.entries(remote.at||{}))if(!at[k]||(v[5]||0)>(at[k][5]||0))at[k]=v;
+  set('qzclr',String(clr));set('qzhist',JSON.stringify([...m.values()].sort((a,b)=>b.id-a.id).slice(0,50)));set('qzat',JSON.stringify(at));
+}
+const qzTouch=()=>{qzDirty=true;set('qzpend','1')};
 function qzSync(){
   return qzSyncing||(qzSyncing=(async()=>{
     try{
       if(!get('mail')||!tok())return;
       const found=await listDrive("trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
-      let file=found[0]?.id,push=qzDirty||!file;
-      if(file&&(qzDirty||!get('qzpulled')||found[0].size!==get('qzsize'))){
-        const remote=await(await api(API+'/'+file+'?alt=media')).json().catch(()=>({src:[]}));
+      let file=found[0]?.id,push=qzDirty||!!get('qzpend')||!file;
+      if(file&&(qzDirty||get('qzpend')||!get('qzpulled')||found[0].size!==get('qzsize'))){
+        const remote=await(await api(API+'/'+file+'?alt=media')).text().then(t=>{try{return JSON.parse(t)}catch(e){return{src:[]}}});
+        qzMerge(remote);
         const mine=new Map((await qzAll()).map(r=>[r.id,r]));
         for(const r of remote.src||[]){const m=mine.get(r.id);if(!m||r.u>m.u)await qzPut(r,true);if(m&&m.u<=r.u)mine.delete(r.id)}
         if(mine.size)push=true;
         set('qzpulled','1');set('qzsize',found[0].size);
       }
       if(!push)return;
-      qzDirty=false;
+      qzDirty=false;set('qzpend','');
       try{
-        const body=JSON.stringify({v:1,src:await qzAll()});
+        const body=JSON.stringify({v:2,src:await qzAll(),hist:J('qzhist',[]),at:J('qzat',{}),clr:+get('qzclr')||0});
         if(!file)file=(await(await api(API,{method:'POST',headers:JSONH,body:JSON.stringify({name:'basta-quiz.json',parents:[await folder()],appProperties:{bastaQuiz:'1'}})})).json()).id;
         await api('https://www.googleapis.com/upload/drive/v3/files/'+file+'?uploadType=media',{method:'PATCH',headers:JSONH,body});
         set('qzsize',String(new Blob([body]).size));set('qzbk',String(Date.now()));
-      }catch(e){qzDirty=true;throw e}
+      }catch(e){qzTouch();throw e}
     }catch(e){}
   })().finally(()=>qzSyncing=null));
 }
@@ -1421,6 +1458,11 @@ async function quizHome(){
   $('top').replaceChildren(el('button','⚙️ Settings','plain',qzSettings),el('button','📋 Paste questions','plain',quizPaste));
   $('list').append(info);
   const head=t=>$('list').append(el('h2',t));
+  const all=src.flatMap(r=>r.q.map(q=>({r,q}))),w=all.filter(x=>x.q.w),k=all.filter(x=>x.q.sk&&!x.q.w);
+  head('🔁 Re-attempt');
+  if(w.length)$('list').append(qzRow('❌ Wrong questions',w.length+' Q',()=>qzPlay('Retry · Wrong','',w)));
+  if(k.length)$('list').append(qzRow('⏭ Skipped questions',k.length+' Q',()=>qzPlay('Retry · Skipped','',k)));
+  $('list').append(qzRow('📜 My attempts',J('qzhist',[]).length+'',qzHistory));
   if(full.length){
     head('📝 Full Test');
     for(const r of full.sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true})))$('list').append(qzRow(r.n,r.q.length+' Q'+(r.done?'':' · scanning'),()=>qzPlay(r.n,'f:'+r.id,r.q.map(q=>({r,q})))));
@@ -1436,40 +1478,138 @@ async function qzSubject(s){
   if(!m)return quizHome();
   $('top').replaceChildren(el('button','Back','plain',quizHome));
   const chs=[...m.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,undefined,{numeric:true})),all=chs.flatMap(c=>c[1].list);
-  const wrong=all.filter(x=>x.q.w);
+  const wrong=all.filter(x=>x.q.w||x.q.sk);
   $('list').append(qzRow('⭐ All questions',all.length+' Q',()=>qzPlay(qzSubName(s),'s:'+s,all,()=>qzSubject(s))));
-  if(wrong.length)$('list').append(qzRow('❌ Practise wrong',wrong.length+' Q',()=>qzPlay('Wrong · '+qzSubName(s),'',wrong,()=>qzSubject(s))));
+  if(wrong.length)$('list').append(qzRow('🔁 Wrong + skipped',wrong.length+' Q',()=>qzPlay('Wrong · '+qzSubName(s),'',wrong,()=>qzSubject(s))));
   for(const [k,c] of chs)$('list').append(qzRow(c.name,c.list.length+' Q',()=>qzPlay(c.name,'c:'+s+':'+k,c.list,()=>qzSubject(s))));
+}
+// ---- attempt record ----
+const qzSig=q=>q.t+q.o.join('');
+let qzChain=Promise.resolve();
+function qzMark(r,q){ // galat (w) aur skip (sk) ka nishaan database me
+  const w=q.w,sk=q.sk;
+  qzChain=qzChain.then(async()=>{const f=await qzGet(r.id),y=f?.q.find(y=>qzSig(y)===qzSig(q));if(!y)return;
+    if(w)y.w=1;else delete y.w;if(sk)y.sk=1;else delete y.sk;await qzPut(f)}).catch(()=>{});
+}
+async function qzRetry(name,refs,back){
+  const src=await qzAll(),list=[];
+  for(const [id,sig] of refs){const r=src.find(r=>r.id===id),q=r?.q.find(q=>qzSig(q)===sig);if(q)list.push({r,q})}
+  if(!list.length){say('These questions are no longer saved.');return}
+  qzPlay(name,'',list,back);
+}
+function qzHistory(){
+  screen('My attempts');$('top').replaceChildren(el('button','Back','plain',quizHome));
+  const h=J('qzhist',[]);
+  if(!h.length){$('list').append(el('p','No attempts yet. Play a quiz and it will show here.'));return}
+  for(const a of h){
+    const d=el('div','','dash'),base=a.name.replace(/^(Retry · )+/,'');
+    d.append(el('strong',a.name),el('small',new Date(a.id).toLocaleString()+(a.done?'':' · not finished')),
+      el('small','✅ '+a.right+'   ❌ '+a.wrong.length+'   ⏭ '+a.skip.length+'   of '+a.total+(a.time!=null?'   ⏱ '+Math.floor(a.time/60)+'m '+a.time%60+'s':'')));
+    const again=(label,refs)=>{if(refs.length)d.append(el('button',label+' ('+refs.length+')','plain',()=>qzRetry('Retry · '+base,refs,qzHistory)))};
+    again('Retry wrong',a.wrong);again('Retry skipped',a.skip);
+    $('list').append(d);
+  }
+  let ask=false;const clr=el('button','Clear history','plain',()=>{if(!ask){ask=true;clr.textContent='Clear for sure?';return}set('qzhist','[]');set('qzclr',String(Date.now()));qzTouch();qzSync();qzHistory()});
+  $('list').append(clr);
 }
 function qzPlay(title,key,list,back=quizHome){
   const at=J('qzat',{}),saved=key&&at[key];
-  let [i,score]=saved&&saved[0]<list.length?saved:[0,0];
+  let [i,score,picks,aid,spent]=saved&&saved[0]<list.length?saved:[0,0,{}];
+  picks=picks||{};
+  aid=aid||Date.now();spent=spent||{};
+  const LIMIT=60,used=()=>Object.values(spent).reduce((a,b)=>a+b,0),mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  let clock=0;
+  let over=false,seen=i;
+  const keep=pos=>{if(key&&!over){at[key]=[pos,score,picks,aid,spent,Date.now()];set('qzat',JSON.stringify(at));qzTouch()}};
+  const ref=x=>[x.r.id,qzSig(x.q)];
+  const wrongNow=()=>list.filter((x,n)=>n in picks&&x.q.a>=0&&picks[n]!==x.q.a);
+  const skipNow=()=>list.filter((x,n)=>!(n in picks)&&(over||n<seen));
+  const record=()=>{
+    const wrong=wrongNow(),skip=skipNow(),right=list.filter((x,n)=>n in picks&&picks[n]===x.q.a).length;
+    if(!Object.keys(picks).length&&!skip.length)return;
+    const h=J('qzhist',[]).filter(a=>a.id!==aid);
+    h.unshift({id:aid,name:title,total:list.length,right,wrong:wrong.map(ref),skip:skip.map(ref),done:over,time:used(),u:Date.now()});
+    qzTouch();
+    set('qzhist',JSON.stringify(h.slice(0,50)));
+  };
+  const go=n=>{
+    if(n>i&&!(i in picks)&&list[i]){const {r,q}=list[i];q.sk=1;qzMark(r,q)}
+    i=n;seen=Math.max(seen,i);
+    if(i<list.length){keep(i);record()}
+    else{over=true;record();if(key){at[key]=[0,0,{},0,{},Date.now()];set('qzat',JSON.stringify(at))}qzChain.then(qzSync)}
+    show();
+  };
+  const restart=()=>{score=0;picks={};spent={};aid=Date.now();over=false;seen=0;i=0;keep(0);show()};
   const show=()=>{
+    clearInterval(clock);
     screen(title);$('top').replaceChildren(el('button','Back','plain',back));
-    if(i>0&&i<list.length)$('top').append(el('button','From start','plain',()=>{i=0;score=0;show()}));
-    const c=el('div','','dash');$('list').append(c);
-    if(i>=list.length){c.append(el('strong','Score: '+score+' / '+list.filter(x=>x.q.a>=0).length),el('button','Start again','',()=>{i=0;score=0;show()}));return}
+    if(i>0&&i<list.length)$('top').append(el('button','From start','plain',restart));
+    const c=el('div','','qz');$('list').append(c);
+    if(i>=list.length){
+      const done=el('div','','qz-card qz-end');
+      done.append(el('small','Your score'),el('strong',score+' / '+list.filter(x=>x.q.a>=0).length),el('small','Skipped: '+list.filter((x,n)=>!(n in picks)).length),el('small','Time: '+mmss(used())+' / '+mmss(list.length*LIMIT)),
+        el('button','Start again','qz-go',restart),el('button','Review questions','plain',()=>go(0)));
+      const w=wrongNow(),k=skipNow(),base=title.replace(/^(Retry · )+/,'');
+      const again=(label,l)=>{if(l.length)done.append(el('button',label+' ('+l.length+')','plain',()=>qzPlay('Retry · '+base,'',l.slice(),back)))};
+      again('❌ Retry wrong',w);again('⏭ Retry skipped',k);if(w.length&&k.length)again('🔁 Retry both',[...w,...k]);
+      c.append(done);return;
+    }
     const {r,q}=list[i];
-    c.append(el('small','Question '+(i+1)+' of '+list.length+' · Score '+score),el('div',q.t,'qz-q'));
-    const btns=q.o.map((o,n)=>el('button',String.fromCharCode(65+n)+'. '+o,'qz-opt',async()=>{
-      btns.forEach(b=>b.disabled=true);
-      if(q.a<0)btns[n].classList.add('ok');else{btns[q.a].classList.add('ok');if(n===q.a){score++;delete q.w}else{btns[n].classList.add('no');q.w=1}}
-      c.append(el('p',q.a<0?'Answer not known for this question.':(n===q.a?'✅ Correct. ':'❌ Wrong. ')+(q.e||'')));
-      if(q.a>=0&&!q.k)c.append(el('small','⚠️ Answer chosen by AI. Please verify.'));
-      c.append(el('button',i+1<list.length?'Next ▶':'See score','',()=>{i++;show()}));
-      if(key){at[key]=[i+1,score];set('qzat',JSON.stringify(at))}
-      // taaza record me sirf ye nishaan likho, scan ke naye sawaal na udein
-      const fresh=await qzGet(r.id);const x=fresh?.q.find(x=>x.t===q.t&&x.o.join()===q.o.join());
-      if(x){if(q.w)x.w=1;else delete x.w;await qzPut(fresh)}
-    }));
-    c.append(...btns);
-    if(q.v===0)c.append(el('small','ℹ️ Scanned PDF: this question could not be matched with the PDF automatically.'));
-    let ask=false;const bad=el('button','🗑 Wrong question, remove','plain',async()=>{
+    const head=el('div','','qz-head'),bar=el('div','','qz-prog'),fill=el('i');
+    head.append(el('span','Question '+(i+1)+' / '+list.length),el('span','Score '+score,'qz-score'));
+    fill.style.width=(i+1)/list.length*100+'%';bar.append(fill);
+    const card=el('div','','qz-card');card.append(el('div',q.t,'qz-q'));
+    const times=el('div','','qz-time'),one=el('b'),total=el('span');times.append(one,total);
+    c.append(head,bar,times,card);
+    const paint=()=>{const left=Math.max(0,LIMIT-(spent[i]||0));one.textContent='⏱ '+mmss(left);one.className=left<=10?'low':'';total.textContent='Total left '+mmss(Math.max(0,list.length*LIMIT-used()))};
+    const next=el('button','','qz-go',()=>go(i+1));
+    const label=()=>next.textContent=i+1<list.length?(i in picks?'Next ▶':'Skip ▶'):'See score';
+    const btns=q.o.map((o,n)=>{const x=el('button','','qz-opt');x.append(el('b',String.fromCharCode(65+n)),el('span',o));return x});
+    const reveal=n=>{
+      btns.forEach(x=>x.disabled=true);
+      if(q.a<0)btns[n].classList.add('pick');else{btns[q.a]?.classList.add('ok');if(n!==q.a)btns[n]?.classList.add('no')}
+      const note=el('div','','qz-note'+(q.a<0?'':n===q.a?' ok':' no'));
+      note.append(el('strong',q.a<0?'Answer not known for this question.':n===q.a?'✅ Correct':'❌ Wrong'));
+      if(q.e)note.append(el('p',q.e));
+      if(q.a>=0&&!q.k)note.append(el('small','⚠️ Answer chosen by AI. Please verify.'));
+      c.insertBefore(note,foot);
+      label();
+    };
+    btns.forEach((x,n)=>x.onclick=async()=>{
+      clearInterval(clock);
+      picks[i]=n;
+      if(q.a>=0){if(n===q.a){score++;delete q.w}else q.w=1}
+      delete q.sk;
+      head.lastChild.textContent='Score '+score;
+      reveal(n);keep(i+1<list.length?i+1:i);
+      note_scroll();
+      record();qzMark(r,q);
+    });
+    card.append(...btns);
+    if(q.v===0)card.append(el('small','ℹ️ Scanned PDF: this question could not be matched with the PDF automatically.'));
+    let ask=false;const bad=el('button','🗑 Wrong question, remove','qz-bad',async()=>{
       if(!ask){ask=true;bad.textContent='Remove for sure?';return}
       const f=await qzGet(r.id);if(f){f.q=f.q.filter(x=>!(x.t===q.t&&x.o.join()===q.o.join()));await qzPut(f)}
-      list.splice(i,1);show();
+      if(i in picks&&picks[i]===q.a)score--;
+      picks=Object.fromEntries(Object.entries(picks).filter(([k])=>+k!==i).map(([k,v])=>[+k>i?k-1:+k,v]));
+      list.splice(i,1);spent=Object.fromEntries(Object.entries(spent).filter(([k])=>+k!==i).map(([k,v])=>[+k>i?k-1:+k,v]));seen=Math.min(seen,i);if(i<list.length){keep(i);record();show()}else go(i);
     });
-    c.append(bad);
+    const foot=el('div','','qz-foot'),prev=el('button','◀ Previous','plain',()=>go(i-1));
+    prev.disabled=!i;foot.append(prev,next);
+    foot.style.bottom=(document.querySelector('nav')?.offsetHeight||0)+'px';
+    c.append(bad,foot);
+    const note_scroll=()=>c.querySelector('.qz-note')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+    label();paint();
+    if(i in picks)reveal(picks[i]);
+    else if(!over){
+      if((spent[i]||0)>=LIMIT){btns.forEach(x=>x.disabled=true);c.insertBefore(el('div','⏰ Time up for this question.','qz-note no'),foot)}
+      else clock=setInterval(()=>{
+        if(!c.isConnected){clearInterval(clock);return}
+        if(document.hidden)return;
+        spent[i]=(spent[i]||0)+1;paint();keep(i);
+        if(spent[i]>=LIMIT){clearInterval(clock);go(i+1);say('Time up!')}
+      },1000);
+    }
   };
   show();
 }
@@ -1522,6 +1662,8 @@ function quizPaste(){
 }
 // purane quiz naye database me
 (async()=>{try{for(const o of J('pyq',[]))await qzPut({id:'old-'+o.id,n:o.n,s:'',ch:o.n,full:true,done:true,skip:0,q:o.q.map(q=>({...q,s:'gk',c:o.n}))});localStorage.removeItem('pyq')}catch(e){}})();
+// demo test (sirf ek baar judta hai)
+(async()=>{try{if(get('qzdemo'))return;await qzPut({id:'demo10',n:'Demo Test',s:'',ch:'Demo',full:true,done:true,skip:0,q:[{"t": "भारत की राजधानी क्या है?", "o": ["मुंबई", "नई दिल्ली", "कोलकाता", "चेन्नई"], "a": 1, "k": true, "e": "", "s": "gk", "c": "Demo"}, {"t": "15 × 6 का मान क्या है?", "o": ["80", "85", "90", "96"], "a": 2, "k": true, "e": "15 × 6 = 90", "s": "gk", "c": "Demo"}, {"t": "Which is the largest planet in our solar system?", "o": ["Earth", "Saturn", "Mars", "Jupiter"], "a": 3, "k": true, "e": "", "s": "gk", "c": "Demo"}, {"t": "पौधे भोजन बनाने की प्रक्रिया में कौन-सी गैस लेते हैं?", "o": ["कार्बन डाइऑक्साइड", "ऑक्सीजन", "नाइट्रोजन", "हाइड्रोजन"], "a": 0, "k": true, "e": "प्रकाश संश्लेषण में CO₂ ली जाती है।", "s": "gk", "c": "Demo"}, {"t": "Choose the plural of 'child'.", "o": ["childs", "children", "childes", "childrens"], "a": 1, "k": true, "e": "", "s": "gk", "c": "Demo"}, {"t": "भारतीय संविधान कब लागू हुआ?", "o": ["15 अगस्त 1947", "26 नवंबर 1949", "26 जनवरी 1950", "2 अक्टूबर 1950"], "a": 2, "k": true, "e": "26 नवंबर 1949 को अपनाया गया, 26 जनवरी 1950 को लागू हुआ।", "s": "gk", "c": "Demo"}, {"t": "एक त्रिभुज के तीनों कोणों का योग कितना होता है?", "o": ["180°", "90°", "270°", "360°"], "a": 0, "k": true, "e": "", "s": "gk", "c": "Demo"}, {"t": "'सूर्योदय' का सही संधि-विच्छेद क्या है?", "o": ["सूर्यो + दय", "सूर्य + उदय", "सूर + उदय", "सूर्य + ओदय"], "a": 1, "k": true, "e": "अ + उ = ओ (गुण संधि)", "s": "gk", "c": "Demo"}, {"t": "Water boils at what temperature at sea level?", "o": ["50 °C", "90 °C", "100 °C", "120 °C"], "a": 2, "k": true, "e": "", "s": "gk", "c": "Demo"}, {"t": "राइट टू एजुकेशन (RTE) अधिनियम किस आयु वर्ग के बच्चों के लिए है?", "o": ["3–10 वर्ष", "5–12 वर्ष", "8–16 वर्ष", "6–14 वर्ष"], "a": 3, "k": true, "e": "6 से 14 वर्ष के बच्चों को निःशुल्क और अनिवार्य शिक्षा।", "s": "gk", "c": "Demo"}]});set('qzdemo','1')}catch(e){}})();
 const read1=read;
 read=async function(f,from){
   await read1(f,from);
