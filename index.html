@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>पढ़ाई बस्ता</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f6b55">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Tiro+Devanagari+Hindi&display=swap">
+<meta name="claude:search" content="A chapter-wise PDF study shelf in Hindi with seven subjects, each with its own look. Create chapters, add PDFs from the phone and read them inside the app. Files stay in this browser.">
+<style>
+:root{--bg:#eef4f1;--card:#fff;--ink:#17302a;--soft:#587069;--main:#0f6b55;--on:#fff;--tab:#f2b632;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10201c;--card:#1a302a;--ink:#e8f3ef;--soft:#9db8b0;--main:#54c3a3;--on:#06261d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10201c;--card:#1a302a;--ink:#e8f3ef;--soft:#9db8b0;--main:#54c3a3;--on:#06261d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{margin:4px 0 16px;font-size:1.6rem}
+button,label.btn{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:var(--main);color:var(--on);cursor:pointer;display:inline-block}
+button.plain{background:transparent;color:var(--soft)}
+input[type=text]{flex:1;min-width:0;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--soft);background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.item{background:var(--card);border-left:8px solid var(--tab);border-radius:4px 10px 10px 4px}
+.item .open{flex:1;min-width:0;text-align:left;background:none;color:var(--ink);overflow-wrap:anywhere}
+#msg{color:var(--soft)}
+canvas{width:100%;margin-bottom:8px;background:#fff}
+h1{font-family:'Baloo 2',system-ui,sans-serif}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{min-height:128px;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font:700 1.25rem 'Baloo 2',sans-serif;border-radius:18px}
+.tile b{font-size:2.4rem;line-height:1.1}
+.hero{border-radius:18px;padding:22px 16px;margin-bottom:12px;color:#fff;font:700 1.7rem 'Baloo 2',sans-serif}
+.history{background:repeating-linear-gradient(90deg,#7a3f1d 0 26px,#6b3517 26px 30px)}
+.polity{background:linear-gradient(#b4470f 0 8px,transparent 8px),linear-gradient(0deg,#176b3a 0 8px,#1f2f6b 8px)}
+.geo{background:repeating-radial-gradient(circle at 90% 10%,#0c6d78 0 14px,#2b8a8f 14px 16px)}
+.math{background:linear-gradient(#ffffff22 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,#ffffff22 1px,transparent 1px) 0 0/18px 18px,#24439c}
+.reason{background:conic-gradient(#4b2a85 25%,#5c379c 0 50%,#4b2a85 0 75%,#5c379c 0) 0 0/44px 44px}
+.eng{background:repeating-linear-gradient(#8f1f46 0 23px,#c4607f 23px 24px)}
+.hindi{background:radial-gradient(circle at 85% 20%,#f0b63a 0 26px,transparent 27px),#9b2d1f}
+[data-s=history] .item{border:2px double #a8683c;border-radius:2px}
+[data-s=polity] .item{border-left:0;border-top:5px solid #c8601f;border-bottom:5px solid #1d7a44;border-radius:6px}
+[data-s=geo] .item{border-color:#2b8a8f;border-radius:30px}
+[data-s=math] .item{border:2px solid #5b76cf;border-left-width:12px;border-radius:0}
+[data-s=reason] .item{border:2px dashed #8a68c8;border-radius:14px}
+[data-s=eng] .item{border:0;border-bottom:3px solid #c4607f;border-radius:0}
+[data-s=hindi] .item{border-color:#f0b63a;border-radius:18px 4px}
+[data-s=hindi] .open,[data-s=history] .open{font-family:'Tiro Devanagari Hindi',serif;font-size:1.15rem}
+button.on{outline:3px solid var(--tab)}
+.chips{flex-wrap:wrap}
+body{background:radial-gradient(circle at 100% 0,#f2b63233,transparent 45%),radial-gradient(circle at 0 30%,#0f6b5526,transparent 50%),var(--bg);min-height:100vh}
+h1{font-size:2rem;background:linear-gradient(90deg,var(--main),#c98a0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+button,label.btn{border-radius:999px;font-weight:600;box-shadow:0 4px 12px #0002;transition:transform .12s}
+button:active,label.btn:active{transform:scale(.96)}
+label.btn{display:block;text-align:center;padding:13px;margin-bottom:12px;background:linear-gradient(135deg,#f2b632,#e07a1f);color:#241300}
+button.plain{background:var(--card);color:var(--ink)}
+input[type=text]{border:1px solid #8884;border-radius:999px;padding:12px 18px;box-shadow:0 4px 14px #0001}
+.grid{gap:14px}
+.tile{border-radius:24px;padding:16px;box-shadow:0 10px 24px #0003}
+.tile b{width:58px;height:58px;display:grid;place-items:center;font-size:2rem;background:#ffffff2e;border-radius:18px}
+.hero{border-radius:24px;padding:30px 18px;box-shadow:0 10px 24px #0003;text-shadow:0 2px 6px #0006}
+.row.item{padding:10px;border-radius:20px;box-shadow:0 6px 18px #00000017;gap:6px}
+.item .open{box-shadow:none;border-radius:12px;display:flex;align-items:center;gap:12px;padding:6px;font-weight:600}
+.num{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--main),#c98a0b);color:#fff;font:700 1.15rem 'Baloo 2',sans-serif}
+.item .del{box-shadow:none;background:#c0392b1a;color:var(--ink);width:40px;height:40px;padding:0;flex:none}
+.item .del.ask{width:auto;padding:0 12px;background:#c0392b;color:#fff}
+.chips button{background:var(--card);color:var(--ink)}
+.chips button.on{background:var(--main);color:var(--on);outline:0}
+canvas{border-radius:12px;box-shadow:0 6px 18px #0002}
+.grid{grid-template-columns:1fr}
+.tile,.hero{position:relative;overflow:hidden;isolation:isolate}
+.tile{min-height:138px}
+.tile>*{text-shadow:0 2px 8px #000a}
+.hero{min-height:150px;display:flex;align-items:flex-end}
+.tile::after,.hero::after{content:"";position:absolute;inset:6px 8px;z-index:-1;background:var(--art,none) right center/contain no-repeat;opacity:.5}
+.photo::after{inset:0;background-size:cover;opacity:.55}
+.sci{background:linear-gradient(135deg,#0b6e4f,#14946b)}
+.phy{background:linear-gradient(135deg,#1b2a6b,#3a55c4)}
+.chem{background:linear-gradient(135deg,#7a1f7a,#c0459c)}
+.bio{background:linear-gradient(135deg,#1f6b2a,#4aa84f)}
+.comp{background:linear-gradient(135deg,#12232e,#1f6f8b)}
+.ca{background:linear-gradient(135deg,#8a3b00,#d9771e)}
+.row.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chips button{min-height:84px;border-radius:18px;padding:8px;white-space:pre-line;line-height:1.3;font:700 1.5rem 'Baloo 2',sans-serif;border-bottom:5px solid #f2b632;box-shadow:0 6px 16px #0002}
+.chips button::before{content:"Class";display:block;font-size:.8rem;opacity:.75}
+.chips button:last-child{font-size:1rem}
+.chips button:last-child::before{content:"📝";font-size:1.4rem;opacity:1}
+.chips button.on{background:linear-gradient(135deg,var(--main),#0a4a3b);color:#fff}
+body{padding-bottom:84px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--card);box-shadow:0 -4px 18px #0002;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;color:var(--ink);box-shadow:none;padding:8px 2px;font-size:.85rem}
+.dash{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border-radius:20px;padding:14px 16px;margin-bottom:10px;box-shadow:0 6px 18px #0000001c;overflow-wrap:anywhere}
+.dash small{display:block;opacity:.7;font-weight:400}
+.dash strong{font-size:1.1rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chart{display:flex;gap:8px;align-items:flex-end;background:var(--card);border-radius:20px;padding:12px;margin-bottom:12px;text-align:center}
+.chart div{flex:1;font-size:.75rem}
+.chart i{display:block;min-height:3px;border-radius:6px;background:linear-gradient(#f2b632,var(--main))}
+.chart b,.chart span{display:block}
+.tools{position:sticky;top:env(safe-area-inset-top,0px);display:flex;flex-wrap:wrap;gap:6px;background:var(--bg);padding:8px 0;z-index:4}
+.tools input{width:76px;border-radius:999px;border:1px solid #8886;padding:6px 10px;font:inherit;background:var(--card);color:var(--ink)}
+#list{overflow-x:auto}
+.night #list canvas{filter:invert(.9) hue-rotate(180deg)}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">पढ़ाई बस्ता</h1>
+<div id="top"></div>
+<p id="msg" role="status"></p>
+<div id="list"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let db,chapter=null,view=0,subject=null,cls=6;
+const S=[['history','इतिहास','🏛️',1],['polity','राजनीति','⚖️',1],['geo','भूगोल','🌏',1],['math','गणित','➗'],['reason','रीज़निंग','🧩'],['eng','English','🔤'],['hindi','हिंदी','🪔'],['sci','विज्ञान','🔬'],['comp','Computer','💻'],['ca','Current Affairs','📰'],['phy','Physics','⚛️',0,'sci'],['chem','Chemistry','🧪',0,'sci'],['bio','Biology','🧬',0,'sci']];
+function tile(s,go){const b=el('button','','tile '+s[0],go);b.append(el('b',s[2]),el('span',s[1]));deco(b,s[0]);return b}
+function science(){
+  view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='विज्ञान';say('');
+  $('top').replaceChildren(el('button','सभी विषय','plain',shelf));
+  const g=el('div','','grid');g.append(...S.filter(x=>x[4]).map(s=>tile(s,()=>{subject=s;home()})));$('list').replaceChildren(g);
+}
+Object.assign(window,{});const ART={"history": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%20128H190M45%20128V66H165V128M75%20128V100a30%2030%200%200%201%2060%200V128%22/%3E%3Cpath%20d%3D%22M75%2066C62%2040%2090%2028%20105%2014C120%2028%20148%2040%20135%2066M105%2014V4%22/%3E%3Cpath%20d%3D%22M28%20128V30M182%20128V30M21%2030h14M175%2030h14%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2223%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%2223%22%20r%3D%226%22/%3E%3C/g%3E%3C/svg%3E", "polity": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2062Q60%2048%20100%2064Q140%2048%20180%2062V128Q140%20114%20100%20130Q60%20114%2020%20128ZM100%2064V130%22/%3E%3Cpath%20d%3D%22M34%20100h50M34%20112h50M116%2084h50M116%2098h50%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2228%22%20r%3D%2222%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%280%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2815%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2830%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2845%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2860%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2875%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2890%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28105%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28120%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28135%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28150%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28165%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28180%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28195%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28210%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28225%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28240%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28255%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28270%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28285%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28300%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28315%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28330%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28345%20100%2028%29%22/%3E%3C/g%3E%3Ctext%20x%3D%2259%22%20y%3D%2288%22%20fill%3D%22%23fff%22%20font-size%3D%2217%22%20text-anchor%3D%22middle%22%3E%E0%A4%B8%E0%A4%82%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A4%BE%E0%A4%A8%3C/text%3E%3C/svg%3E", "geo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%2270%22%20r%3D%2258%22/%3E%3Cellipse%20cx%3D%22130%22%20cy%3D%2270%22%20rx%3D%2226%22%20ry%3D%2258%22/%3E%3Cpath%20d%3D%22M72%2070h116M82%2040h96M82%20100h96%22/%3E%3C/g%3E%3C/svg%3E", "math": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22serif%22%20font-weight%3D%22bold%22%3E%3Ctext%20x%3D%2230%22%20y%3D%2250%22%20font-size%3D%2244%22%3E%CF%80%3C/text%3E%3Ctext%20x%3D%2295%22%20y%3D%2242%22%20font-size%3D%2238%22%3E%E2%88%9Ax%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%2260%22%20font-size%3D%2246%22%3E%2B%3C/text%3E%3Ctext%20x%3D%2260%22%20y%3D%22100%22%20font-size%3D%2248%22%3E%E2%88%91%3C/text%3E%3Ctext%20x%3D%22125%22%20y%3D%22105%22%20font-size%3D%2240%22%3E%C3%B7%3C/text%3E%3Ctext%20x%3D%2212%22%20y%3D%22128%22%20font-size%3D%2226%22%3Ea%C2%B2%2Bb%C2%B2%3C/text%3E%3Ctext%20x%3D%22150%22%20y%3D%22130%22%20font-size%3D%2234%22%3E%25%3C/text%3E%3C/g%3E%3C/svg%3E", "reason": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M128%2020C110%206%2082%2018%2086%2038C66%2040%2062%2068%2078%2076C66%2094%2084%20116%20102%20110C108%20128%20128%20124%20128%20108ZM128%2020C146%206%20174%2018%20170%2038C190%2040%20194%2068%20178%2076C190%2094%20172%20116%20154%20110C148%20128%20128%20124%20128%20108%22/%3E%3Cpath%20d%3D%22M128%2034V104M86%2038q14%200%2018%2014M78%2076q18-6%2030%206M102%20110q-2-16%2014-20M170%2038q-14%200-18%2014M178%2076q-18-6-30%206M154%20110q2-16-14-20%22/%3E%3C/g%3E%3C/svg%3E", "eng": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M112%2050C112%2012%20168%2012%20168%2050C168%2076%20156%2092%20140%2092C124%2092%20112%2076%20112%2050Z%22/%3E%3Cpath%20d%3D%22M113%2046C96%2056%2094%2088%20106%2098C118%2092%20116%2078%20114%2066M167%2046C184%2056%20186%2088%20174%2098C162%2092%20164%2078%20166%2066M126%2054h9M145%2054h9M140%2056v13h-5M128%2076q12-8%2024%200M135%2084l5%208%205-8%22/%3E%3Cpath%20d%3D%22M96%20138q4-30%2024-36l8%2012%206-16%206%2016%206-16%206%2016%208-12q22%206%2026%2036%22/%3E%3Cpath%20d%3D%22M22%20122C40%2080%2062%2040%2078%2018C80%2050%2066%2090%2030%20108%22/%3E%3C/g%3E%3C/svg%3E", "hindi": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M108%2052C108%2012%20172%2012%20172%2052C170%2078%20158%2096%20140%2096C122%2096%20110%2078%20108%2052Z%22/%3E%3Cpath%20d%3D%22M109%2046C116%2020%20130%2034%20146%2028C158%2026%20170%2034%20171%2046M122%2052q8-5%2014%200M144%2052q8-5%2014%200M140%2056v14%22/%3E%3Cpath%20d%3D%22M140%2074C130%2068%20116%2076%20116%2088C126%2082%20134%2082%20140%2079C146%2082%20154%2082%20164%2088C164%2076%20150%2068%20140%2074Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M92%20138q6-30%2034-38l14%2014%2014-14q28%208%2036%2038M140%20114v24%22/%3E%3C/g%3E%3Ctext%20x%3D%2212%22%20y%3D%22112%22%20fill%3D%22%23fff%22%20font-size%3D%2254%22%3E%E0%A4%85%3C/text%3E%3C/svg%3E"};
+Object.assign(ART,{"sci":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M82%2020h36M90%2020v40L60%20120q-4%2010%208%2010h64q12%200%208-10L110%2060V20M74%2096h52%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2245%22%20r%3D%2220%22/%3E%3Cpath%20d%3D%22M174%2060l18%2020%22/%3E%3C/g%3E%3C/svg%3E",
+"phy":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2270%22%20r%3D%229%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2270%22%20rx%3D%2265%22%20ry%3D%2223%22%20transform%3D%22rotate%280%20120%2070%29%22/%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2270%22%20rx%3D%2265%22%20ry%3D%2223%22%20transform%3D%22rotate%2860%20120%2070%29%22/%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2270%22%20rx%3D%2265%22%20ry%3D%2223%22%20transform%3D%22rotate%28120%20120%2070%29%22/%3E%3C/g%3E%3C/svg%3E",
+"chem":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M70%2030h30M76%2030v35L52%20118q-3%208%206%208h54q9%200%206-8L94%2065V30M62%2098h46M140%2025v80a14%2014%200%200%200%2028%200V25M134%2025h40M140%2075h28%22/%3E%3C/g%3E%3C/svg%3E",
+"bio":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M90%208C90%2050%20150%2040%20150%2070S90%2090%2090%20132M150%208C150%2050%2090%2040%2090%2070S150%2090%20150%20132M100%2024h40M108%2042h24M108%2098h24M100%20116h40%22/%3E%3C/g%3E%3C/svg%3E",
+"comp":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2255%22%20y%3D%2220%22%20width%3D%22120%22%20height%3D%2278%22%20rx%3D%228%22/%3E%3Cpath%20d%3D%22M115%2098v18M85%20122h60M90%2045l-16%2014%2016%2014M140%2045l16%2014-16%2014M124%2040l-18%2040%22/%3E%3C/g%3E%3C/svg%3E",
+"ca":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M45%2025h105v100H55q-10%200-10-12ZM150%2050h22v62q-2%2013-22%2013M60%2042h74M60%2062h32v30H60ZM104%2064h32M104%2078h32M104%2092h32M60%20108h76%22/%3E%3C/g%3E%3C/svg%3E"});
+function deco(e,k){const p=get('bg'+k);e.classList.toggle('photo',!!p);const u=p||ART[k];if(u)e.style.setProperty('--art','url("'+u+'")')}
+function photoButton(key,hero){
+  const lab=el('label','🖼️ पीछे की फ़ोटो बदलें','btn'),f=el('input');f.type='file';f.accept='image/*';f.hidden=true;lab.append(f);
+  f.onchange=async()=>{try{
+    const im=await createImageBitmap(f.files[0]),r=Math.min(1,800/im.width),c=el('canvas');c.width=im.width*r;c.height=im.height*r;
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);localStorage.setItem('bg'+key,c.toDataURL('image/jpeg',.75));deco(hero,key);
+  }catch(e){say('फ़ोटो सेव नहीं हुई। कोई दूसरी फ़ोटो चुनें।')}};
+  return lab;
+}
+function shelf(){
+  view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='पढ़ाई बस्ता';say('');
+  $('top').replaceChildren();
+  const g=el('div','','grid');
+  for(const s of S.filter(x=>!x[4])){g.append(tile(s,()=>{if(s[0]==='sci'){science();return}subject=s;cls=6;home()}))}
+  $('list').replaceChildren(g);
+  const q=el('input');q.type='text';q.placeholder='चैप्टर या PDF खोजें';q.setAttribute('aria-label','खोजें');
+  const row=el('div','','row');row.append(q);
+  const lab=el('label','＋ सब PDF जोड़ें','btn'),up=el('input');up.type='file';up.accept='application/pdf';up.multiple=true;up.hidden=true;up.onchange=()=>addAll(up.files);lab.append(up);
+  $('top').replaceChildren(lab,row);
+  const me=view;let turn=0;
+  q.oninput=async()=>{
+    const t=q.value.trim().toLowerCase(),mine=++turn;
+    if(!t){$('list').replaceChildren(g);say('');return}
+    const ch=await req(store('ch').getAll()),pdf=await req(store('pdf').getAll());
+    if(me!==view||mine!==turn)return;
+    const hit=x=>x.name.toLowerCase().includes(t),out=[];
+    const row2=(label,go)=>{const d=el('div','','row item');d.append(el('button',label,'open',go));out.push(d)};
+    for(const c of ch.filter(hit))row2('📂 '+c.name,()=>{goto(c);openCh(c)});
+    for(const f of pdf.filter(hit)){const c=ch.find(c=>c.id===f.ch);if(c)row2('📄 '+f.name,()=>{goto(c);chapter=c;read(f)})}
+    $('list').replaceChildren(...out);say(out.length?'':'इस नाम से कुछ नहीं मिला।');
+  };
+  store('ch').getAll().onsuccess=e=>{if(!subject&&e.target.result.some(c=>!c.s))g.append(el('button','📁 पुराने चैप्टर','tile math',()=>{subject=['old','पुराने चैप्टर','📁'];home()}))};
+}
+const say=t=>$('msg').textContent=t;
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=(n,m='readonly')=>db.transaction(n,m).objectStore(n);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function goto(c){subject=S.find(x=>x[0]===c.s)||['old','पुराने चैप्टर','📁'];cls=c.c||0}
+function el(tag,text,cls,click){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(click)e.onclick=click;return e}
+function item(name,open,del,extra){
+  const d=el('div','','row item'),x=el('button','🗑','del'),o=el('button','','open',open),m=name.match(/^\s*(\d+)[.\s_-]+(.+)$/);
+  o.append(el('span',m?String(+m[1]):'📘','num'),el('span',m?m[2]:name));
+  x.setAttribute('aria-label','हटाएँ');
+  x.onclick=async()=>{if(!x.classList.contains('ask')){x.classList.add('ask');x.textContent='पक्का हटाएँ?';return}await del()};
+  d.append(o,...(extra?[extra]:[]),x);return d;
+}
+const SUB=[['history',/history|itihas|इतिहास/i],['polity',/polity|civics|rajniti|राजनीति/i],['geo',/geograph|bhugol|भूगोल/i],['math',/math|ganit|गणित/i],['reason',/reason|रीज़निंग/i],['eng',/english/i],['hindi',/hindi|हिंदी/i],['phy',/physics|भौतिक/i],['chem',/chemistry|रसायन/i],['bio',/biology|जीव विज्ञान/i],['comp',/computer|कंप्यूटर/i],['ca',/current|करेंट|समसामयिक/i]];
+async function addAll(files){
+  let added=0,old=0;const miss=[];
+  try{
+    const have=await req(store('ch').getAll());
+    for(const x of [...files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
+      const hit=SUB.find(k=>k[1].test(x.name)),k=(x.name.match(/class[\s_-]*(\d+)/i)||[])[1];
+      const needs=hit&&['history','polity','geo'].includes(hit[0]);
+      if(!hit||(needs&&k&&(k<6||k>10))){miss.push(x.name);continue}
+      const c=needs?+(k||0):0;
+      const name=x.name.replace(/\.pdf$/i,'').replace(/^class[\s_-]*\d+[\s_-]*[a-z]+[\s_-]*/i,'').replace(/^ch[\s_-]*/i,'').replace(/_/g,' ').trim()||x.name;
+      if(have.some(h=>h.s===hit[0]&&h.c===c&&h.name===name)){old++;continue}
+      say('जुड़ रही है: '+name);
+      const id=await req(store('ch','readwrite').add({name,s:hit[0],c}));
+      await req(store('pdf','readwrite').add({ch:id,name:x.name,blob:x}));added++;
+    }
+    say(added+' चैप्टर जुड़े'+(old?', '+old+' पहले से थे':'')+(miss.length?'। पहचान नहीं हुई: '+miss.join(', '):'।'));
+  }catch(e){say(added+' चैप्टर जुड़े, बाकी सेव नहीं हुए। फ़ोन में जगह देखें।')}
+}
+async function home(){
+  view++;chapter=null;const [key,name,icon,hasClass]=subject;document.body.dataset.s=key;$('title').textContent='पढ़ाई बस्ता';say('');
+  const hero=el('div',icon+' '+name,'hero '+key);deco(hero,key);
+  const top=[el('button',subject[4]?'विज्ञान':'सभी विषय','plain',subject[4]?science:shelf),hero];
+  if(ART[key])top.push(photoButton(key,hero));
+  if(hasClass){const ch=el('div','','row chips');for(let k=6;k<=10;k++)ch.append(el('button',String(k),k===cls?'on':'',()=>{cls=k;home()}));ch.append(el('button','अन्य नोट्स',cls===0?'on':'',()=>{cls=0;home()}));top.push(ch)}
+  const row=el('div','','row'),inp=el('input');inp.type='text';inp.placeholder='नए चैप्टर का नाम';
+  row.append(inp,el('button','चैप्टर जोड़ें','',async()=>{
+    if(!inp.value.trim()){say('पहले चैप्टर का नाम लिखें।');return}
+    await req(store('ch','readwrite').add({name:inp.value.trim(),s:key,c:hasClass?cls:0}));home()}));
+  if(key==='old')row.replaceChildren();
+  const me=view,all=(await req(store('ch').getAll())).filter(c=>key==='old'?!c.s:c.s===key&&(!hasClass||c.c===cls));
+  const pdfs=await req(store('pdf').getAll());
+  if(me!==view)return;top.push(row);
+  const label=c=>{const f=pdfs.filter(f=>f.ch===c.id);return f.length?c.name+' ('+f.filter(f=>get('done'+f.id)==='1').length+'/'+f.length+' पूरे)':c.name};
+  if(key!=='old'){
+    const lab=el('label','PDF से सीधे चैप्टर बनाएँ','btn'),f=el('input');f.type='file';f.accept='application/pdf';f.multiple=true;f.hidden=true;lab.append(f);top.push(lab);
+    f.onchange=async()=>{
+      try{for(const x of [...f.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
+        say('जुड़ रही है: '+x.name);
+        const id=await req(store('ch','readwrite').add({name:x.name.replace(/\.pdf$/i,''),s:key,c:hasClass?cls:0}));
+        await req(store('pdf','readwrite').add({ch:id,name:x.name,blob:x}));
+      }home()}catch(e){say('सब PDF सेव नहीं हुईं। फ़ोन में जगह देखें।')}
+    };
+  }
+  $('top').replaceChildren(...top);
+  $('list').replaceChildren(...all.map(c=>item(label(c),()=>openCh(c),async()=>{
+    const files=await req(store('pdf').getAll());
+    for(const f of files.filter(f=>f.ch===c.id))await req(store('pdf','readwrite').delete(f.id));
+    await req(store('ch','readwrite').delete(c.id));home()})));
+  if(!all.length)say('ऊपर नाम लिखकर पहला चैप्टर बनाएँ।');
+}
+async function openCh(c){
+  view++;chapter=c;$('title').textContent=c.name;say('');
+  const row=el('div','','row'),lab=el('label','PDF जोड़ें','btn'),file=el('input');
+  file.type='file';file.accept='application/pdf';file.multiple=true;file.hidden=true;lab.append(file);
+  file.onchange=async()=>{
+    try{say('जोड़ी जा रही है…');
+      for(const f of file.files)await req(store('pdf','readwrite').add({ch:c.id,name:f.name,blob:f}));
+      openCh(c);
+    }catch(e){say('PDF सेव नहीं हुई। फ़ोन में जगह देखें और दोबारा जोड़ें।')}
+  };
+  row.append(el('button','वापस','plain',home),lab);
+  const me=view;
+  const files=(await req(store('pdf').getAll())).filter(f=>f.ch===c.id);
+  if(me!==view)return;
+  $('top').replaceChildren(row);
+  $('list').replaceChildren(...files.map(f=>{
+    const done=get('done'+f.id)==='1',mark=el('button',done?'✓ पढ़ लिया':'पूरा?',done?'':'plain',()=>{set('done'+f.id,done?'0':'1');openCh(c)});
+    return item(f.name,()=>read(f),async()=>{await req(store('pdf','readwrite').delete(f.id));openCh(c)},mark)}));
+  if(!files.length)say('इस चैप्टर में अभी PDF नहीं है।');
+}
+async function read(f,from){
+  const me=++view;$('title').textContent=f.name;say('खुल रही है…');
+  $('top').replaceChildren(el('button','वापस','plain',()=>openCh(chapter)));
+  $('list').replaceChildren();
+  try{
+    const doc=await pdfjsLib.getDocument({data:await f.blob.arrayBuffer()}).promise;
+    $('list').style.removeProperty('--z');const start=Math.min(from||+get('page'+f.id)||1,doc.numPages);
+    let n=start-1;scrollTo(0,0);
+    if(start>1)$('top').append(' ',el('button','पिछले पेज','plain',()=>read(f,Math.max(1,start-5))));
+    onscroll=()=>{if(me!==view)return;const cur=[...$('list').querySelectorAll('canvas')].filter(c=>c.getBoundingClientRect().top<innerHeight/2).pop();if(cur)set('page'+f.id,cur.dataset.p)};
+    const more=el('button','और पेज दिखाएँ');
+    async function batch(){
+      more.remove();
+      const end=Math.min(n+5,doc.numPages);
+      while(n<end){
+        const p=await doc.getPage(++n),v=p.getViewport({scale:1}),vp=p.getViewport({scale:1100/v.width});
+        const c=el('canvas');c.dataset.p=n;c.style.width=$('list').style.getPropertyValue('--z')||'100%';c.width=vp.width;c.height=vp.height;
+        await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        if(me!==view)return;
+        $('list').append(c);
+      }
+      say(n+' / '+doc.numPages+' पेज');
+      if(n<doc.numPages)$('list').append(more);
+    }
+    more.onclick=batch;
+    if(me===view)await batch();
+  }catch(e){say('यह PDF नहीं खुली। इंटरनेट और फ़ाइल जाँचें (पासवर्ड वाली PDF नहीं चलेगी)।')}
+}
+const J=(k,d)=>{try{return JSON.parse(get(k))||d}catch(e){return d}};
+const day=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+let rid=null,rview=-1,touched=Date.now();
+['touchstart','scroll','click'].forEach(e=>addEventListener(e,()=>touched=Date.now(),{passive:true}));
+const cur=()=>{const c=[...$('list').querySelectorAll('canvas')].filter(c=>c.getBoundingClientRect().top<innerHeight/2).pop()||$('list').querySelector('canvas');return c?+c.dataset.p:0};
+setInterval(()=>{
+  if(rview!==view||document.hidden||Date.now()-touched>180000||!cur())return;
+  const st=J('stat',{}),t=st[day()]||(st[day()]={s:0,p:{}});t.s+=10;t.p[rid+':'+cur()]=1;set('stat',JSON.stringify(st));
+},10000);
+const mins=s=>Math.floor((s||0)/60);
+const card=(title,text,go)=>{const b=el(go?'button':'div','','dash',go);b.append(el('small',title),el('strong',text));return b};
+function screen(title){view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent=title;say('');$('top').replaceChildren();$('list').replaceChildren();scrollTo(0,0);return view}
+async function resume(id,page){
+  const f=(await req(store('pdf').getAll())).find(x=>x.id===id);
+  if(!f){say('यह PDF अब app में नहीं है।');return}
+  const c=(await req(store('ch').getAll())).find(x=>x.id===f.ch);
+  if(c){goto(c);chapter=c;read(f,page)}
+}
+const shelf0=shelf;
+shelf=async function(){
+  shelf0();const me=view,pdf=await req(store('pdf').getAll());
+  if(me!==view)return;
+  const t=J('stat',{})[day()]||{s:0,p:{}},done=pdf.filter(f=>get('done'+f.id)==='1').length;
+  const box=el('div'),two=el('div','','two');
+  const last=pdf.find(f=>f.id===+get('last'));
+  if(last)box.append(card('▶ जहाँ छोड़ा था, वहीं से पढ़ें',last.name.replace(/\.pdf$/i,'')+' · पेज '+(get('page'+last.id)||1),()=>resume(last.id)));
+  two.append(card('⏱ आज',mins(t.s)+' मिनट · '+Object.keys(t.p).length+' पेज',stats),card('✅ पूरे',done+' / '+pdf.length+' PDF',stats));
+  box.append(two);$('top').prepend(box);
+};
+function stats(){
+  screen('मेरी पढ़ाई');
+  const st=J('stat',{}),days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d,st[day(d)]||{s:0,p:{}}]});
+  const max=Math.max(60,...days.map(x=>x[1].s));let streak=0;
+  for(let d=new Date();;d.setDate(d.getDate()-1)){if((st[day(d)]||{}).s>=60)streak++;else if(day(d)!==day())break}
+  const chart=el('div','','chart');
+  for(const [d,x] of days){const col=el('div'),bar=el('i');bar.style.height=Math.round(x.s/max*120)+'px';col.append(el('b',mins(x.s)),bar,el('span',d.getDate()+'/'+(d.getMonth()+1)));chart.append(col)}
+  $('list').append(card('🔥 लगातार',streak+' दिन'),card('पिछले 7 दिन (मिनट)',mins(days.reduce((a,x)=>a+x[1].s,0))+' मिनट कुल'),chart);
+  for(const [d,x] of days.slice().reverse())$('list').append(card(d.getDate()+'/'+(d.getMonth()+1),mins(x.s)+' मिनट · '+Object.keys(x.p).length+' पेज'));
+}
+function marks(){
+  screen('Bookmarks');const all=J('marks',[]);
+  if(!all.length)say('पढ़ते समय 🔖 दबाकर पेज सहेजें।');
+  for(const m of all){const d=el('div','','row item'),x=el('button','🗑','del',()=>{set('marks',JSON.stringify(J('marks',[]).filter(y=>!(y.id===m.id&&y.p===m.p))));marks()});x.setAttribute('aria-label','हटाएँ');d.append(el('button',m.n+' · पेज '+m.p,'open',()=>resume(m.id,m.p)),x);$('list').append(d)}
+}
+const read0=read;
+read=async function(f,from){
+  rid=f.id;set('last',f.id);const run=read0(f,from);const me=view;rview=me;
+  await run;if(me!==view)return;
+  let z=100;
+  const bar=el('div','','tools'),num=el('input');num.type='number';num.min=1;num.placeholder='पेज';num.setAttribute('aria-label','पेज नंबर');
+  const zoom=d=>{z=Math.min(250,Math.max(100,z+d));$('list').querySelectorAll('canvas').forEach(c=>c.style.width=z+'%');$('list').style.setProperty('--z',z+'%')};
+  bar.append(el('button','वापस','',()=>openCh(chapter)),el('button','−','',()=>zoom(-25)),el('button','+','',()=>zoom(25)),
+    el('button','🌙','',()=>document.body.classList.toggle('night')),
+    el('button','🔖','',()=>{const p=cur()||1,all=J('marks',[]);if(!all.some(m=>m.id===f.id&&m.p===p))all.unshift({id:f.id,p,n:f.name.replace(/\.pdf$/i,'')});set('marks',JSON.stringify(all));say('पेज '+p+' सहेजा गया।')}),
+    num,el('button','जाएँ','',()=>{if(+num.value>0)read(f,+num.value)}));
+  const prev=[...$('top').querySelectorAll('button')].find(b=>b.textContent==='पिछले पेज');
+  if(prev)bar.append(prev);
+  $('top').replaceChildren(bar);
+};
+const nav=el('nav');
+for(const [t,go] of [['🏠 Home',()=>shelf()],['🔍 खोज',()=>{shelf();const i=$('top').querySelector('input[type=text]');i.focus()}],['🔖 Saved',marks],['📊 Progress',stats]])nav.append(el('button',t,'',go));
+document.body.append(nav);
+const o=indexedDB.open('padhai-basta',1);
+o.onupgradeneeded=()=>{for(const n of ['ch','pdf'])o.result.createObjectStore(n,{keyPath:'id',autoIncrement:true})};
+o.onsuccess=()=>{db=o.result;navigator.storage?.persist?.();shelf()};
+o.onerror=()=>say('स्टोरेज नहीं खुला। इसे Chrome के सामान्य (incognito नहीं) टैब में खोलें।');
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
