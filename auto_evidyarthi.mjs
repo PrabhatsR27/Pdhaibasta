@@ -17,16 +17,25 @@ function detectBoard(text, url) {
 
 function detectSubject(text, url) {
   const s = (text + ' ' + url).toLowerCase();
-  if (/vigyan|science|विज्ञान|bhautik|rasayan|jiv/i.test(s) && !/samajik|social|sst/i.test(s)) return 'sci';
+  if (/vigyan|science|विज्ञान|bhautik|rasayan|jiv/i.test(s) && !/samajik|social|sst|सामाजिक/i.test(s)) return 'sci';
   if (/itihas|history|इतिहास|hamara-itihaas/i.test(s)) return 'history';
   if (/bhugol|geography|भूगोल|hamari-duniya/i.test(s)) return 'geo';
   if (/nagrik|polity|civics|rajniti|नागरिक|राजनीति|samajik-evam-rajnitik/i.test(s)) return 'polity';
+  if (/samajik|social|sst|सामाजिक/i.test(s)) return 'sst';
   return null;
 }
 
 function detectClass(text, url) {
   const m = (text + ' ' + url).match(/(?:class|kaksha)[-_ ]*(6|7|8|9|10)\b/i);
   return m ? Number(m[1]) : null;
+}
+
+// Notes, Books, Solutions, PDF, Syllabus jaise non-MCQ links hatane ke liye
+function isJunkLink(text, url) {
+  const s = (text + ' ' + url).toLowerCase();
+  if (s.includes('#')) return true;
+  if (/(notes|book|solution|pdf[-_ ]?download|syllabus|sample[-_ ]?paper|question[-_ ]?paper|grammar|vyakaran)/i.test(s)) return true;
+  return false;
 }
 
 async function fetchHtml(url) {
@@ -45,7 +54,7 @@ function extractLinks(html, baseUrl) {
     const text = $(el).text().replace(/\s+/g, ' ').trim();
     if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
     try {
-      const full = new URL(href, baseUrl).href;
+      const full = new URL(href, baseUrl).href.split('#')[0];
       if (full.includes('evidyarthi.in')) out.push({ url: full, text });
     } catch {}
   });
@@ -117,6 +126,7 @@ async function main() {
 
   const classPages = [];
   for (const l of homeLinks) {
+    if (isJunkLink(l.text, l.url)) continue;
     const board = detectBoard(l.text, l.url);
     const cls = detectClass(l.text, l.url);
     if (board && cls && !visited.has(l.url)) {
@@ -124,7 +134,7 @@ async function main() {
       classPages.push({ board, cls, url: l.url, label: l.text });
     }
   }
-  console.log(`Found ${classPages.length} Class 6-10 board pages`);
+  console.log(`Found ${classPages.length} clean Class 6-10 board pages`);
 
   const subjectIndexes = [];
   for (const cp of classPages) {
@@ -133,6 +143,7 @@ async function main() {
       await sleep(200);
       const links = extractLinks(cHtml, cp.url);
       for (const l of links) {
+        if (isJunkLink(l.text, l.url)) continue;
         const subj = detectSubject(l.text, l.url);
         if (subj && /mcq/i.test(l.text + ' ' + l.url) && !visited.has(l.url)) {
           visited.add(l.url);
@@ -166,6 +177,7 @@ async function main() {
         if (href && /mcq/i.test(text + ' ' + href) && !/MCQ For All Chapters/i.test(text)) {
           try {
             const full = new URL(href, si.url).href;
+            if (full.includes('#')) return;
             if (full !== si.url && full.includes('evidyarthi.in') && !visited.has(full)) {
               visited.add(full);
               chapterLinks.push({ url: full, chapter: currentChapter });
@@ -176,20 +188,12 @@ async function main() {
     });
 
     console.log(`   Found ${chapterLinks.length} chapter MCQ links`);
-    let loggedSample = false;
 
     for (const ch of chapterLinks) {
       try {
         const qHtml = await fetchHtml(ch.url);
         await sleep(200);
         const qs = parseQuestions(qHtml);
-
-        if (!qs.length && !loggedSample) {
-          loggedSample = true;
-          const preview = cheerio.load(qHtml)('article, .entry-content, main').text().replace(/\s+/g, ' ').trim().slice(0, 250);
-          console.log(`   [DEBUG 0 Qs] ${ch.url} -> Sample: ${preview}`);
-          continue;
-        }
         if (!qs.length) continue;
 
         const chKey = `${si.board}_${si.cls}_${si.subj}_${ch.chapter}`;
