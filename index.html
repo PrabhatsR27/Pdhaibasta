@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>पढ़ाई बस्ता</title>
+<title>Padhai Basta</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0f6b55">
@@ -119,11 +119,136 @@ nav button{flex:1;background:none;color:var(--ink);box-shadow:none;padding:8px 2
 .form{background:var(--card);border-radius:24px;padding:16px;align-content:center}
 .form input{width:100%;margin-bottom:10px}
 @media(orientation:landscape){main{max-width:960px}.grid{grid-template-columns:1fr 1fr}}
+.form input,.form select,.dash input{display:block;width:100%;margin:4px 0 10px;font:inherit;padding:10px;border-radius:12px;border:1px solid #8886;background:var(--card);color:var(--ink)}
+.pick{width:24px;height:24px;flex:none}
+.form input.pick{width:24px;margin:0}
+.row span{min-width:0;overflow-wrap:anywhere}
+.item .edit{box-shadow:none;background:#8882;width:40px;height:40px;padding:0;flex:none}
+[hidden]{display:none!important}
+.undo{position:fixed;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:616px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px #0004;z-index:6}
+body{padding-bottom:112px}
+nav{padding:10px 6px calc(12px + env(safe-area-inset-bottom,0px))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1rem;min-height:68px;border-radius:18px}
+nav .ico{font-size:1.7rem;line-height:1.2}
+.tile .count{position:absolute;right:14px;bottom:14px;background:#0007;padding:4px 12px;border-radius:999px;font:700 1rem system-ui,sans-serif}
+.tile .pin{position:absolute;right:14px;top:14px;background:#0006;padding:6px 12px;border-radius:999px;font:600 .85rem system-ui,sans-serif}
+.tile .pin.on{background:#f2b632;color:#241300;text-shadow:none}
+.exam{text-align:center}
+.exam b{display:block;font:700 4rem 'Baloo 2',sans-serif;color:var(--main);line-height:1.2}
+.tile{min-height:200px}
+.hero{min-height:220px}
+.tile::after,.hero::after{inset:0;background-position:right center;background-size:auto 100%;opacity:.62}
+.photo::after{inset:0;background-size:cover;background-position:center;opacity:.55}
+.tile::before,.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 78% 45%,#ffffff33,transparent 52%),linear-gradient(90deg,#0007,transparent 62%)}
+.tile>span:not(.pin){max-width:62%}
+.tile.addtile{min-height:128px}
+.tile.addtile::before{display:none}
+.tile.addtile>span{max-width:none}
+.field{display:block;margin-bottom:6px}
+.info{display:flex;align-items:center;gap:8px;margin:6px 0;text-align:left}
+.info span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.info button{box-shadow:none;padding:6px 10px}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.acts label.btn{margin:0}
+.exam>strong{display:block;overflow-wrap:anywhere}
+a.btn{display:inline-block;text-decoration:none;border-radius:999px;padding:10px 14px;background:var(--main);color:var(--on);margin-left:8px}
+.dash input.pick{display:inline-block;width:24px;height:24px;margin:0;padding:0;flex:none}
+.dash .row span{flex:1;text-align:left}
+html,body{overscroll-behavior-y:none}
+.head{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.head h1{margin:0;min-width:0;overflow-wrap:anywhere}
+.hacts{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
+.head h1{font-size:1.5rem}
+.hacts button{height:32px;min-width:36px;margin:0;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:999px;border:1px solid color-mix(in srgb,var(--main) 35%,transparent);background:var(--card);color:var(--main);font:600 .8rem system-ui,sans-serif;box-shadow:0 1px 4px #0002;cursor:pointer}
+.hacts #reload{width:44px;border:0;background:linear-gradient(135deg,#1aa37f,#0f6b55);color:#fff}
+.hacts button:focus-visible{outline:2px solid var(--tab);outline-offset:2px}
+#reload.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tile>.name,.hero>.name{display:inline-block;align-self:flex-start;max-width:80%;background:linear-gradient(135deg,#ffe36b,#ffb726);color:#2a1600;border:2px solid #fff;border-radius:999px;padding:6px 20px;text-align:left;text-shadow:none;box-shadow:0 4px 14px #0007;line-height:1.3;overflow-wrap:anywhere}
+.tile>span.name{max-width:80%}
+.hero>.name{align-self:flex-end}
+.name strong{display:block;font:700 1.35rem 'Baloo 2',sans-serif}
+.name small{display:block;font:700 .85rem system-ui,sans-serif;color:#7a1b00}
+.tile .count{bottom:20px}
+.tile .pin{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.25rem;background:#0006;border:2px solid #fff6}
+.tile .pin.on{background:#ffd54a;border-color:#fff;box-shadow:0 4px 12px #0006}
+.sepia canvas{filter:sepia(.6) brightness(.95)}
+.item{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.item>.tool{display:none!important}
+.row.item.menu{flex-wrap:wrap}
+.row.item.menu>.tool{display:block!important;flex:1 0 auto;width:auto;height:40px;padding:0 12px}
+.row.item.menu>.open{flex:1 0 100%}
+.row.item.menu>.tool{flex:1 1 0;min-width:0;padding:0 6px;color:var(--ink);white-space:nowrap;font-size:.85rem}
+/* one design system: same size, radius and colour everywhere */
+:root{--line:color-mix(in srgb,var(--ink) 13%,transparent);--shadow:0 2px 10px #0000000f}
+h1,.head h1{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+main :is(button,label.btn,a.btn):not(.tile,.dash,.open,.pin,.hacts *,.chips *){box-sizing:border-box;min-height:44px;margin:0;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;border:1px solid transparent;font:600 .95rem/1.2 system-ui,sans-serif;box-shadow:var(--shadow)}
+main label.btn{background:var(--main);color:var(--on)}
+main button.plain{background:var(--card);color:var(--ink);border-color:var(--line)}
+#top>:is(button,label.btn),#list>:is(button,label.btn){margin:0 8px 12px 0}
+#top>label.btn:only-child,#list>label.btn{display:flex;width:100%}
+.row{flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.row input[type=text]{min-width:140px}
+main input:is([type=text],[type=password],[type=url],[type=date]),main select{box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:14px;box-shadow:none}
+main .row.item,main [data-s] .item{flex-wrap:nowrap;padding:10px;margin-bottom:10px;border:1px solid var(--line);border-left:5px solid var(--main);border-radius:16px;box-shadow:var(--shadow)}
+main .row.item.menu{flex-wrap:wrap}
+main .item>button:not(.open,.tool){flex:none;padding:0 14px}
+main .item>button.tool{padding:0 6px;font-size:.85rem}
+main .item .del.ask{background:#c0392b;color:#fff}
+main .dash{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+main .dash>button{margin:8px 8px 0 0}
+.tile,.hero{border-radius:20px;box-shadow:var(--shadow)}
+nav{border-top:1px solid var(--line);box-shadow:none}
+nav button{box-shadow:none;border-radius:14px}
+#top>button.fab{position:fixed;z-index:5;left:16px;right:16px;bottom:calc(102px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:608px;min-height:52px;box-shadow:0 6px 18px #0004}
+body:has(#top>.fab) #list{padding-bottom:80px}
+.exam{cursor:pointer}
+.exam:not(.open)>:is(.info,.acts){display:none}
+.exam b{font-size:2.4rem}
+.exam>a.link{display:block;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--main) 12%,transparent);color:var(--main);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main .exam>button.more{width:100%;margin:6px 0 0;box-shadow:none;background:none;color:var(--soft)}
+.pg-hero,.pg-tile,.pg-panel{background:var(--card);border-radius:20px;box-shadow:0 2px 12px #00000012}
+.pg-hero{display:flex;align-items:center;gap:18px;padding:20px;background:linear-gradient(135deg,#0f6b55,#0a4638);color:#fff}
+.pg-ring{flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#0c5746 76%,transparent 78%),conic-gradient(#ffd54a calc(var(--p)*1%),#ffffff2b 0)}
+.pg-ring b{font-size:1.5rem}
+.pg-sum strong{display:block;font-size:1.15rem;margin-bottom:6px}
+.pg-sum span{opacity:.85;font-size:.9rem}
+.pg-three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.pg-tile{text-align:center;padding:14px 6px}
+.pg-tile i{font-style:normal;font-size:1.3rem}
+.pg-tile b{display:block;font-size:1.5rem;color:var(--main)}
+.pg-tile small{color:var(--soft);font-size:.75rem}
+.pg-panel{padding:16px;margin-bottom:12px}
+.pg-panel h2{font-size:1rem;margin:0 0 14px}
+.pg-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;text-align:center}
+.pg-bars>div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.75rem;color:var(--soft)}
+.pg-bars i{width:100%;max-width:22px;border-radius:99px;background:color-mix(in srgb,var(--main) 35%,transparent)}
+.pg-bars .today i{background:var(--main)}
+.pg-bars .today span{color:var(--ink);font-weight:700}
+.pg-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-bottom:14px}
+.pg-row small{color:var(--soft)}
+.pg-track{grid-column:1/-1;height:8px;border-radius:99px;background:color-mix(in srgb,var(--main) 14%,transparent);overflow:hidden}
+.pg-track i{display:block;height:100%;background:var(--main);border-radius:99px}
+/* subject cards 20% smaller */
+.grid .tile{min-height:160px;padding:13px;font-size:1rem}
+.grid .tile b{width:46px;height:46px;font-size:1.6rem;border-radius:14px}
+.grid .tile>.name strong{font-size:1rem}
+.grid .tile>.name small{font-size:.75rem}
+.grid .tile .pin{width:36px;height:36px;min-height:0;font-size:1rem;right:12px;top:12px}
+.grid .tile .count{font-size:.8rem;right:12px;bottom:16px;padding:3px 10px}
+.grid .tile.addtile{min-height:102px}
+.syl{margin:10px 0;text-align:left}
+.syl summary{padding:10px 12px;border-radius:12px;font-weight:600;cursor:pointer;background:linear-gradient(90deg,color-mix(in srgb,var(--main) 30%,transparent) var(--p),color-mix(in srgb,var(--main) 9%,transparent) var(--p))}
+.syl select{width:100%;margin:8px 0;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
+.syl label{display:flex;gap:10px;align-items:center;min-height:40px;border-bottom:1px solid var(--line)}
+.syl input.pick{width:20px;height:20px;margin:0;flex:none}
+.syl .sec{display:flex;gap:10px;padding:14px 0 6px;font-weight:700;color:var(--main)}
+.syl label b,.syl .sec b{margin-left:auto;flex:none;font-size:.85rem;color:var(--main)}
 </style>
 </head>
 <body>
 <main>
-<h1 id="title">पढ़ाई बस्ता</h1>
+<div class="head"><h1 id="title">Padhai Basta</h1><div class="hacts"><button id="mode" type="button"></button><button id="acc" type="button"></button><button id="out" type="button" aria-label="Logout" title="Logout" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button><button id="reload" aria-label="Refresh" title="Refresh" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-3.5M4 13a8 8 0 0 0 14.6 3.5"/><path d="M5 3v5h5M19 21v-5h-5"/></svg></button></div></div>
 <div id="top"></div>
 <p id="msg" role="status"></p>
 <div id="list"></div>
@@ -133,7 +258,7 @@ nav button{flex:1;background:none;color:var(--ink);box-shadow:none;padding:8px 2
 <script>
 const $=id=>document.getElementById(id);
 let db,chapter=null,view=0,subject=null,cls=6;
-const S=[['history','इतिहास','🏛️',1],['polity','राजनीति','⚖️',1],['geo','भूगोल','🌏',1],['math','गणित','➗'],['reason','रीज़निंग','🧩'],['eng','English','🔤'],['hindi','हिंदी','🪔'],['sci','विज्ञान','🔬'],['comp','Computer','💻'],['ca','Current Affairs','📰'],['phy','Physics','⚛️',0,'sci'],['chem','Chemistry','🧪',0,'sci'],['bio','Biology','🧬',0,'sci'],['eco','Economics','💰'],['env','Environment','🌱'],['sst','सामाजिक अध्ययन','🤝'],['sans','संस्कृत','📜'],['teach','शिक्षण कौशल','👩‍🏫'],['child','बाल मनोविज्ञान','🧒'],['gk','सामान्य ज्ञान','🌟'],['life','जीवन कौशल व प्रबंधन','🧭']];
+const S=[['history','History','🏛️',1],['polity','Polity','⚖️',1],['geo','Geography','🌏',1],['math','Maths','➗'],['reason','Reasoning','🧩'],['eng','English','🔤'],['hindi','Hindi','🪔'],['sci','Science','🔬'],['comp','Computer','💻'],['ca','Current Affairs','📰'],['phy','Physics','⚛️',0,'sci'],['chem','Chemistry','🧪',0,'sci'],['bio','Biology','🧬',0,'sci'],['eco','Economics','💰'],['env','Environment','🌱'],['sst','Social Studies','🤝'],['sans','Sanskrit','📜'],['teach','Teaching Skills','👩‍🏫'],['child','Child Psychology','🧒'],['gk','General Knowledge','🌟'],['life','Life Skills & Management','🧭']];
 const HP=[['anc','प्राचीन इतिहास (Ancient)','🏺'],['med','मध्यकालीन इतिहास (Medieval)','🏰'],['mod','आधुनिक इतिहास (Modern)','🚂'],['inm','भारतीय राष्ट्रीय आंदोलन (INM)','🇮🇳']];
 const HR=[['inm',/\bINM\b|national movement|freedom (struggle|movement)|स्वतंत्रता|स्वाधीनता|राष्ट्रीय आ[ंन्]*दोलन|gandhi|गांधी|गाँधी|1857|quit india|swadeshi|स्वदेशी|भारत छोड़ो/i],['anc',/ancient|prachin|प्राचीन|indus|harappa|हड़प्पा|सिंधु|vedic|वैदिक|maurya|मौर्य|gupta|गुप्त|buddh|बौद्ध|jain|जैन|stone age|पाषाण|mahajanapad|महाजनपद/i],['med',/medie?va|medevi|madhya ?kal|मध्यकाल|sultanate|सल्तनत|mughal|मुगल|मुग़ल|vijayanagar|विजयनगर|bhakti|भक्ति|sufi|सूफी|maratha|मराठा/i],['mod',/modern|adhunik|आधुनिक|british|ब्रिटिश|east india|viceroy|वायसराय|governor general|पुनर्जागरण/i]];
 let part=null;
@@ -146,6 +271,7 @@ function clean(name){
     return /--|__/.test(m)||g.some(x=>x.length>=6)||g.join('').length>=7?' ':m});
   t=t.replace(/(?<![a-z0-9])(?=[a-f]*\d[a-f]*\d[a-f]*\d)(?=\d*[a-f])[a-f0-9]{8,}(?![a-z0-9])/gi,' ');
   t=t.replace(/_+|-{2,}/g,' ').replace(/\(\s*\)|\[\s*\]/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-]+|[\s.\-]+$/g,'');
+  t=t.replace(/^[a-f0-9\s]{0,16}#{2,}/i,'').replace(/#{2,}/g,' ').replace(/~\s*([^~]+?)\s*(?:~\s*\1\s*)+(?=~|$)/gi,'~ $1').replace(/\s+/g,' ').trim();
   return t||'PDF';
 }
 const ALIAS={history:'history',itihas:'history',polity:'polity',geography:'geo',bhugol:'geo',math:'math',ganit:'math',reasoning:'reason',english:'eng',hindi:'hindi','हिन्दी':'hindi',physics:'phy',chemistry:'chem',biology:'bio',computer:'comp',environment:'env',economics:'eco',sanskrit:'sans',maths:'math',mathematics:'math',science:'sci',it:'comp','information technology':'comp','सूचना तकनीकी':'comp','कंप्यूटर':'comp',social:'sst','social science':'sst','social studies':'sst',evs:'env',gk:'gk',economy:'eco','अंग्रेज़ी':'eng','political science':'polity',civics:'polity'};
@@ -161,61 +287,86 @@ function makeSub(name){
 }
 function addCard(){
   const b=el('button','','tile addtile',()=>{
-    const d=el('div','','form'),i=el('input');i.type='text';i.placeholder='नए subject का नाम';
-    d.append(i,el('button','जोड़ें','',async()=>{
-      if(!norm(i.value).trim()){say('पहले subject का नाम लिखें।');return}
-      const had=findSub(i.value),sub=makeSub(i.value);await shelf();say(had?'"'+sub[1]+'" पहले से है।':'"'+sub[1]+'" जुड़ गया।')}));
+    const d=el('div','','form'),i=el('input');i.type='text';i.placeholder='New subject name';
+    d.append(i,el('button','Add','',async()=>{
+      if(!norm(i.value).trim()){say('Type a subject name first.');return}
+      const had=findSub(i.value),sub=makeSub(i.value);await shelf();say(had?'"'+sub[1]+'" already exists.':'"'+sub[1]+'" added.')}));
     b.replaceWith(d);i.focus()});
-  b.append(el('b','+'),el('span','नया subject जोड़ें'));return b;
+  b.append(el('b','+'),el('span','Add new subject'));return b;
 }
 const EXTRA=['Sociology','Psychology','Philosophy','Public Administration','Commerce','Accountancy','Agriculture','Home Science','Music','Art','Physical Education','Law','Statistics','Anthropology','Maithili','Bhojpuri','Magahi','Persian','Arabic','Pali','Prakrit','समाजशास्त्र','मनोविज्ञान','दर्शनशास्त्र','गृह विज्ञान','संगीत','कला','शारीरिक शिक्षा','कृषि','वाणिज्य','मैथिली','भोजपुरी'];
+const LANG=['hindi','eng','sans'];
+// a language word beside another subject is only the medium, unless the name is about grammar or literature
+const isCA=t=>/current|करेंट|करंट|समसामयिक/i.test(t)&&!/electric|alternating current|direct current|physics|विद्युत|भौतिक/i.test(t);
+function subOf(t){
+  if(isCA(t))return SUB.find(k=>k[0]==='ca');
+  const hits=SUB.filter(k=>k[1].test(t));
+  const lang=hits.find(k=>LANG.includes(k[0])),other=hits.find(k=>!LANG.includes(k[0]));
+  return lang&&(!other||/grammar|literature|sahitya|vyakaran|व्याकरण|साहित्य/i.test(t))?lang:other;
+}
+async function fixMedium(){
+  for(const c of await req(store('ch').getAll())){
+    const t=clean(c.name).replace(/-/g,' '),ca=c.s!=='ca'&&isCA(t);
+    if(c.manual||(!ca&&!LANG.includes(c.s)))continue;
+    const hit=subOf(t);
+    if(!hit||LANG.includes(hit[0]))continue;
+    const k=+((c.name.match(/class[\s_-]*(\d+)/i)||[])[1]||0),sub=S.find(x=>x[0]===hit[0]);
+    c.s=hit[0];c.c=sub[3]&&k>=6&&k<=10?k:0;await req(store('ch','readwrite').put(c));
+  }
+}
 function detect(file){
   const t=clean(file).replace(/-/g,' '),n=norm(t);
+  if(isCA(t))return S.find(x=>x[0]==='ca');
   if(/\bINM\b|national movement/i.test(t))return S[0];
   const own=S.find(x=>x[0].startsWith('u:')&&n.includes(norm(x[1])));if(own)return own;
   const ex=EXTRA.find(x=>n.includes(norm(x)));
   if(ex&&['Home Science','गृह विज्ञान'].includes(ex))return makeSub(ex);
-  const hit=SUB.find(k=>k[1].test(t));if(hit)return S.find(x=>x[0]===hit[0]);
+  const hit=subOf(t);if(hit)return S.find(x=>x[0]===hit[0]);
   if(ex)return makeSub(ex);
   const m=t.match(/class\s*\d+\s+([A-Za-z]{4,})\s+(?:a4|notes|unit|chapter|ch)\b/i);
   if(m&&!/^(ncert|chapter|unit|topic|part|notes|book|full|hand|short|complete)$/i.test(m[1]))return makeSub(m[1]);
   if(HR.some(r=>r[1].test(t)))return S[0];
 }
+const byName=(a,b)=>clean(a.name).localeCompare(clean(b.name),undefined,{numeric:true,sensitivity:'base'});
 const partOf=(c,pdfs)=>c.p||(HR.find(r=>r[1].test(c.name+' '+pdfs.filter(f=>f.ch===c.id).map(f=>f.name).join(' ')))||[])[0];
 function loadSubs(list){for(const [k,n] of list)if(!S.some(x=>x[0]===k))S.push([k,n,'📘'])}
-function tileClass(k){return k.startsWith('u:')?'custom':k}
-function tile(s,go){const b=el('button','','tile '+tileClass(s[0]),go);b.append(el('b',s[2]),el('span',s[1]));deco(b,s[0]);return b}
-function science(){
-  view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='विज्ञान';say('');
-  $('top').replaceChildren(el('button','सभी विषय','plain',shelf));
-  const g=el('div','','grid');g.append(...S.filter(x=>x[4]).map(s=>tile(s,()=>{subject=s;home()})));$('list').replaceChildren(g);
+// shown names only; stored subject names stay as they are
+const NAMES={history:['History','History'],polity:['Polity','Polity'],geo:['Geography','Geography'],math:['Maths','Maths'],reason:['तर्कशक्ति','Reasoning'],eng:['अंग्रेज़ी','English'],hindi:['Hindi','Hindi'],sci:['Science','Science'],comp:['कंप्यूटर','Computer'],ca:['समसामयिकी','Current Affairs'],phy:['भौतिकी','Physics'],chem:['रसायन विज्ञान','Chemistry'],bio:['जीव विज्ञान','Biology'],eco:['अर्थशास्त्र','Economics'],env:['पर्यावरण','Environment'],sst:['Social Studies','Social Studies'],sans:['Sanskrit','Sanskrit'],teach:['Teaching Skills','Teaching Skills'],child:['Child Psychology','Child Psychology'],gk:['General Knowledge','General Knowledge'],life:['Life Skills & Management','Life Skills & Management'],anc:['प्राचीन इतिहास','Ancient History'],med:['मध्यकालीन इतिहास','Medieval History'],mod:['आधुनिक इतिहास','Modern History'],inm:['भारतीय राष्ट्रीय आंदोलन','Indian National Movement']};
+function nameTag(k,fallback,extra){
+  const n=(k==='sci'&&fallback.startsWith('सामान्य'))?['सामान्य विज्ञान','General Science']:NAMES[k]||[fallback];
+  const t=el('span','','name');t.append(el('strong',(n[1]||n[0])+(extra||'')));return t;
 }
-Object.assign(window,{});const ART={"history": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%20128H190M45%20128V66H165V128M75%20128V100a30%2030%200%200%201%2060%200V128%22/%3E%3Cpath%20d%3D%22M75%2066C62%2040%2090%2028%20105%2014C120%2028%20148%2040%20135%2066M105%2014V4%22/%3E%3Cpath%20d%3D%22M28%20128V30M182%20128V30M21%2030h14M175%2030h14%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2223%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%2223%22%20r%3D%226%22/%3E%3C/g%3E%3C/svg%3E", "polity": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2062Q60%2048%20100%2064Q140%2048%20180%2062V128Q140%20114%20100%20130Q60%20114%2020%20128ZM100%2064V130%22/%3E%3Cpath%20d%3D%22M34%20100h50M34%20112h50M116%2084h50M116%2098h50%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2228%22%20r%3D%2222%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%280%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2815%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2830%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2845%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2860%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2875%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%2890%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28105%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28120%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28135%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28150%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28165%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28180%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28195%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28210%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28225%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28240%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28255%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28270%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28285%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28300%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28315%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28330%20100%2028%29%22/%3E%3Cpath%20d%3D%22M100%2028v-22%22%20stroke-width%3D%221.5%22%20transform%3D%22rotate%28345%20100%2028%29%22/%3E%3C/g%3E%3Ctext%20x%3D%2259%22%20y%3D%2288%22%20fill%3D%22%23fff%22%20font-size%3D%2217%22%20text-anchor%3D%22middle%22%3E%E0%A4%B8%E0%A4%82%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A4%BE%E0%A4%A8%3C/text%3E%3C/svg%3E", "geo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%2270%22%20r%3D%2258%22/%3E%3Cellipse%20cx%3D%22130%22%20cy%3D%2270%22%20rx%3D%2226%22%20ry%3D%2258%22/%3E%3Cpath%20d%3D%22M72%2070h116M82%2040h96M82%20100h96%22/%3E%3C/g%3E%3C/svg%3E", "math": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22serif%22%20font-weight%3D%22bold%22%3E%3Ctext%20x%3D%2230%22%20y%3D%2250%22%20font-size%3D%2244%22%3E%CF%80%3C/text%3E%3Ctext%20x%3D%2295%22%20y%3D%2242%22%20font-size%3D%2238%22%3E%E2%88%9Ax%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%2260%22%20font-size%3D%2246%22%3E%2B%3C/text%3E%3Ctext%20x%3D%2260%22%20y%3D%22100%22%20font-size%3D%2248%22%3E%E2%88%91%3C/text%3E%3Ctext%20x%3D%22125%22%20y%3D%22105%22%20font-size%3D%2240%22%3E%C3%B7%3C/text%3E%3Ctext%20x%3D%2212%22%20y%3D%22128%22%20font-size%3D%2226%22%3Ea%C2%B2%2Bb%C2%B2%3C/text%3E%3Ctext%20x%3D%22150%22%20y%3D%22130%22%20font-size%3D%2234%22%3E%25%3C/text%3E%3C/g%3E%3C/svg%3E", "reason": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M128%2020C110%206%2082%2018%2086%2038C66%2040%2062%2068%2078%2076C66%2094%2084%20116%20102%20110C108%20128%20128%20124%20128%20108ZM128%2020C146%206%20174%2018%20170%2038C190%2040%20194%2068%20178%2076C190%2094%20172%20116%20154%20110C148%20128%20128%20124%20128%20108%22/%3E%3Cpath%20d%3D%22M128%2034V104M86%2038q14%200%2018%2014M78%2076q18-6%2030%206M102%20110q-2-16%2014-20M170%2038q-14%200-18%2014M178%2076q-18-6-30%206M154%20110q2-16-14-20%22/%3E%3C/g%3E%3C/svg%3E", "eng": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M112%2050C112%2012%20168%2012%20168%2050C168%2076%20156%2092%20140%2092C124%2092%20112%2076%20112%2050Z%22/%3E%3Cpath%20d%3D%22M113%2046C96%2056%2094%2088%20106%2098C118%2092%20116%2078%20114%2066M167%2046C184%2056%20186%2088%20174%2098C162%2092%20164%2078%20166%2066M126%2054h9M145%2054h9M140%2056v13h-5M128%2076q12-8%2024%200M135%2084l5%208%205-8%22/%3E%3Cpath%20d%3D%22M96%20138q4-30%2024-36l8%2012%206-16%206%2016%206-16%206%2016%208-12q22%206%2026%2036%22/%3E%3Cpath%20d%3D%22M22%20122C40%2080%2062%2040%2078%2018C80%2050%2066%2090%2030%20108%22/%3E%3C/g%3E%3C/svg%3E", "hindi": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M108%2052C108%2012%20172%2012%20172%2052C170%2078%20158%2096%20140%2096C122%2096%20110%2078%20108%2052Z%22/%3E%3Cpath%20d%3D%22M109%2046C116%2020%20130%2034%20146%2028C158%2026%20170%2034%20171%2046M122%2052q8-5%2014%200M144%2052q8-5%2014%200M140%2056v14%22/%3E%3Cpath%20d%3D%22M140%2074C130%2068%20116%2076%20116%2088C126%2082%20134%2082%20140%2079C146%2082%20154%2082%20164%2088C164%2076%20150%2068%20140%2074Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M92%20138q6-30%2034-38l14%2014%2014-14q28%208%2036%2038M140%20114v24%22/%3E%3C/g%3E%3Ctext%20x%3D%2212%22%20y%3D%22112%22%20fill%3D%22%23fff%22%20font-size%3D%2254%22%3E%E0%A4%85%3C/text%3E%3C/svg%3E"};
-Object.assign(ART,{"sci":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M82%2020h36M90%2020v40L60%20120q-4%2010%208%2010h64q12%200%208-10L110%2060V20M74%2096h52%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2245%22%20r%3D%2220%22/%3E%3Cpath%20d%3D%22M174%2060l18%2020%22/%3E%3C/g%3E%3C/svg%3E",
-"phy":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2270%22%20r%3D%229%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2270%22%20rx%3D%2265%22%20ry%3D%2223%22%20transform%3D%22rotate%280%20120%2070%29%22/%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2270%22%20rx%3D%2265%22%20ry%3D%2223%22%20transform%3D%22rotate%2860%20120%2070%29%22/%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2270%22%20rx%3D%2265%22%20ry%3D%2223%22%20transform%3D%22rotate%28120%20120%2070%29%22/%3E%3C/g%3E%3C/svg%3E",
-"chem":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M70%2030h30M76%2030v35L52%20118q-3%208%206%208h54q9%200%206-8L94%2065V30M62%2098h46M140%2025v80a14%2014%200%200%200%2028%200V25M134%2025h40M140%2075h28%22/%3E%3C/g%3E%3C/svg%3E",
-"bio":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M90%208C90%2050%20150%2040%20150%2070S90%2090%2090%20132M150%208C150%2050%2090%2040%2090%2070S150%2090%20150%20132M100%2024h40M108%2042h24M108%2098h24M100%20116h40%22/%3E%3C/g%3E%3C/svg%3E",
-"comp":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2255%22%20y%3D%2220%22%20width%3D%22120%22%20height%3D%2278%22%20rx%3D%228%22/%3E%3Cpath%20d%3D%22M115%2098v18M85%20122h60M90%2045l-16%2014%2016%2014M140%2045l16%2014-16%2014M124%2040l-18%2040%22/%3E%3C/g%3E%3C/svg%3E",
-"ca":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20140%22%20width%3D%22200%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M45%2025h105v100H55q-10%200-10-12ZM150%2050h22v62q-2%2013-22%2013M60%2042h74M60%2062h32v30H60ZM104%2064h32M104%2078h32M104%2092h32M60%20108h76%22/%3E%3C/g%3E%3C/svg%3E"});
-function deco(e,k){const p=get('bg'+k);e.classList.toggle('photo',!!p);const u=p||ART[k];if(u)e.style.setProperty('--art','url("'+u+'")')}
+function tileClass(k){return k.startsWith('u:')?'custom':k}
+function tile(s,go){const b=el('button','','tile '+tileClass(s[0]),go);b.append(el('b',s[2]),nameTag(s[0],s[1]));b.dataset.k=s[0];deco(b,s[0]);return b}
+function science(){
+  view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='Science';say('');
+  $('top').replaceChildren(el('button','All subjects','plain',shelf));
+  const g=el('div','','grid');g.append(tile(['sci','सामान्य विज्ञान','🔬'],()=>{subject=S.find(x=>x[0]==='sci');home()}),...S.filter(x=>x[4]).map(s=>tile(s,()=>{subject=s;home()})));$('list').replaceChildren(g);
+}
+// card artwork: drawn here, so it also works offline
+const DRAW={"history": "<circle cx=\"200\" cy=\"30\" r=\"16\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M221.0 30.0L229.0 30.0\" stroke-width=\"1.5\"/><path d=\"M218.2 40.5L225.1 44.5\" stroke-width=\"1.5\"/><path d=\"M210.5 48.2L214.5 55.1\" stroke-width=\"1.5\"/><path d=\"M200.0 51.0L200.0 59.0\" stroke-width=\"1.5\"/><path d=\"M189.5 48.2L185.5 55.1\" stroke-width=\"1.5\"/><path d=\"M181.8 40.5L174.9 44.5\" stroke-width=\"1.5\"/><path d=\"M179.0 30.0L171.0 30.0\" stroke-width=\"1.5\"/><path d=\"M181.8 19.5L174.9 15.5\" stroke-width=\"1.5\"/><path d=\"M189.5 11.8L185.5 4.9\" stroke-width=\"1.5\"/><path d=\"M200.0 9.0L200.0 1.0\" stroke-width=\"1.5\"/><path d=\"M210.5 11.8L214.5 4.9\" stroke-width=\"1.5\"/><path d=\"M218.2 19.5L225.1 15.5\" stroke-width=\"1.5\"/><path d=\"M20 34q4-14 18-10q8-14 22-4q14-2 14 14z\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M4 148H236\"/><path d=\"M36 148V76H204V148\" fill=\"#fff\" fill-opacity=\"0.15\"/><path d=\"M36 76v-10h12v10h12v-10h12v10h12v-10h12v10M144 76v-10h12v10h12v-10h12v10h12v-10h12v10\"/><path d=\"M96 148v-34a24 30 0 0 1 48 0v34z\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M84 76Q78 44 120 28Q162 44 156 76\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M120 28V8l20 6-20 7\"/><path d=\"M14 148V56h22v92M204 148V56h22v92\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M10 56q15-28 30 0zM200 56q15-28 30 0z\" fill=\"#fff\" fill-opacity=\"0.45\"/><path d=\"M50 108v-10a6 6 0 0 1 12 0v10z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M70 108v-10a6 6 0 0 1 12 0v10z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M158 108v-10a6 6 0 0 1 12 0v10z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M178 108v-10a6 6 0 0 1 12 0v10z\" fill=\"#fff\" fill-opacity=\"0.3\"/>", "polity": "<circle cx=\"120\" cy=\"30\" r=\"24\"/><circle cx=\"120\" cy=\"30\" r=\"3.84\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M123.8 30.0L144.0 30.0\" stroke-width=\"1.2\"/><path d=\"M123.7 31.0L143.2 36.2\" stroke-width=\"1.2\"/><path d=\"M123.3 31.9L140.8 42.0\" stroke-width=\"1.2\"/><path d=\"M122.7 32.7L137.0 47.0\" stroke-width=\"1.2\"/><path d=\"M121.9 33.3L132.0 50.8\" stroke-width=\"1.2\"/><path d=\"M121.0 33.7L126.2 53.2\" stroke-width=\"1.2\"/><path d=\"M120.0 33.8L120.0 54.0\" stroke-width=\"1.2\"/><path d=\"M119.0 33.7L113.8 53.2\" stroke-width=\"1.2\"/><path d=\"M118.1 33.3L108.0 50.8\" stroke-width=\"1.2\"/><path d=\"M117.3 32.7L103.0 47.0\" stroke-width=\"1.2\"/><path d=\"M116.7 31.9L99.2 42.0\" stroke-width=\"1.2\"/><path d=\"M116.3 31.0L96.8 36.2\" stroke-width=\"1.2\"/><path d=\"M116.2 30.0L96.0 30.0\" stroke-width=\"1.2\"/><path d=\"M116.3 29.0L96.8 23.8\" stroke-width=\"1.2\"/><path d=\"M116.7 28.1L99.2 18.0\" stroke-width=\"1.2\"/><path d=\"M117.3 27.3L103.0 13.0\" stroke-width=\"1.2\"/><path d=\"M118.1 26.7L108.0 9.2\" stroke-width=\"1.2\"/><path d=\"M119.0 26.3L113.8 6.8\" stroke-width=\"1.2\"/><path d=\"M120.0 26.2L120.0 6.0\" stroke-width=\"1.2\"/><path d=\"M121.0 26.3L126.2 6.8\" stroke-width=\"1.2\"/><path d=\"M121.9 26.7L132.0 9.2\" stroke-width=\"1.2\"/><path d=\"M122.7 27.3L137.0 13.0\" stroke-width=\"1.2\"/><path d=\"M123.3 28.1L140.8 18.0\" stroke-width=\"1.2\"/><path d=\"M123.7 29.0L143.2 23.8\" stroke-width=\"1.2\"/><path d=\"M42 68Q120 40 198 68z\" fill=\"#fff\" fill-opacity=\"0.25\"/><rect x=\"38\" y=\"68\" width=\"164\" height=\"9\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.35\"/><rect x=\"46\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"64\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"82\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"100\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"118\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"136\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"154\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"172\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"190\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"32\" y=\"126\" width=\"176\" height=\"8\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"22\" y=\"136\" width=\"196\" height=\"10\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M22 24v46M8 34h28M8 34l-6 18h12zM36 34l-6 18h12z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M2 52q6 10 12 0M30 52q6 10 12 0\"/><path d=\"M182 18q12.0-9 24 0q12.0-9 24 0v26q-12.0-9-24 0q-12.0-9-24 0zM206 18v26\" fill=\"#fff\" fill-opacity=\"0.2\"/>", "geo": "<circle cx=\"168\" cy=\"66\" r=\"56\" fill=\"#fff\" fill-opacity=\"0.12\"/><ellipse cx=\"168\" cy=\"66\" rx=\"24\" ry=\"56\" transform=\"rotate(0 168 66)\"/><ellipse cx=\"168\" cy=\"66\" rx=\"56\" ry=\"20\" transform=\"rotate(0 168 66)\"/><path d=\"M112 66h112M168 10v112M126 30q42 16 84 0M126 102q42-16 84 0\"/><path d=\"M140 46q14-12 24-2t-6 16q-2 16-12 8t-6-22zM182 76q18-6 22 6t-10 20q-10-4-12-26z\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M2 148L44 76l22 34 20-28 40 66z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M33 95l11-19 12 19-7-4-5 6-5-6zM77 95l9-13 11 17-7-3-4 4-4-5z\" fill=\"#fff\" fill-opacity=\"0.8\"/><path d=\"M66 112q-10 14 8 20t0 16\" stroke-width=\"5\"/><circle cx=\"34\" cy=\"34\" r=\"22\"/><path d=\"M34 16l6 18-6 18-6-18z\" fill=\"#fff\" fill-opacity=\"0.6\"/><text x=\"34\" y=\"10\" font-size=\"10\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">N</text>", "math": "<path d=\"M120 146L226 146L120 62z\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M132 134h46l-46-37z\"/><path d=\"M128 146v-5\"/><path d=\"M138 146v-5\"/><path d=\"M148 146v-5\"/><path d=\"M158 146v-5\"/><path d=\"M168 146v-5\"/><path d=\"M178 146v-5\"/><path d=\"M188 146v-5\"/><path d=\"M198 146v-5\"/><path d=\"M208 146v-5\"/><path d=\"M218 146v-5\"/><path d=\"M20 148L52 50l32 98M31 115h42\" stroke-width=\"4\"/><circle cx=\"52\" cy=\"44\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.5\"/><text x=\"30\" y=\"42\" font-size=\"36\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">π</text><text x=\"100\" y=\"40\" font-size=\"34\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">√x</text><text x=\"158\" y=\"36\" font-size=\"40\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">∑</text><text x=\"212\" y=\"52\" font-size=\"36\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">÷</text><text x=\"96\" y=\"84\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">x²+y²</text><text x=\"212\" y=\"98\" font-size=\"30\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">%</text><text x=\"92\" y=\"124\" font-size=\"34\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">∞</text><rect x=\"160\" y=\"54\" width=\"34\" height=\"42\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.2\"/><circle cx=\"168\" cy=\"72\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"168\" cy=\"80\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"168\" cy=\"88\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"177\" cy=\"72\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"177\" cy=\"80\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"177\" cy=\"88\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"186\" cy=\"72\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"186\" cy=\"80\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"186\" cy=\"88\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><rect x=\"166\" y=\"59\" width=\"22\" height=\"7\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.5\"/>", "reason": "<path d=\"M110 34C90 14 58 30 64 52C42 56 40 90 60 96C50 118 76 140 96 128C102 146 122 140 122 124V44C122 28 114 28 110 34zM134 34C154 14 186 30 180 52C202 56 204 90 184 96C194 118 168 140 148 128C142 146 122 140 122 124\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M66 52q18 0 22 16M60 96q20-8 34 6M96 128q-2-18 14-24M178 52q-18 0-22 16M184 96q-20-8-34 6M148 128q2-18-14-24M82 40q10 8 24 6M162 40q-10 8-24 6\"/><path d=\"M6 108h16q-4-14 8-14t8 14h16v16q14-4 14 8t-14 8v8H6z\" fill=\"#fff\" fill-opacity=\"0.35\"/><circle cx=\"208\" cy=\"124\" r=\"15\" fill=\"#fff\" fill-opacity=\"0.15\"/><circle cx=\"208\" cy=\"124\" r=\"6.0\"/><path d=\"M223.0 124.0L229.0 124.0\" stroke-width=\"5\"/><path d=\"M220.1 132.8L225.0 136.3\" stroke-width=\"5\"/><path d=\"M212.6 138.3L214.5 144.0\" stroke-width=\"5\"/><path d=\"M203.4 138.3L201.5 144.0\" stroke-width=\"5\"/><path d=\"M195.9 132.8L191.0 136.3\" stroke-width=\"5\"/><path d=\"M193.0 124.0L187.0 124.0\" stroke-width=\"5\"/><path d=\"M195.9 115.2L191.0 111.7\" stroke-width=\"5\"/><path d=\"M203.4 109.7L201.5 104.0\" stroke-width=\"5\"/><path d=\"M212.6 109.7L214.5 104.0\" stroke-width=\"5\"/><path d=\"M220.1 115.2L225.0 111.7\" stroke-width=\"5\"/><circle cx=\"206\" cy=\"30\" r=\"17\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M198 46h16v10h-16z\" fill=\"#fff\" fill-opacity=\"0.5\"/><path d=\"M228.0 30.0L236.0 30.0\" stroke-width=\"1.5\"/><path d=\"M223.8 42.9L230.3 47.6\" stroke-width=\"1.5\"/><path d=\"M212.8 50.9L215.3 58.5\" stroke-width=\"1.5\"/><path d=\"M199.2 50.9L196.7 58.5\" stroke-width=\"1.5\"/><path d=\"M188.2 42.9L181.7 47.6\" stroke-width=\"1.5\"/><path d=\"M184.0 30.0L176.0 30.0\" stroke-width=\"1.5\"/><path d=\"M188.2 17.1L181.7 12.4\" stroke-width=\"1.5\"/><path d=\"M199.2 9.1L196.7 1.5\" stroke-width=\"1.5\"/><path d=\"M212.8 9.1L215.3 1.5\" stroke-width=\"1.5\"/><path d=\"M223.8 17.1L230.3 12.4\" stroke-width=\"1.5\"/><text x=\"30\" y=\"44\" font-size=\"46\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">?</text>", "eng": "<path d=\"M20 92q28.0-9 56 0q28.0-9 56 0v48q-28.0-9-56 0q-28.0-9-56 0zM76 92v48\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M32 106h30M32 118h30M88 106h30M88 118h30\"/><text x=\"46\" y=\"48\" font-size=\"46\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">A</text><text x=\"92\" y=\"70\" font-size=\"34\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.85\" stroke=\"none\" text-anchor=\"middle\">B</text><text x=\"128\" y=\"38\" font-size=\"30\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.7\" stroke=\"none\" text-anchor=\"middle\">C</text><path d=\"M134 140C160 96 190 46 224 12C228 62 204 100 146 118M140 132l60-78\" fill=\"#fff\" fill-opacity=\"0.25\"/><rect x=\"182\" y=\"116\" width=\"30\" height=\"28\" rx=\"6\" fill=\"#fff\" fill-opacity=\"0.35\"/><rect x=\"188\" y=\"108\" width=\"18\" height=\"9\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.5\"/><text x=\"178\" y=\"78\" font-size=\"30\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">“ ”</text>", "hindi": "<text x=\"44\" y=\"62\" font-size=\"56\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">अ</text><text x=\"98\" y=\"44\" font-size=\"38\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.85\" stroke=\"none\" text-anchor=\"middle\">क</text><text x=\"146\" y=\"70\" font-size=\"34\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.7\" stroke=\"none\" text-anchor=\"middle\">ज्ञ</text><text x=\"34\" y=\"104\" font-size=\"30\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.6\" stroke=\"none\" text-anchor=\"middle\">म</text><path d=\"M52 104q24.0-9 48 0q24.0-9 48 0v38q-24.0-9-48 0q-24.0-9-48 0zM100 104v38\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M64 118h26M64 128h26M112 118h26M112 128h26\"/><path d=\"M184 118q24-4 34-20q-6 40-34 40t-34-40q10 16 34 20z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M184 116q-16-18 0-40q16 22 0 40z\" fill=\"#fff\" fill-opacity=\"0.7\"/><path d=\"M210.0 94.0L218.0 94.0\" stroke-width=\"1.5\"/><path d=\"M206.5 107.0L213.4 111.0\" stroke-width=\"1.5\"/><path d=\"M197.0 116.5L201.0 123.4\" stroke-width=\"1.5\"/><path d=\"M184.0 120.0L184.0 128.0\" stroke-width=\"1.5\"/><path d=\"M171.0 116.5L167.0 123.4\" stroke-width=\"1.5\"/><path d=\"M161.5 107.0L154.6 111.0\" stroke-width=\"1.5\"/><path d=\"M158.0 94.0L150.0 94.0\" stroke-width=\"1.5\"/><path d=\"M161.5 81.0L154.6 77.0\" stroke-width=\"1.5\"/><path d=\"M171.0 71.5L167.0 64.6\" stroke-width=\"1.5\"/><path d=\"M184.0 68.0L184.0 60.0\" stroke-width=\"1.5\"/><path d=\"M197.0 71.5L201.0 64.6\" stroke-width=\"1.5\"/><path d=\"M206.5 81.0L213.4 77.0\" stroke-width=\"1.5\"/><ellipse cx=\"184\" cy=\"144\" rx=\"26\" ry=\"5\" transform=\"rotate(0 184 144)\" fill=\"#fff\" fill-opacity=\"0.3\"/>", "sans": "<text x=\"172\" y=\"88\" font-size=\"84\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">ॐ</text><circle cx=\"172\" cy=\"60\" r=\"50\"/><path d=\"M226.0 60.0L234.0 60.0\" stroke-width=\"1.5\"/><path d=\"M225.0 70.5L232.8 72.1\" stroke-width=\"1.5\"/><path d=\"M221.9 80.7L229.3 83.7\" stroke-width=\"1.5\"/><path d=\"M216.9 90.0L223.6 94.4\" stroke-width=\"1.5\"/><path d=\"M210.2 98.2L215.8 103.8\" stroke-width=\"1.5\"/><path d=\"M202.0 104.9L206.4 111.6\" stroke-width=\"1.5\"/><path d=\"M192.7 109.9L195.7 117.3\" stroke-width=\"1.5\"/><path d=\"M182.5 113.0L184.1 120.8\" stroke-width=\"1.5\"/><path d=\"M172.0 114.0L172.0 122.0\" stroke-width=\"1.5\"/><path d=\"M161.5 113.0L159.9 120.8\" stroke-width=\"1.5\"/><path d=\"M151.3 109.9L148.3 117.3\" stroke-width=\"1.5\"/><path d=\"M142.0 104.9L137.6 111.6\" stroke-width=\"1.5\"/><path d=\"M133.8 98.2L128.2 103.8\" stroke-width=\"1.5\"/><path d=\"M127.1 90.0L120.4 94.4\" stroke-width=\"1.5\"/><path d=\"M122.1 80.7L114.7 83.7\" stroke-width=\"1.5\"/><path d=\"M119.0 70.5L111.2 72.1\" stroke-width=\"1.5\"/><path d=\"M118.0 60.0L110.0 60.0\" stroke-width=\"1.5\"/><path d=\"M119.0 49.5L111.2 47.9\" stroke-width=\"1.5\"/><path d=\"M122.1 39.3L114.7 36.3\" stroke-width=\"1.5\"/><path d=\"M127.1 30.0L120.4 25.6\" stroke-width=\"1.5\"/><path d=\"M133.8 21.8L128.2 16.2\" stroke-width=\"1.5\"/><path d=\"M142.0 15.1L137.6 8.4\" stroke-width=\"1.5\"/><path d=\"M151.3 10.1L148.3 2.7\" stroke-width=\"1.5\"/><path d=\"M161.5 7.0L159.9 -0.8\" stroke-width=\"1.5\"/><path d=\"M172.0 6.0L172.0 -2.0\" stroke-width=\"1.5\"/><path d=\"M182.5 7.0L184.1 -0.8\" stroke-width=\"1.5\"/><path d=\"M192.7 10.1L195.7 2.7\" stroke-width=\"1.5\"/><path d=\"M202.0 15.1L206.4 8.4\" stroke-width=\"1.5\"/><path d=\"M210.2 21.8L215.8 16.2\" stroke-width=\"1.5\"/><path d=\"M216.9 30.0L223.6 25.6\" stroke-width=\"1.5\"/><path d=\"M221.9 39.3L229.3 36.3\" stroke-width=\"1.5\"/><path d=\"M225.0 49.5L232.8 47.9\" stroke-width=\"1.5\"/><rect x=\"14\" y=\"44\" width=\"96\" height=\"26\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"14\" y=\"76\" width=\"96\" height=\"26\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"14\" y=\"108\" width=\"96\" height=\"26\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M24 57h30M68 57h32\"/><path d=\"M24 89h30M68 89h32\"/><path d=\"M24 121h30M68 121h32\"/><circle cx=\"61\" cy=\"57\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"61\" cy=\"89\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"61\" cy=\"121\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><ellipse cx=\"128\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(-70.4 128 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"150\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(-35.2 150 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"172\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(0.0 172 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"194\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(35.2 194 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"216\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(70.4 216 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M112 148h120\"/>", "sci": "<path d=\"M60 22h34M66 22v40L32 128q-6 16 12 16h66q18 0 12-16L88 62V22\"/><path d=\"M46 102h62l14 26q6 16-12 16H44q-18 0-12-16z\" fill=\"#fff\" fill-opacity=\"0.35\"/><circle cx=\"66\" cy=\"114\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"86\" cy=\"126\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"72\" cy=\"88\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"80\" cy=\"72\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"76\" cy=\"8\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"172\" cy=\"52\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.8\"/><ellipse cx=\"172\" cy=\"52\" rx=\"44\" ry=\"15\" transform=\"rotate(0 172 52)\"/><ellipse cx=\"172\" cy=\"52\" rx=\"44\" ry=\"15\" transform=\"rotate(60 172 52)\"/><ellipse cx=\"172\" cy=\"52\" rx=\"44\" ry=\"15\" transform=\"rotate(120 172 52)\"/><path d=\"M150 144h70M184 144q28-30-2-52l-20 16M162 90l26 26M156 96l14-14 12 12-14 14z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M150 128h36\"/>", "phy": "<circle cx=\"160\" cy=\"66\" r=\"11\" fill=\"#fff\" fill-opacity=\"0.8\"/><ellipse cx=\"160\" cy=\"66\" rx=\"70\" ry=\"23\" transform=\"rotate(0 160 66)\"/><ellipse cx=\"160\" cy=\"66\" rx=\"70\" ry=\"23\" transform=\"rotate(60 160 66)\"/><ellipse cx=\"160\" cy=\"66\" rx=\"70\" ry=\"23\" transform=\"rotate(120 160 66)\"/><circle cx=\"230\" cy=\"66\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.9\"/><circle cx=\"125\" cy=\"6\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.9\"/><path d=\"M20 14h56M48 14l-22 70M48 14v76M48 14l22 70\"/><circle cx=\"26\" cy=\"88\" r=\"9\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"48\" cy=\"96\" r=\"9\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"70\" cy=\"88\" r=\"9\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M8 132q14-22 28 0t28 0t28 0t28 0\" stroke-width=\"3\"/><path d=\"M140 148v-22a20 20 0 0 1 40 0v22h-12v-22a8 8 0 0 0-16 0v22z\" fill=\"#fff\" fill-opacity=\"0.4\"/><text x=\"206\" y=\"136\" font-size=\"17\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">E=mc²</text>", "chem": "<path d=\"M24 30h32M30 30v36L8 122q-4 14 10 14h44q14 0 10-14L50 66V30\"/><path d=\"M18 104h44l10 18q4 14-10 14H18q-14 0-10-14z\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M92 40v74a11 11 0 0 0 22 0V40M88 40h30\"/><path d=\"M92 86h22v28a11 11 0 0 1-22 0z\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M128 40v74a11 11 0 0 0 22 0V40M124 40h30\"/><path d=\"M128 70h22v44a11 11 0 0 1-22 0z\" fill=\"#fff\" fill-opacity=\"0.4\"/><rect x=\"86\" y=\"130\" width=\"70\" height=\"7\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M180 40l22 13v26l-22 13-22-13V53zM180 40V18M202 79l20 12M158 79l-20 12\"/><circle cx=\"180\" cy=\"16\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"224\" cy=\"93\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"136\" cy=\"93\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"180\" cy=\"66\" r=\"13\"/><text x=\"196\" y=\"136\" font-size=\"24\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">H₂O</text>", "bio": "<path d=\"M34 4C34 46 94 36 94 72S34 98 34 150M94 4C94 46 34 36 34 72S94 98 94 150\" stroke-width=\"4\"/><path d=\"M40 16H88\"/><path d=\"M46 30H82\"/><path d=\"M46 112H82\"/><path d=\"M40 128H88\"/><path d=\"M52 60H76\"/><path d=\"M52 86H76\"/><ellipse cx=\"170\" cy=\"58\" rx=\"52\" ry=\"42\" transform=\"rotate(0 170 58)\" fill=\"#fff\" fill-opacity=\"0.15\"/><circle cx=\"160\" cy=\"54\" r=\"17\" fill=\"#fff\" fill-opacity=\"0.35\"/><circle cx=\"160\" cy=\"54\" r=\"6\" fill=\"#fff\" fill-opacity=\"0.8\"/><ellipse cx=\"192\" cy=\"40\" rx=\"12\" ry=\"6\" transform=\"rotate(30 192 40)\" fill=\"#fff\" fill-opacity=\"0.5\"/><ellipse cx=\"194\" cy=\"78\" rx=\"13\" ry=\"6\" transform=\"rotate(-20 194 78)\" fill=\"#fff\" fill-opacity=\"0.5\"/><ellipse cx=\"150\" cy=\"86\" rx=\"11\" ry=\"5\" transform=\"rotate(0 150 86)\" fill=\"#fff\" fill-opacity=\"0.5\"/><path d=\"M150 146q0-34 60-40q-4 42-60 40zM150 146q26-18 44-30\" fill=\"#fff\" fill-opacity=\"0.3\"/>", "comp": "<rect x=\"48\" y=\"16\" width=\"144\" height=\"94\" rx=\"8\" fill=\"#fff\" fill-opacity=\"0.12\"/><rect x=\"56\" y=\"24\" width=\"128\" height=\"78\" rx=\"3\"/><path d=\"M92 46L72 63l20 17M148 46l20 17-20 17M132 40l-24 46\" stroke-width=\"4\"/><path d=\"M108 110v14h24v-14M84 126h72\"/><rect x=\"40\" y=\"132\" width=\"130\" height=\"18\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"48\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"48\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"61\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"61\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"74\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"74\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"87\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"87\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"100\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"100\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"113\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"113\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"126\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"126\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"139\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"139\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"152\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"152\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><ellipse cx=\"194\" cy=\"141\" rx=\"13\" ry=\"9\" transform=\"rotate(0 194 141)\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M4 40h20v26h24M4 100h30V84h14M236 34h-22v30h-22M236 112h-26V88h-18\"/><circle cx=\"4\" cy=\"40\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"4\" cy=\"100\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"236\" cy=\"34\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"236\" cy=\"112\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.8\"/>", "ca": "<rect x=\"20\" y=\"22\" width=\"140\" height=\"118\" rx=\"6\" fill=\"#fff\" fill-opacity=\"0.15\"/><rect x=\"160\" y=\"46\" width=\"30\" height=\"94\" rx=\"6\" fill=\"#fff\" fill-opacity=\"0.1\"/><text x=\"90\" y=\"48\" font-size=\"24\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">समाचार</text><path d=\"M30 56h120\"/><rect x=\"30\" y=\"66\" width=\"56\" height=\"40\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M96 70h54\"/><path d=\"M96 82h54\"/><path d=\"M96 94h54\"/><path d=\"M96 104h54\"/><path d=\"M30 118h120\"/><path d=\"M30 130h120\"/><circle cx=\"206\" cy=\"38\" r=\"24\" fill=\"#fff\" fill-opacity=\"0.2\"/><ellipse cx=\"206\" cy=\"38\" rx=\"10\" ry=\"24\" transform=\"rotate(0 206 38)\"/><path d=\"M182 38h48\"/><path d=\"M206 96v48M192 144h28M196 92a14 14 0 0 1 20 0M188 84a26 26 0 0 1 36 0M180 76a38 38 0 0 1 52 0\"/><circle cx=\"206\" cy=\"100\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.9\"/>", "eco": "<path d=\"M4 148H236\"/><rect x=\"20\" y=\"114\" width=\"22\" height=\"34\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.25\"/><rect x=\"52\" y=\"96\" width=\"22\" height=\"52\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.35\"/><rect x=\"84\" y=\"78\" width=\"22\" height=\"70\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.45\"/><rect x=\"116\" y=\"54\" width=\"22\" height=\"94\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.55\"/><path d=\"M14 104L60 76l30 8 52-50M122 32h22v22\" stroke-width=\"4\"/><circle cx=\"184\" cy=\"54\" r=\"34\" fill=\"#fff\" fill-opacity=\"0.2\"/><circle cx=\"184\" cy=\"54\" r=\"26\"/><text x=\"184\" y=\"68\" font-size=\"40\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">₹</text><ellipse cx=\"192\" cy=\"140\" rx=\"28\" ry=\"8\" transform=\"rotate(0 192 140)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"192\" cy=\"129\" rx=\"28\" ry=\"8\" transform=\"rotate(0 192 129)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"192\" cy=\"118\" rx=\"28\" ry=\"8\" transform=\"rotate(0 192 118)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"192\" cy=\"107\" rx=\"28\" ry=\"8\" transform=\"rotate(0 192 107)\" fill=\"#fff\" fill-opacity=\"0.3\"/>", "env": "<circle cx=\"196\" cy=\"34\" r=\"18\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M219.0 34.0L228.0 34.0\" stroke-width=\"1.5\"/><path d=\"M216.7 44.0L224.8 47.9\" stroke-width=\"1.5\"/><path d=\"M210.3 52.0L216.0 59.0\" stroke-width=\"1.5\"/><path d=\"M201.1 56.4L203.1 65.2\" stroke-width=\"1.5\"/><path d=\"M190.9 56.4L188.9 65.2\" stroke-width=\"1.5\"/><path d=\"M181.7 52.0L176.0 59.0\" stroke-width=\"1.5\"/><path d=\"M175.3 44.0L167.2 47.9\" stroke-width=\"1.5\"/><path d=\"M173.0 34.0L164.0 34.0\" stroke-width=\"1.5\"/><path d=\"M175.3 24.0L167.2 20.1\" stroke-width=\"1.5\"/><path d=\"M181.7 16.0L176.0 9.0\" stroke-width=\"1.5\"/><path d=\"M190.9 11.6L188.9 2.8\" stroke-width=\"1.5\"/><path d=\"M201.1 11.6L203.1 2.8\" stroke-width=\"1.5\"/><path d=\"M210.3 16.0L216.0 9.0\" stroke-width=\"1.5\"/><path d=\"M216.7 24.0L224.8 20.1\" stroke-width=\"1.5\"/><path d=\"M92 32q4-14 18-10q8-14 22-4q14-2 14 14z\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M4 148H236\"/><path d=\"M54 148V96M54 118l-16-14M54 108l16-14\"/><circle cx=\"54\" cy=\"70\" r=\"34\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"32\" cy=\"88\" r=\"18\" fill=\"#fff\" fill-opacity=\"0.2\"/><circle cx=\"78\" cy=\"86\" r=\"20\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M112 148L134 96l22 52zM118 118l16-38 16 38z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M196 148q-44-18-22-64q40 10 22 64zM196 148q30-6 36-40q-30 0-36 40z\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M196 148q-4-34-16-52\"/><path d=\"M108 44q8-10 14 0q8-10 14 0\"/>", "sst": "<circle cx=\"120\" cy=\"40\" r=\"30\" fill=\"#fff\" fill-opacity=\"0.12\"/><ellipse cx=\"120\" cy=\"40\" rx=\"12\" ry=\"30\" transform=\"rotate(0 120 40)\"/><path d=\"M90 40h60M96 24h48M96 56h48\"/><circle cx=\"30\" cy=\"98\" r=\"8.8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M15.7 133.2q0-22 14.3-22t14.3 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"66\" cy=\"108\" r=\"8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M53 140q0-22 13-22t13 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"120\" cy=\"92\" r=\"12.0\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M100.5 140.0q0-22 19.5-22t19.5 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"174\" cy=\"108\" r=\"8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M161 140q0-22 13-22t13 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"210\" cy=\"98\" r=\"8.8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M195.7 133.2q0-22 14.3-22t14.3 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M30 76Q70 52 90 44M210 76Q170 52 150 44M120 72v8\"/><path d=\"M4 148H236\"/>", "teach": "<rect x=\"12\" y=\"14\" width=\"150\" height=\"88\" rx=\"5\" fill=\"#fff\" fill-opacity=\"0.12\"/><path d=\"M30 102l-10 46M144 102l10 46\"/><text x=\"64\" y=\"48\" font-size=\"22\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">अ आ इ</text><text x=\"58\" y=\"82\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">2+3=5</text><path d=\"M104 66l14-24 14 24zM142 30a12 12 0 1 0 .1 0\"/><circle cx=\"196\" cy=\"58\" r=\"12.8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M175.2 109.2q0-22 20.8-22t20.8 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M180 92L150 62\" stroke-width=\"4\"/><circle cx=\"56\" cy=\"122\" r=\"6.4\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M45.6 147.6q0-22 10.4-22t10.4 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"100\" cy=\"122\" r=\"6.4\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M89.6 147.6q0-22 10.4-22t10.4 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"144\" cy=\"122\" r=\"6.4\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M133.6 147.6q0-22 10.4-22t10.4 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M186 26l26-10 26 10-26 10zM200 31v10q12 8 24 0V31M236 27v16\" fill=\"#fff\" fill-opacity=\"0.35\"/>", "child": "<circle cx=\"62\" cy=\"56\" r=\"28\" fill=\"#fff\" fill-opacity=\"0.2\"/><circle cx=\"52\" cy=\"52\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.9\"/><circle cx=\"72\" cy=\"52\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.9\"/><path d=\"M50 66q12 12 24 0M62 28q-2-14 12-14\"/><rect x=\"112\" y=\"108\" width=\"34\" height=\"34\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.35\"/><rect x=\"150\" y=\"108\" width=\"34\" height=\"34\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"131\" y=\"72\" width=\"34\" height=\"34\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.25\"/><text x=\"129\" y=\"132\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">क</text><text x=\"167\" y=\"132\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">B</text><text x=\"148\" y=\"96\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">3</text><path d=\"M206 58q-24-14-16-34q10-18 16 2q6-20 16-2q8 20-16 34zM206 58q-10 20 4 34t-4 30\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"62\" cy=\"104\" r=\"10.4\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M45.099999999999994 145.6q0-22 16.900000000000002-22t16.900000000000002 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M130.0 17.0L133.4 25.3L142.4 26.0L135.6 31.8L137.6 40.5L130.0 35.9L122.4 40.5L124.4 31.8L117.6 26.0L126.6 25.3z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M166.0 40.0L168.1 45.1L173.6 45.5L169.4 49.1L170.7 54.5L166.0 51.6L161.3 54.5L162.6 49.1L158.4 45.5L163.9 45.1z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M4 148H236\"/>", "gk": "<circle cx=\"78\" cy=\"66\" r=\"44\" fill=\"#fff\" fill-opacity=\"0.15\"/><ellipse cx=\"78\" cy=\"66\" rx=\"18\" ry=\"44\" transform=\"rotate(0 78 66)\"/><path d=\"M34 66h88M78 22v88M46 36q32 14 64 0M46 96q32-14 64 0\"/><path d=\"M32 96a56 56 0 0 0 92 8M78 122v18M52 146h52\" stroke-width=\"4\"/><path d=\"M160 40h50v24q-2 28-25 30q-23-2-25-30zM160 48h-14q0 24 20 26M210 48h14q0 24-20 26M185 94v24M164 134h42v-16h-42z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M185.0 47.0L188.4 55.3L197.4 56.0L190.6 61.8L192.6 70.5L185.0 65.8L177.4 70.5L179.4 61.8L172.6 56.0L181.6 55.3z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M130.0 10.0L132.6 16.4L139.5 16.9L134.3 21.4L135.9 28.1L130.0 24.5L124.1 28.1L125.7 21.4L120.5 16.9L127.4 16.4z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M222.0 9.0L223.9 13.5L228.7 13.8L225.0 17.0L226.1 21.7L222.0 19.1L217.9 21.7L219.0 17.0L215.3 13.8L220.1 13.5z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M226.0 103.0L228.4 108.7L234.6 109.2L229.9 113.3L231.3 119.3L226.0 116.0L220.7 119.3L222.1 113.3L217.4 109.2L223.6 108.7z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><text x=\"140\" y=\"132\" font-size=\"38\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">?</text>", "life": "<circle cx=\"70\" cy=\"76\" r=\"54\" fill=\"#fff\" fill-opacity=\"0.12\"/><circle cx=\"70\" cy=\"76\" r=\"44\"/><path d=\"M70 32l13 44-13 44-13-44z\" fill=\"#fff\" fill-opacity=\"0.5\"/><circle cx=\"70\" cy=\"76\" r=\"6\" fill=\"#fff\" fill-opacity=\"0.9\"/><text x=\"70\" y=\"28\" font-size=\"12\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">N</text><path d=\"M116.0 76.0L123.0 76.0\" stroke-width=\"1.5\"/><path d=\"M112.5 93.6L119.0 96.3\" stroke-width=\"1.5\"/><path d=\"M102.5 108.5L107.5 113.5\" stroke-width=\"1.5\"/><path d=\"M87.6 118.5L90.3 125.0\" stroke-width=\"1.5\"/><path d=\"M70.0 122.0L70.0 129.0\" stroke-width=\"1.5\"/><path d=\"M52.4 118.5L49.7 125.0\" stroke-width=\"1.5\"/><path d=\"M37.5 108.5L32.5 113.5\" stroke-width=\"1.5\"/><path d=\"M27.5 93.6L21.0 96.3\" stroke-width=\"1.5\"/><path d=\"M24.0 76.0L17.0 76.0\" stroke-width=\"1.5\"/><path d=\"M27.5 58.4L21.0 55.7\" stroke-width=\"1.5\"/><path d=\"M37.5 43.5L32.5 38.5\" stroke-width=\"1.5\"/><path d=\"M52.4 33.5L49.7 27.0\" stroke-width=\"1.5\"/><path d=\"M70.0 30.0L70.0 23.0\" stroke-width=\"1.5\"/><path d=\"M87.6 33.5L90.3 27.0\" stroke-width=\"1.5\"/><path d=\"M102.5 43.5L107.5 38.5\" stroke-width=\"1.5\"/><path d=\"M112.5 58.4L119.0 55.7\" stroke-width=\"1.5\"/><path d=\"M126 146h28v-26h28v-26h28V68h28\" fill=\"#fff\" fill-opacity=\"0.2\" stroke-width=\"4\"/><path d=\"M208 68V36l24 9-24 9\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"167\" cy=\"62\" r=\"7.2\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M155.3 90.8q0-22 11.700000000000001-22t11.700000000000001 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"150\" cy=\"30\" r=\"18\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M172.0 30.0L179.0 30.0\" stroke-width=\"1.5\"/><path d=\"M165.6 45.6L170.5 50.5\" stroke-width=\"1.5\"/><path d=\"M150.0 52.0L150.0 59.0\" stroke-width=\"1.5\"/><path d=\"M134.4 45.6L129.5 50.5\" stroke-width=\"1.5\"/><path d=\"M128.0 30.0L121.0 30.0\" stroke-width=\"1.5\"/><path d=\"M134.4 14.4L129.5 9.5\" stroke-width=\"1.5\"/><path d=\"M150.0 8.0L150.0 1.0\" stroke-width=\"1.5\"/><path d=\"M165.6 14.4L170.5 9.5\" stroke-width=\"1.5\"/>", "anc": "<circle cx=\"204\" cy=\"30\" r=\"16\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M4 148H236\"/><path d=\"M10 148L62 64l52 84z\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M62 64v84M22 128h80M34 108h56M46 90h32\"/><path d=\"M128 70h46q-6 8-4 14q24 20 10 46q-6 12-20 12h-18q-14 0-20-12q-14-26 10-46q2-6-4-14z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M120 104q31 12 62 0M122 118l12 10 12-10 12 10 12-10 10 8\"/><path d=\"M196 148v-70h36v70M190 78h48M192 66h44v12h-44z\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M204 78v70M214 78v70M224 78v70\"/><text x=\"54\" y=\"40\" font-size=\"22\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.8\" stroke=\"none\" text-anchor=\"middle\">𑀅 𑀓</text>", "med": "<path d=\"M100 30q4-14 18-10q8-14 22-4q14-2 14 14z\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M4 148H236\"/><rect x=\"66\" y=\"98\" width=\"108\" height=\"50\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.15\"/><path d=\"M90 98Q70 66 96 52Q114 44 120 28Q126 44 144 52Q170 66 150 98z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M120 28V12\"/><circle cx=\"120\" cy=\"10\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.9\"/><path d=\"M104 148v-28q4-16 16-18q12 2 16 18v28z\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M30 148V52h12v96\"/><path d=\"M27 52q9-20 18 0zM27 82h18M27 116h18\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M198 148V52h12v96\"/><path d=\"M195 52q9-20 18 0zM195 82h18M195 116h18\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M70 98q14-24 28 0M142 98q14-24 28 0\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M16 34a14 14 0 1 0 14 20a18 18 0 0 1-14-20z\" fill=\"#fff\" fill-opacity=\"0.7\"/>", "mod": "<path d=\"M4 146H236\"/><path d=\"M8 138h224M20 138l-6 12M52 138l-6 12M84 138l-6 12M116 138l-6 12M148 138l-6 12M180 138l-6 12M212 138l-6 12\"/><rect x=\"30\" y=\"76\" width=\"72\" height=\"38\" rx=\"10\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"102\" y=\"52\" width=\"48\" height=\"62\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.25\"/><rect x=\"110\" y=\"62\" width=\"32\" height=\"22\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.4\"/><rect x=\"36\" y=\"48\" width=\"16\" height=\"28\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M30 100L14 126h16z\" fill=\"#fff\" fill-opacity=\"0.4\"/><rect x=\"30\" y=\"112\" width=\"124\" height=\"10\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"50\" cy=\"126\" r=\"12\"/><circle cx=\"50\" cy=\"126\" r=\"1.92\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M51.9 126.0L62.0 126.0\" stroke-width=\"1.2\"/><path d=\"M51.4 127.4L58.5 134.5\" stroke-width=\"1.2\"/><path d=\"M50.0 127.9L50.0 138.0\" stroke-width=\"1.2\"/><path d=\"M48.6 127.4L41.5 134.5\" stroke-width=\"1.2\"/><path d=\"M48.1 126.0L38.0 126.0\" stroke-width=\"1.2\"/><path d=\"M48.6 124.6L41.5 117.5\" stroke-width=\"1.2\"/><path d=\"M50.0 124.1L50.0 114.0\" stroke-width=\"1.2\"/><path d=\"M51.4 124.6L58.5 117.5\" stroke-width=\"1.2\"/><circle cx=\"82\" cy=\"126\" r=\"12\"/><circle cx=\"82\" cy=\"126\" r=\"1.92\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M83.9 126.0L94.0 126.0\" stroke-width=\"1.2\"/><path d=\"M83.4 127.4L90.5 134.5\" stroke-width=\"1.2\"/><path d=\"M82.0 127.9L82.0 138.0\" stroke-width=\"1.2\"/><path d=\"M80.6 127.4L73.5 134.5\" stroke-width=\"1.2\"/><path d=\"M80.1 126.0L70.0 126.0\" stroke-width=\"1.2\"/><path d=\"M80.6 124.6L73.5 117.5\" stroke-width=\"1.2\"/><path d=\"M82.0 124.1L82.0 114.0\" stroke-width=\"1.2\"/><path d=\"M83.4 124.6L90.5 117.5\" stroke-width=\"1.2\"/><circle cx=\"128\" cy=\"126\" r=\"12\"/><circle cx=\"128\" cy=\"126\" r=\"1.92\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M129.9 126.0L140.0 126.0\" stroke-width=\"1.2\"/><path d=\"M129.4 127.4L136.5 134.5\" stroke-width=\"1.2\"/><path d=\"M128.0 127.9L128.0 138.0\" stroke-width=\"1.2\"/><path d=\"M126.6 127.4L119.5 134.5\" stroke-width=\"1.2\"/><path d=\"M126.1 126.0L116.0 126.0\" stroke-width=\"1.2\"/><path d=\"M126.6 124.6L119.5 117.5\" stroke-width=\"1.2\"/><path d=\"M128.0 124.1L128.0 114.0\" stroke-width=\"1.2\"/><path d=\"M129.4 124.6L136.5 117.5\" stroke-width=\"1.2\"/><rect x=\"160\" y=\"80\" width=\"70\" height=\"42\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"170\" y=\"90\" width=\"18\" height=\"16\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.4\"/><rect x=\"202\" y=\"90\" width=\"18\" height=\"16\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.4\"/><circle cx=\"176\" cy=\"128\" r=\"8\"/><circle cx=\"176\" cy=\"128\" r=\"1.28\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M177.3 128.0L184.0 128.0\" stroke-width=\"1.2\"/><path d=\"M176.9 128.9L181.7 133.7\" stroke-width=\"1.2\"/><path d=\"M176.0 129.3L176.0 136.0\" stroke-width=\"1.2\"/><path d=\"M175.1 128.9L170.3 133.7\" stroke-width=\"1.2\"/><path d=\"M174.7 128.0L168.0 128.0\" stroke-width=\"1.2\"/><path d=\"M175.1 127.1L170.3 122.3\" stroke-width=\"1.2\"/><path d=\"M176.0 126.7L176.0 120.0\" stroke-width=\"1.2\"/><path d=\"M176.9 127.1L181.7 122.3\" stroke-width=\"1.2\"/><circle cx=\"214\" cy=\"128\" r=\"8\"/><circle cx=\"214\" cy=\"128\" r=\"1.28\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M215.3 128.0L222.0 128.0\" stroke-width=\"1.2\"/><path d=\"M214.9 128.9L219.7 133.7\" stroke-width=\"1.2\"/><path d=\"M214.0 129.3L214.0 136.0\" stroke-width=\"1.2\"/><path d=\"M213.1 128.9L208.3 133.7\" stroke-width=\"1.2\"/><path d=\"M212.7 128.0L206.0 128.0\" stroke-width=\"1.2\"/><path d=\"M213.1 127.1L208.3 122.3\" stroke-width=\"1.2\"/><path d=\"M214.0 126.7L214.0 120.0\" stroke-width=\"1.2\"/><path d=\"M214.9 127.1L219.7 122.3\" stroke-width=\"1.2\"/><path d=\"M150 112h10\"/><circle cx=\"46\" cy=\"34\" r=\"10\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"66\" cy=\"22\" r=\"13\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"92\" cy=\"16\" r=\"9\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"114\" cy=\"12\" r=\"6\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"200\" cy=\"36\" r=\"18\" fill=\"#fff\" fill-opacity=\"0.15\"/><circle cx=\"200\" cy=\"36\" r=\"7.2\"/><path d=\"M218.0 36.0L224.0 36.0\" stroke-width=\"5\"/><path d=\"M214.6 46.6L219.4 50.1\" stroke-width=\"5\"/><path d=\"M205.6 53.1L207.4 58.8\" stroke-width=\"5\"/><path d=\"M194.4 53.1L192.6 58.8\" stroke-width=\"5\"/><path d=\"M185.4 46.6L180.6 50.1\" stroke-width=\"5\"/><path d=\"M182.0 36.0L176.0 36.0\" stroke-width=\"5\"/><path d=\"M185.4 25.4L180.6 21.9\" stroke-width=\"5\"/><path d=\"M194.4 18.9L192.6 13.2\" stroke-width=\"5\"/><path d=\"M205.6 18.9L207.4 13.2\" stroke-width=\"5\"/><path d=\"M214.6 25.4L219.4 21.9\" stroke-width=\"5\"/>", "inm": "<path d=\"M30 150V10\"/><circle cx=\"30\" cy=\"8\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.9\"/><path d=\"M30 14q30-10 56 0t56 0v24q-30 10-56 0t-56 0z\" fill=\"#fff\" fill-opacity=\"0.65\"/><path d=\"M30 38q30-10 56 0t56 0v24q-30 10-56 0t-56 0z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M30 62q30-10 56 0t56 0v24q-30 10-56 0t-56 0z\" fill=\"#fff\" fill-opacity=\"0.12\"/><circle cx=\"86\" cy=\"50\" r=\"10\"/><circle cx=\"86\" cy=\"50\" r=\"1.6\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M87.6 50.0L96.0 50.0\" stroke-width=\"1.2\"/><path d=\"M87.5 50.4L95.7 52.6\" stroke-width=\"1.2\"/><path d=\"M87.4 50.8L94.7 55.0\" stroke-width=\"1.2\"/><path d=\"M87.1 51.1L93.1 57.1\" stroke-width=\"1.2\"/><path d=\"M86.8 51.4L91.0 58.7\" stroke-width=\"1.2\"/><path d=\"M86.4 51.5L88.6 59.7\" stroke-width=\"1.2\"/><path d=\"M86.0 51.6L86.0 60.0\" stroke-width=\"1.2\"/><path d=\"M85.6 51.5L83.4 59.7\" stroke-width=\"1.2\"/><path d=\"M85.2 51.4L81.0 58.7\" stroke-width=\"1.2\"/><path d=\"M84.9 51.1L78.9 57.1\" stroke-width=\"1.2\"/><path d=\"M84.6 50.8L77.3 55.0\" stroke-width=\"1.2\"/><path d=\"M84.5 50.4L76.3 52.6\" stroke-width=\"1.2\"/><path d=\"M84.4 50.0L76.0 50.0\" stroke-width=\"1.2\"/><path d=\"M84.5 49.6L76.3 47.4\" stroke-width=\"1.2\"/><path d=\"M84.6 49.2L77.3 45.0\" stroke-width=\"1.2\"/><path d=\"M84.9 48.9L78.9 42.9\" stroke-width=\"1.2\"/><path d=\"M85.2 48.6L81.0 41.3\" stroke-width=\"1.2\"/><path d=\"M85.6 48.5L83.4 40.3\" stroke-width=\"1.2\"/><path d=\"M86.0 48.4L86.0 40.0\" stroke-width=\"1.2\"/><path d=\"M86.4 48.5L88.6 40.3\" stroke-width=\"1.2\"/><path d=\"M86.8 48.6L91.0 41.3\" stroke-width=\"1.2\"/><path d=\"M87.1 48.9L93.1 42.9\" stroke-width=\"1.2\"/><path d=\"M87.4 49.2L94.7 45.0\" stroke-width=\"1.2\"/><path d=\"M87.5 49.6L95.7 47.4\" stroke-width=\"1.2\"/><circle cx=\"180\" cy=\"92\" r=\"42\"/><circle cx=\"180\" cy=\"92\" r=\"6.72\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M186.7 92.0L222.0 92.0\" stroke-width=\"1.2\"/><path d=\"M186.2 94.6L218.8 108.1\" stroke-width=\"1.2\"/><path d=\"M184.8 96.8L209.7 121.7\" stroke-width=\"1.2\"/><path d=\"M182.6 98.2L196.1 130.8\" stroke-width=\"1.2\"/><path d=\"M180.0 98.7L180.0 134.0\" stroke-width=\"1.2\"/><path d=\"M177.4 98.2L163.9 130.8\" stroke-width=\"1.2\"/><path d=\"M175.2 96.8L150.3 121.7\" stroke-width=\"1.2\"/><path d=\"M173.8 94.6L141.2 108.1\" stroke-width=\"1.2\"/><path d=\"M173.3 92.0L138.0 92.0\" stroke-width=\"1.2\"/><path d=\"M173.8 89.4L141.2 75.9\" stroke-width=\"1.2\"/><path d=\"M175.2 87.2L150.3 62.3\" stroke-width=\"1.2\"/><path d=\"M177.4 85.8L163.9 53.2\" stroke-width=\"1.2\"/><path d=\"M180.0 85.3L180.0 50.0\" stroke-width=\"1.2\"/><path d=\"M182.6 85.8L196.1 53.2\" stroke-width=\"1.2\"/><path d=\"M184.8 87.2L209.7 62.3\" stroke-width=\"1.2\"/><path d=\"M186.2 89.4L218.8 75.9\" stroke-width=\"1.2\"/><circle cx=\"104\" cy=\"122\" r=\"18\"/><circle cx=\"104\" cy=\"122\" r=\"2.88\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M106.9 122.0L122.0 122.0\" stroke-width=\"1.2\"/><path d=\"M106.3 123.7L118.6 132.6\" stroke-width=\"1.2\"/><path d=\"M104.9 124.7L109.6 139.1\" stroke-width=\"1.2\"/><path d=\"M103.1 124.7L98.4 139.1\" stroke-width=\"1.2\"/><path d=\"M101.7 123.7L89.4 132.6\" stroke-width=\"1.2\"/><path d=\"M101.1 122.0L86.0 122.0\" stroke-width=\"1.2\"/><path d=\"M101.7 120.3L89.4 111.4\" stroke-width=\"1.2\"/><path d=\"M103.1 119.3L98.4 104.9\" stroke-width=\"1.2\"/><path d=\"M104.9 119.3L109.6 104.9\" stroke-width=\"1.2\"/><path d=\"M106.3 120.3L118.6 111.4\" stroke-width=\"1.2\"/><path d=\"M104 104L180 50M104 140l76-6M50 148h186M180 134v14M104 140v8M122 122l20-10\" stroke-width=\"3\"/><text x=\"194\" y=\"34\" font-size=\"24\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">1947</text>", "old": "<path d=\"M24 44h70l14 16h108v86H24z\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M24 74h192\"/><rect x=\"56\" y=\"24\" width=\"110\" height=\"36\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.15\"/><path d=\"M68 36h70M68 46h50\"/><path d=\"M72 96q24.0-9 48 0q24.0-9 48 0v34q-24.0-9-48 0q-24.0-9-48 0zM120 96v34\" fill=\"#fff\" fill-opacity=\"0.2\"/>", "custom": "<path d=\"M34 70q43.0-9 86 0q43.0-9 86 0v70q-43.0-9-86 0q-43.0-9-86 0zM120 70v70\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M52 90h52M52 106h52M52 122h40M136 90h52M136 106h52M136 122h40\"/><path d=\"M120.0 14.0L124.8 25.4L137.1 26.4L127.7 34.5L130.6 46.6L120.0 40.1L109.4 46.6L112.3 34.5L102.9 26.4L115.2 25.4z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M58.0 32.0L60.6 38.4L67.5 38.9L62.3 43.4L63.9 50.1L58.0 46.5L52.1 50.1L53.7 43.4L48.5 38.9L55.4 38.4z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M186.0 34.0L189.2 41.6L197.4 42.3L191.1 47.7L193.1 55.7L186.0 51.4L178.9 55.7L180.9 47.7L174.6 42.3L182.8 41.6z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><circle cx=\"204\" cy=\"128\" r=\"0\"/><path d=\"M204 148l24-84 10 3-24 84-12 8z\" fill=\"#fff\" fill-opacity=\"0.35\"/>"};
+const ART={};
+for(const k in DRAW)ART[k]='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" width="480" height="312"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+DRAW[k]+'</g></svg>');
+function deco(e,k){const p=get('bg'+k);e.classList.toggle('photo',!!p);const u=p||ART[k]||ART.custom;if(u)e.style.setProperty('--art','url("'+u+'")')}
 function photoButton(key,hero){
-  const lab=el('label','🖼️ पीछे की फ़ोटो बदलें','btn'),f=el('input');f.type='file';f.accept='image/*';f.hidden=true;lab.append(f);
+  return document.createTextNode(''); // option removed; photos already set still show
+  const lab=el('label','🖼️ Change background photo','btn'),f=el('input');f.type='file';f.accept='image/*';f.hidden=true;lab.append(f);
   f.onchange=async()=>{try{
     const im=await createImageBitmap(f.files[0]),r=Math.min(1,800/im.width),c=el('canvas');c.width=im.width*r;c.height=im.height*r;
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);localStorage.setItem('bg'+key,c.toDataURL('image/jpeg',.75));deco(hero,key);
-  }catch(e){say('फ़ोटो सेव नहीं हुई। कोई दूसरी फ़ोटो चुनें।')}};
+  }catch(e){say('Photo not saved. Choose another one.')}};
   return lab;
 }
 function shelf(){
-  view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='पढ़ाई बस्ता';say('');
+  view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='Padhai Basta';say('');
   $('top').replaceChildren();
   const g=el('div','','grid');
   for(const s of S.filter(x=>!x[4])){g.append(tile(s,()=>{if(s[0]==='sci'){science();return}subject=s;cls=6;part=null;home()}))}
   g.append(addCard());
   $('list').replaceChildren(g);
-  const q=el('input');q.type='text';q.placeholder='चैप्टर या PDF खोजें';q.setAttribute('aria-label','खोजें');
+  const q=el('input');q.type='text';q.placeholder='Search chapter or PDF';q.setAttribute('aria-label','Search');
   const row=el('div','','row');row.append(q);
-  const lab=el('label','＋ सब PDF जोड़ें','btn'),up=el('input');up.type='file';up.accept='application/pdf';up.multiple=true;up.hidden=true;up.onchange=()=>addAll(up.files);lab.append(up);
+  const lab=el('label','＋ Add all PDFs','btn'),up=el('input');up.type='file';up.accept='application/pdf';up.multiple=true;up.hidden=true;up.onchange=()=>addAll(up.files);lab.append(up);
   $('top').replaceChildren(lab,row);
   const me=view;let turn=0;
   q.oninput=async()=>{
@@ -227,25 +378,80 @@ function shelf(){
     const row2=(label,go)=>{const d=el('div','','row item');d.append(el('button',label,'open',go));out.push(d)};
     for(const c of ch.filter(hit))row2('📂 '+clean(c.name),()=>{goto(c);openCh(c)});
     for(const f of pdf.filter(hit)){const c=ch.find(c=>c.id===f.ch);if(c)row2('📄 '+clean(f.name),()=>{goto(c);chapter=c;read(f)})}
-    $('list').replaceChildren(...out);say(out.length?'':'इस नाम से कुछ नहीं मिला।');
+    $('list').replaceChildren(...out);say(out.length?'':'Nothing found with this name.');
   };
-  store('ch').getAll().onsuccess=e=>{if(!subject&&e.target.result.some(c=>!c.s))g.append(el('button','📁 पुराने चैप्टर','tile math',()=>{subject=['old','पुराने चैप्टर','📁'];home()}))};
+  store('ch').getAll().onsuccess=e=>{if(!subject&&e.target.result.some(c=>!c.s)){const o=el('button','📁 Old chapters','tile custom',()=>{subject=['old','Old chapters','📁'];home()});deco(o,'old');g.append(o)}};
 }
 const say=t=>$('msg').textContent=t;
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const store=(n,m='readonly')=>db.transaction(n,m).objectStore(n);
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function goto(c){subject=S.find(x=>x[0]===c.s)||['old','पुराने चैप्टर','📁'];cls=c.c||0}
+function goto(c){subject=S.find(x=>x[0]===c.s)||['old','Old chapters','📁'];cls=c.c||0}
 function el(tag,text,cls,click){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(click)e.onclick=click;return e}
-function item(name,open,del,extra){
+async function sharePdf(f){
+  try{
+    if(!f.blob){say('Getting from Drive…');f.blob=await fetchDrive(f);await req(store('pdf','readwrite').put(f));say('')}
+    const file=new File([f.blob],clean(f.name)+'.pdf',{type:'application/pdf'});
+    if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
+    else{const l=el('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),60000);say('Direct sharing is not supported here. The PDF is downloading; send it from there.')}
+  }catch(e){
+    if(e.name==='AbortError')return;
+    say(e.name==='NotAllowedError'?'PDF is ready. Tap Share again.':'Could not share. Try again.');
+  }
+}
+function item(name,open,del,extra,rec){
   const d=el('div','','row item'),x=el('button','🗑','del'),o=el('button','','open',open),m=name.match(/^\s*(\d+)[.\s_-]+(.+)$/);
   o.append(el('span',m?String(+m[1]):'📘','num'),el('span',m?m[2]:name));
-  x.setAttribute('aria-label','हटाएँ');
-  x.onclick=async()=>{if(!x.classList.contains('ask')){x.classList.add('ask');x.textContent='पक्का हटाएँ?';return}await del()};
-  d.append(o,...(extra?[extra]:[]),x);return d;
+  x.setAttribute('aria-label','Delete');
+  x.onclick=async()=>{if(!x.classList.contains('ask')){x.classList.add('ask');x.textContent='Delete for sure?';return}await del()};
+  d.rec=rec;d.append(o,...(extra?[extra]:[]));
+  if(rec?.f){const h=el('button','📤','edit',()=>sharePdf(rec.f));h.setAttribute('aria-label','Share');h.title='Share';d.append(h)}
+  if(rec){const e=el('button','✏️','edit',()=>editBox(d,rec));e.setAttribute('aria-label','Rename or move');d.append(e)}
+  d.append(x);// share, edit and delete appear on press and hold
+  for(const t of d.querySelectorAll(':scope>button.del,:scope>button.edit')){
+    t.classList.add('tool');
+    t.textContent=t.classList.contains('del')?'🗑 Delete':t.title==='Share'?'📤 Share':'✏️ Edit name';
+  }
+  d.oncontextmenu=e=>{e.preventDefault();const was=d.classList.contains('menu');document.querySelectorAll('.item.menu').forEach(r=>r.classList.remove('menu'));d.classList.toggle('menu',!was)};
+  return d;
 }
 const SUB=[['history',/history|itihas|इतिहास/i],['polity',/polity|political science|civics|rajniti|राजनीति/i],['geo',/geograph|bhugol|भूगोल/i],['env',/environment|पर्यावरण|\bevs\b/i],['eco',/econom|अर्थशास्त्र|अर्थव्यवस्था/i],['sst',/social (science|studies)|सामाजिक (अध्ययन|विज्ञान)/i],['child',/child (psychology|development|pedagogy)|\bCDP\b|बाल (मनोविज्ञान|विकास)/i],['teach',/teaching (skill|method|aptitude)|pedagogy|शिक्षण/i],['life',/life skill|management (and|&) aptitude|जीवन कौशल/i],['ca',/current affairs|करेंट|समसामयिक/i],['gk',/\bgk\b|general (knowledge|awareness)|सामान्य ज्ञान/i],['math',/math|ganit|गणित/i],['reason',/reasoning|mental ability|रीज़निंग|तर्कशक्ति/i],['eng',/english|अंग्रेज़ी/i],['sans',/sanskrit|संस्कृत/i],['hindi',/hindi|हिंदी|हिन्दी/i],['phy',/physics|भौतिक/i],['chem',/chemistry|रसायन/i],['bio',/biology|जीव विज्ञान/i],['comp',/computer|कंप्यूटर|information technology|सूचना (तकनीक|प्रौद्योगिकी)/i],['sci',/science|विज्ञान/i]];
+// notes of one series ("... 06 ...", "... 12 ...") share one chapter; numbered chapters stay separate
+function series(name){
+  const t=clean(name);
+  if(/(chapter|\bch\b|\bunit|अध्याय|पाठ)[\s_.-]*\d/i.test(t))return t;
+  const base=t.replace(/(class[\s_-]*\d+)|(?:\b(?:lecture|lec|part|day|no)\b[\s_.#-]*)?\(?\d+\)?/gi,(m,c)=>c||' ').replace(/[\s_.-]+/g,' ').trim();
+  return base.length>2?base:t;
+}
+const groupKey=(name,s,c,p)=>[series(name).toLowerCase(),s,c||0,p||''].join('|');
+async function chapterFor(name,s,c,extra={}){
+  const want=groupKey(name,s,c,extra.p),found=(await req(store('ch').getAll())).find(x=>groupKey(x.name,x.s,x.c,x.p)===want);
+  return found?found.id:await req(store('ch','readwrite').add({name:series(name),s,c,...extra}));
+}
+// join chapters that were already split
+async function mergeButton(){
+  const me=view,shown=new Set([...$('list').querySelectorAll('.row.item')].map(r=>r.rec?.ch?.id)),by={};
+  for(const c of await req(store('ch').getAll()))if(shown.has(c.id))(by[groupKey(c.name,c.s,c.c,c.p)]||=[]).push(c);
+  const groups=Object.values(by).filter(g=>g.length>1);
+  if(me!==view||!groups.length)return;
+  let ask=false;
+  const b=el('button','🗂 Merge similar chapters','',async()=>{
+    if(!ask){ask=true;b.textContent='Merge '+groups.reduce((n,g)=>n+g.length,0)+' chapters into '+groups.length+'? Tap again';return}
+    b.disabled=true;
+    const pdfs=await req(store('pdf').getAll());
+    for(const [first,...rest] of groups){
+      await req(store('ch','readwrite').put({...first,name:series(first.name),manual:1}));
+      for(const c of rest){
+        for(const f of pdfs.filter(f=>f.ch===c.id))await req(store('pdf','readwrite').put({...f,ch:first.id}));
+        await req(store('ch','readwrite').delete(c.id));
+      }
+      await touchDrive(first.id);
+    }
+    await home();say('Chapters merged.');autoSync();
+  });
+  $('list').prepend(b);
+}
 async function addAll(files){
   let added=0,old=0;const miss=[];
   try{
@@ -254,26 +460,57 @@ async function addAll(files){
       const name=clean(x.name);
       if(have.some(h=>clean(h.name)===name&&(h.blob?h.blob.size:h.size)===x.size)){old++;continue}
       const sub=detect(x.name);
-      if(!sub){miss.push(name);continue}
+      if(!sub){miss.push(x);continue}
       const k=+((x.name.match(/class[\s_-]*(\d+)/i)||[])[1]||0),c=sub[3]&&k>=6&&k<=10?k:0;
-      say('जुड़ रही है: '+name);
-      const id=await req(store('ch','readwrite').add({name,s:sub[0],c}));
+      say('Adding: '+name);
+      const id=await chapterFor(name,sub[0],c);
       const f={ch:id,name:name+'.pdf',blob:x};await req(store('pdf','readwrite').add(f));have.push(f);added++;
     }
     await shelf();
-    say(added+' PDF जुड़ीं'+(old?', '+old+' पहले से थीं':'')+(miss.length?'। Subject पहचान नहीं हुआ (subject खोलकर जोड़ें): '+miss.join(', '):'।'));
+    const done=added+' PDFs added'+(old?', '+old+' already there':'');
+    if(miss.length){askSubject(miss);say(done+'. '+miss.length+' subject not recognised, choose below.')}else say(done+'.');
     autoSync();
-  }catch(e){say(added+' PDF जुड़ीं, बाकी सेव नहीं हुईं। फ़ोन में जगह देखें।')}
+  }catch(e){say(added+' PDFs added, the rest were not saved. Check phone storage.')}
+}
+function askSubject(files){
+  screen('Choose subject');
+  const form=el('div','','dash form'),sel=el('select'),cl=el('select');
+  sel.setAttribute('aria-label','Subject');cl.setAttribute('aria-label','Class');
+  const first=el('option','Choose subject');first.value='';sel.append(first);
+  for(const s of S){const o=el('option',s[0]==='sci'?'सामान्य विज्ञान':s[1]);o.value=s[0];sel.append(o)}
+  for(const [v,t] of [['auto','Class: from file name'],[0,'Other notes'],[6,'Class 6'],[7,'Class 7'],[8,'Class 8'],[9,'Class 9'],[10,'Class 10']]){const o=el('option',t);o.value=v;cl.append(o)}
+  sel.onchange=()=>cl.hidden=!(S.find(s=>s[0]===sel.value)||[])[3];cl.hidden=true;
+  const rows=files.map(x=>{const d=el('label','','row'),b=el('input','','pick');b.type='checkbox';b.checked=true;d.append(b,el('span',clean(x.name)));return{x,b,d}});
+  const add=el('button','Add selected','',async()=>{
+    const s=S.find(k=>k[0]===sel.value),picked=rows.filter(r=>r.b.checked);
+    if(!s){say('Choose a subject first.');return}
+    if(!picked.length){say('Select at least one file.');return}
+    add.disabled=true;
+    try{
+      for(const r of picked){
+        const k=+((r.x.name.match(/class[\s_-]*(\d+)/i)||[])[1]||0),name=clean(r.x.name);
+        const c=!s[3]?0:cl.value==='auto'?(k>=6&&k<=10?k:0):+cl.value;
+        const id=await chapterFor(name,s[0],c,{manual:1});
+        await req(store('pdf','readwrite').add({ch:id,name:name+'.pdf',blob:r.x}));
+        r.d.remove();rows.splice(rows.indexOf(r),1);
+      }
+      autoSync();
+      if(rows.length){say(picked.length+' added. Choose a subject for the rest.');add.disabled=false}
+      else{await shelf();say(picked.length+' PDFs added.')}
+    }catch(e){say('Not saved. Check phone storage.');add.disabled=false}
+  });
+  form.append(el('small','Subject not recognised for these files. Choose:'),sel,cl,...rows.map(r=>r.d),add,' ',el('button','Cancel','plain',shelf));
+  $('list').append(form);
 }
 async function home(){
-  view++;chapter=null;const [key,name,icon,hasClass]=subject;document.body.dataset.s=key;$('title').textContent='पढ़ाई बस्ता';say('');
-  const hero=el('div',icon+' '+name,'hero '+key);deco(hero,key);
-  const top=[el('button',subject[4]?'विज्ञान':'सभी विषय','plain',subject[4]?science:shelf),hero];
+  view++;chapter=null;const [key,name,icon,hasClass]=subject;document.body.dataset.s=key;$('title').textContent='Padhai Basta';say('');
+  const hero=el('div','','hero '+key),tag=nameTag(key,name);tag.firstChild.prepend(icon+' ');hero.append(tag);deco(hero,key);
+  const top=[el('button',subject[4]||key==='sci'?'Science':'All subjects','plain',subject[4]||key==='sci'?science:shelf),hero];
   if(key!=='old')top.push(photoButton(key,hero));
-  if(hasClass){const ch=el('div','','row chips');for(let k=6;k<=10;k++)ch.append(el('button',String(k),k===cls?'on':'',()=>{cls=k;part=null;home()}));ch.append(el('button','अन्य नोट्स',cls===0?'on':'',()=>{cls=0;part=null;home()}));top.push(ch)}
-  const row=el('div','','row'),inp=el('input');inp.type='text';inp.placeholder='नए चैप्टर का नाम';
-  row.append(inp,el('button','चैप्टर जोड़ें','',async()=>{
-    if(!inp.value.trim()){say('पहले चैप्टर का नाम लिखें।');return}
+  if(hasClass){const ch=el('div','','row chips');for(let k=6;k<=10;k++)ch.append(el('button',String(k),k===cls?'on':'',()=>{cls=k;part=null;home()}));ch.append(el('button','Other notes',cls===0?'on':'',()=>{cls=0;part=null;home()}));top.push(ch)}
+  const row=el('div','','row'),inp=el('input');inp.type='text';inp.placeholder='New chapter name';
+  row.append(inp,el('button','Add chapter','',async()=>{
+    if(!inp.value.trim()){say('Type a chapter name first.');return}
     await req(store('ch','readwrite').add({name:inp.value.trim(),s:key,c:hasClass?cls:0,...(key==='history'&&part?{p:part}:{})}));home()}));
   if(key==='old')row.replaceChildren();
   const me=view,mine=(await req(store('ch').getAll())).filter(c=>key==='old'?!c.s:c.s===key);
@@ -282,61 +519,87 @@ async function home(){
   let all=mine.filter(c=>!hasClass||c.c===cls);
   if(key==='history'&&cls===0)all=part?mine.filter(c=>partOf(c,pdfs)===part):all.filter(c=>!partOf(c,pdfs));
   if(me!==view)return;top.push(row);
-  const label=c=>{const f=pdfs.filter(f=>f.ch===c.id),n=clean(c.name);return f.length?n+' ('+f.filter(f=>get('done'+f.id)==='1').length+'/'+f.length+' पूरे)':n};
+  const label=c=>{const f=pdfs.filter(f=>f.ch===c.id),n=clean(c.name);return f.length?n+' ('+f.filter(f=>get('done'+f.id)==='1').length+'/'+f.length+' done)':n};
   if(key!=='old'){
-    const lab=el('label','PDF से सीधे चैप्टर बनाएँ','btn'),f=el('input');f.type='file';f.accept='application/pdf';f.multiple=true;f.hidden=true;lab.append(f);top.push(lab);
+    const lab=el('label','Create chapters from PDFs','btn'),f=el('input');f.type='file';f.accept='application/pdf';f.multiple=true;f.hidden=true;lab.append(f);top.push(lab);
     f.onchange=async()=>{
       try{for(const x of [...f.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
-        say('जुड़ रही है: '+x.name);
-        const id=await req(store('ch','readwrite').add({name:clean(x.name),s:key,c:hasClass?cls:0,...(key==='history'&&part?{p:part}:{})}));
+        say('Adding: '+x.name);
+        const id=await chapterFor(clean(x.name),key,hasClass?cls:0,key==='history'&&part?{p:part}:{});
         await req(store('pdf','readwrite').add({ch:id,name:clean(x.name)+'.pdf',blob:x}));
-      }await home();autoSync()}catch(e){say('सब PDF सेव नहीं हुईं। फ़ोन में जगह देखें।')}
+      }await home();autoSync()}catch(e){say('Some PDFs were not saved. Check phone storage.')}
     };
   }
   $('top').replaceChildren(...top);
-  if(key.startsWith('u:')&&!mine.length)top.push(el('button','यह खाली subject हटाएँ','plain',()=>{S.splice(S.indexOf(subject),1);set('subs',JSON.stringify(J('subs',[]).filter(x=>x[0]!==key)));shelf()}));
+  if(key.startsWith('u:')&&!mine.length)top.push(el('button','Delete this empty subject','plain',()=>{S.splice(S.indexOf(subject),1);set('subs',JSON.stringify(J('subs',[]).filter(x=>x[0]!==key)));shelf()}));
   if(key==='history'&&part){const h=HP.find(x=>x[0]===part);top.splice(top.length-2,0,el('button','← '+h[1],'plain',()=>{part=null;home()}));$('top').replaceChildren(...top)}
   const grid=el('div','','grid');
-  if(cards)grid.append(...HP.map(h=>{const b=el('button','','tile '+h[0],()=>{part=h[0];home()});b.append(el('b',h[2]),el('span',h[1]+' · '+mine.filter(c=>partOf(c,pdfs)===h[0]).length));return b}));
+  if(cards)grid.append(...HP.map(h=>{const b=el('button','','tile '+h[0],()=>{part=h[0];home()});b.append(el('b',h[2]),nameTag(h[0],h[1],' · '+mine.filter(c=>partOf(c,pdfs)===h[0]).length));deco(b,h[0]);return b}));
+  all.sort(byName);
   $('list').replaceChildren(...(cards?[grid]:[]),...all.map(c=>item(label(c),()=>openCh(c),async()=>{
-    const files=await req(store('pdf').getAll());
-    for(const f of files.filter(f=>f.ch===c.id)){gone(f.drive);await req(store('pdf','readwrite').delete(f.id))}
-    await req(store('ch','readwrite').delete(c.id));await home();autoSync()})));
-  if(!all.length&&!cards)say('ऊपर नाम लिखकर पहला चैप्टर बनाएँ।');
+    await delCh(c);await home();autoSync()},null,{ch:c})));
+  selectButton(home);await mergeButton();
+  if(!all.length&&!cards)say('Type a name above to create the first chapter.');
 }
 async function openCh(c){
   view++;chapter=c;$('title').textContent=clean(c.name);say('');
-  const row=el('div','','row'),lab=el('label','PDF जोड़ें','btn'),file=el('input');
+  const row=el('div','','row'),lab=el('label','Add PDF','btn'),file=el('input');
   file.type='file';file.accept='application/pdf';file.multiple=true;file.hidden=true;lab.append(file);
   file.onchange=async()=>{
-    try{say('जोड़ी जा रही है…');
+    try{say('Adding…');
       for(const f of file.files)await req(store('pdf','readwrite').add({ch:c.id,name:clean(f.name)+'.pdf',blob:f}));
       await openCh(c);autoSync();
-    }catch(e){say('PDF सेव नहीं हुई। फ़ोन में जगह देखें और दोबारा जोड़ें।')}
+    }catch(e){say('PDF not saved. Check phone storage and add again.')}
   };
-  row.append(el('button','वापस','plain',home),lab);
+  row.append(el('button','Back','plain',home),lab);
   const me=view;
-  const files=(await req(store('pdf').getAll())).filter(f=>f.ch===c.id);
+  const files=(await req(store('pdf').getAll())).filter(f=>f.ch===c.id).sort(byName);
   if(me!==view)return;
   $('top').replaceChildren(row);
   $('list').replaceChildren(...files.map(f=>{
-    const done=get('done'+f.id)==='1',mark=el('button',done?'✓ पढ़ लिया':'पूरा?',done?'':'plain',()=>{set('done'+f.id,done?'0':'1');openCh(c)});
-    return item(clean(f.name),()=>read(f),async()=>{gone(f.drive);await req(store('pdf','readwrite').delete(f.id));await openCh(c);autoSync()},mark)}));
-  if(!files.length)say('इस चैप्टर में अभी PDF नहीं है।');
+    const done=get('done'+f.id)==='1',mark=el('button',done?'✓ Read':'Done?',done?'':'plain',()=>{set('done'+f.id,done?'0':'1');openCh(c)});
+    return item(clean(f.name),()=>read(f),async()=>{await delPdf(f);await openCh(c);autoSync()},mark,{f})}));
+  selectButton(()=>openCh(c));
+  if(!files.length)say('No PDF in this chapter yet.');
 }
 async function read(f,from){
-  const me=++view;$('title').textContent=clean(f.name);say('खुल रही है…');
-  $('top').replaceChildren(el('button','वापस','plain',()=>openCh(chapter)));
+  const me=++view;$('title').textContent=clean(f.name);say('Opening…');
+  $('top').replaceChildren(el('button','Back','plain',()=>openCh(chapter)));
   $('list').replaceChildren();
   try{
-    if(!f.blob){say('Drive से आ रही है…');f.blob=await fetchDrive(f);await req(store('pdf','readwrite').put(f));if(me!==view)return}
+    if(!f.blob){say('Getting from Drive…');f.blob=await fetchDrive(f);await req(store('pdf','readwrite').put(f));if(me!==view)return}
     const doc=await pdfjsLib.getDocument({data:await f.blob.arrayBuffer()}).promise;
-    $('list').style.removeProperty('--z');const start=Math.min(from||+get('page'+f.id)||1,doc.numPages);
+    $('list').style.removeProperty('--z');$('list').dataset.n=doc.numPages;const start=Math.min(from||+get('page'+f.id)||1,doc.numPages);
     let n=start-1;scrollTo(0,0);
-    if(start>1)$('top').append(' ',el('button','पिछले पेज','plain',()=>read(f,Math.max(1,start-5))));
+    $('list').dataset.start=start;
     onscroll=()=>{if(me!==view)return;const cur=[...$('list').querySelectorAll('canvas')].filter(c=>c.getBoundingClientRect().top<innerHeight/2).pop();if(cur)set('page'+f.id,cur.dataset.p)};
-    const more=el('button','और पेज दिखाएँ');
+    const more=el('button','Show more pages');
+    const draw=async c=>{
+      if(c.busy||c.width||me!==view)return;
+      c.busy=true;
+      try{const p=await doc.getPage(+c.dataset.p),v=p.getViewport({scale:1}),vp=p.getViewport({scale:1100/v.width});
+        c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      }catch(e){c.width=c.height=0}
+      c.busy=false;if(c.far)c.width=c.height=0;
+    };
+    const keep=window.IntersectionObserver?new IntersectionObserver(es=>{
+      if(me!==view){keep.disconnect();doc.destroy?.();return}
+      for(const e of es){const c=e.target;c.far=!e.isIntersecting;if(c.far){if(!c.busy)c.width=c.height=0}else draw(c)}
+    },{rootMargin:'2500px 0px'}):null;
+    let loading=false;
+    const near=window.IntersectionObserver?new IntersectionObserver(e=>{if(me!==view){near.disconnect();return}if(e.some(x=>x.isIntersecting))batch().catch(()=>{near.disconnect();if(me===view){$('list').append(more);say('Next pages did not open. Tap the button to retry.')}})},{rootMargin:'1200px 0px'}):null;
+    if(keep&&start>1){
+      const v=(await doc.getPage(start)).getViewport({scale:1});
+      if(me!==view)return;
+      for(let p=1;p<start;p++){const c=el('canvas');c.dataset.p=p;c.width=c.height=0;c.style.width='100%';c.style.aspectRatio=v.width+' / '+v.height;$('list').append(c);keep.observe(c)}
+    }else n=0;
     async function batch(){
+      if(loading)return;
+      loading=true;
+      try{await pages()}finally{loading=false}
+      if(near&&me===view&&more.isConnected){near.unobserve(more);near.observe(more)}
+    }
+    async function pages(){
       more.remove();
       const end=Math.min(n+5,doc.numPages);
       while(n<end){
@@ -344,14 +607,15 @@ async function read(f,from){
         const c=el('canvas');c.dataset.p=n;c.style.width=$('list').style.getPropertyValue('--z')||'100%';c.width=vp.width;c.height=vp.height;
         await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
         if(me!==view)return;
-        $('list').append(c);
+        c.style.aspectRatio=c.width+' / '+c.height;
+        $('list').append(c);keep?.observe(c);
       }
-      say(n+' / '+doc.numPages+' पेज');
+      say(n+' / '+doc.numPages+' pages');
       if(n<doc.numPages)$('list').append(more);
     }
-    more.onclick=batch;
+    more.onclick=()=>batch().catch(()=>{$('list').append(more);say('Next pages did not open. Try again.')});
     if(me===view)await batch();
-  }catch(e){say('यह PDF नहीं खुली। इंटरनेट और फ़ाइल जाँचें (पासवर्ड वाली PDF नहीं चलेगी)।')}
+  }catch(e){say('This PDF did not open. Check internet and the file (password-protected PDFs do not work).')}
 }
 const J=(k,d)=>{try{return JSON.parse(get(k))||d}catch(e){return d}};
 const day=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -362,12 +626,23 @@ setInterval(()=>{
   if(rview!==view||document.hidden||Date.now()-touched>180000||!cur())return;
   const st=J('stat',{}),t=st[day()]||(st[day()]={s:0,p:{}});t.s+=10;t.p[rid+':'+cur()]=1;set('stat',JSON.stringify(st));
 },10000);
+// auto tick: 80% pages each on screen for about 3 seconds
+let held='';
+setInterval(()=>{
+  const p=cur(),total=+$('list').dataset.n;
+  if(rview!==view||document.hidden||Date.now()-touched>180000||!p||!total){held='';return}
+  const now=rid+':'+p;
+  if(held!==now){held=now;return}
+  const seen=J('seen'+rid,[]);
+  if(!seen.includes(p)){seen.push(p);set('seen'+rid,JSON.stringify(seen))}
+  if(get('done'+rid)===null&&seen.length>=Math.ceil(total*.8)){set('done'+rid,'1');say('✓ Whole PDF read.')}
+},3000);
 const mins=s=>Math.floor((s||0)/60);
 const card=(title,text,go)=>{const b=el(go?'button':'div','','dash',go);b.append(el('small',title),el('strong',text));return b};
 function screen(title){view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent=title;say('');$('top').replaceChildren();$('list').replaceChildren();scrollTo(0,0);return view}
 async function resume(id,page){
   const f=(await req(store('pdf').getAll())).find(x=>x.id===id);
-  if(!f){say('यह PDF अब app में नहीं है।');return}
+  if(!f){say('This PDF is no longer in the app.');return}
   const c=(await req(store('ch').getAll())).find(x=>x.id===f.ch);
   if(c){goto(c);chapter=c;read(f,page)}
 }
@@ -378,47 +653,74 @@ shelf=async function(){
   const t=J('stat',{})[day()]||{s:0,p:{}},done=pdf.filter(f=>get('done'+f.id)==='1').length;
   const box=el('div'),two=el('div','','two');
   const last=pdf.find(f=>f.id===+get('last'));
-  if(last)box.append(card('▶ जहाँ छोड़ा था, वहीं से पढ़ें',clean(last.name)+' · पेज '+(get('page'+last.id)||1),()=>resume(last.id)));
-  two.append(card('⏱ आज',mins(t.s)+' मिनट · '+Object.keys(t.p).length+' पेज',stats),card('✅ पूरे',done+' / '+pdf.length+' PDF',stats));
+  if(last)box.append(card('▶ Continue where you left off',clean(last.name)+' · page '+(get('page'+last.id)||1),()=>resume(last.id)));
+  two.append(card('⏱ Today',mins(t.s)+' min · '+Object.keys(t.p).length+' pages',stats),card('✅ Completed',done+' / '+pdf.length+' PDF',stats));
+  const t0=new Date();t0.setHours(0,0,0,0);
+  for(const x of examList().filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d))){
+    const left=Math.round((new Date(x.d+'T00:00')-t0)/864e5);
+    if(left>=0&&left<=7)box.append(card('⏰ Exam alert',x.n+(left===0?' is today':left===1?' is tomorrow':' in '+left+' days'),exams));
+  }
   box.append(two,driveBox());$('top').prepend(box);
+  await rankTiles(me);
 };
-function stats(){
-  screen('मेरी पढ़ाई');
+async function stats(){
+  const me=screen('My progress');
   const st=J('stat',{}),days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d,st[day(d)]||{s:0,p:{}}]});
-  const max=Math.max(60,...days.map(x=>x[1].s));let streak=0;
-  for(let d=new Date();;d.setDate(d.getDate()-1)){if((st[day(d)]||{}).s>=60)streak++;else if(day(d)!==day())break}
-  const chart=el('div','','chart');
-  for(const [d,x] of days){const col=el('div'),bar=el('i');bar.style.height=Math.round(x.s/max*120)+'px';col.append(el('b',mins(x.s)),bar,el('span',d.getDate()+'/'+(d.getMonth()+1)));chart.append(col)}
-  $('list').append(card('🔥 लगातार',streak+' दिन'),card('पिछले 7 दिन (मिनट)',mins(days.reduce((a,x)=>a+x[1].s,0))+' मिनट कुल'),chart);
-  for(const [d,x] of days.slice().reverse())$('list').append(card(d.getDate()+'/'+(d.getMonth()+1),mins(x.s)+' मिनट · '+Object.keys(x.p).length+' पेज'));
+  const pdf=await req(store('pdf').getAll()),chs=await req(store('ch').getAll());
+  if(me!==view)return;
+  const now=days[6][1],max=Math.max(60,...days.map(x=>x[1].s)),isDone=f=>get('done'+f.id)==='1';
+  let streak=0;for(let d=new Date();;d.setDate(d.getDate()-1)){if((st[day(d)]||{}).s>=60)streak++;else if(day(d)!==day())break}
+  const done=pdf.filter(isDone).length,pct=pdf.length?Math.round(done/pdf.length*100):0;
+  const box=(cls,...kids)=>{const e=el('div','',cls);e.append(...kids);return e};
+  const ring=box('pg-ring',el('b',pct+'%'));ring.style.setProperty('--p',pct);
+  const hero=box('pg-hero',ring,box('pg-sum',el('strong',done+' of '+pdf.length+' PDFs done'),el('span','Today: '+mins(now.s)+' min, '+Object.keys(now.p).length+' pages')));
+  const tile=(icon,n,label)=>box('pg-tile',el('i',icon),el('b',String(n)),el('small',label));
+  const three=box('pg-three',tile('🔥',streak,'day streak'),tile('⏱',mins(days.reduce((t,x)=>t+x[1].s,0)),'min this week'),tile('📄',days.reduce((t,x)=>t+Object.keys(x[1].p).length,0),'pages this week'));
+  const bars=box('pg-bars');
+  for(const [d,x] of days){const bar=el('i');bar.style.height=Math.max(4,Math.round(x.s/max*110))+'px';bars.append(box(day(d)===day()?'today':'',el('b',String(mins(x.s))),bar,el('span',d.toLocaleDateString('en-IN',{weekday:'short'}))))}
+  $('list').append(hero,three,box('pg-panel',el('h2','Minutes in the last 7 days'),bars));
+  const by={};
+  for(const f of pdf){const k=chs.find(c=>c.id===f.ch)?.s||'old',g=by[k]||(by[k]=[0,0]);g[1]++;if(isDone(f))g[0]++}
+  const rows=Object.entries(by).map(([k,[n,total]])=>{
+    const sub=S.find(x=>x[0]===k),track=box('pg-track',el('i'));track.firstChild.style.width=n/total*100+'%';
+    return box('pg-row',el('span',NAMES[k]?.[1]||sub?.[1]||'Old chapters'),el('small',n+' / '+total),track);
+  });
+  if(rows.length)$('list').append(box('pg-panel',el('h2','Subject progress'),...rows));
 }
 function marks(){
-  screen('Bookmarks');const all=J('marks',[]);
-  if(!all.length)say('पढ़ते समय 🔖 दबाकर पेज सहेजें।');
-  for(const m of all){const d=el('div','','row item'),x=el('button','🗑','del',()=>{set('marks',JSON.stringify(J('marks',[]).filter(y=>!(y.id===m.id&&y.p===m.p))));marks()});x.setAttribute('aria-label','हटाएँ');d.append(el('button',m.n+' · पेज '+m.p,'open',()=>resume(m.id,m.p)),x);$('list').append(d)}
+  screen('Important pages');const all=J('marks',[]);
+  if(!all.length)say('Tap ☆ while reading to mark a page important.');
+  for(const m of all){const d=el('div','','row item'),x=el('button','🗑','del',()=>{set('marks',JSON.stringify(J('marks',[]).filter(y=>!(y.id===m.id&&y.p===m.p))));marks()});x.setAttribute('aria-label','Delete');d.append(el('button',m.n+' · page '+m.p,'open',()=>resume(m.id,m.p)),x);$('list').append(d)}
 }
 const read0=read;
 read=async function(f,from){
   rid=f.id;set('last',f.id);const run=read0(f,from);const me=view;rview=me;
   await run;if(me!==view)return;
-  let z=100;
-  const bar=el('div','','tools'),num=el('input');num.type='number';num.min=1;num.placeholder='पेज';num.setAttribute('aria-label','पेज नंबर');
-  const zoom=d=>{z=Math.min(250,Math.max(100,z+d));$('list').querySelectorAll('canvas').forEach(c=>c.style.width=z+'%');$('list').style.setProperty('--z',z+'%')};
-  bar.append(el('button','वापस','',()=>openCh(chapter)),el('button','−','',()=>zoom(-25)),el('button','+','',()=>zoom(25)),
-    el('button','🌙','',()=>document.body.classList.toggle('night')),
-    el('button','🔖','',()=>{const p=cur()||1,all=J('marks',[]);if(!all.some(m=>m.id===f.id&&m.p===p))all.unshift({id:f.id,p,n:clean(f.name)});set('marks',JSON.stringify(all));say('पेज '+p+' सहेजा गया।')}),
-    num,el('button','जाएँ','',()=>{if(+num.value>0)read(f,+num.value)}));
-  const prev=[...$('top').querySelectorAll('button')].find(b=>b.textContent==='पिछले पेज');
-  if(prev)bar.append(prev);
+  const bar=el('div','','tools');
+  const tones=['','sepia','night'],icons=['☀️','📜','🌙'],names=['सामान्य','Sepia','Dark'];
+  const setTone=i=>{document.body.classList.remove('sepia','night');if(i)document.body.classList.add(tones[i]);tone.textContent=icons[i];tone.title=names[i];tone.setAttribute('aria-label','Reading colour: '+names[i])};
+  const tone=el('button','','',()=>{const i=(+get('tone')+1)%3;set('tone',i);setTone(i);say('Reading colour: '+names[i])});
+  setTone(+get('tone')||0);
+  const has=p=>J('marks',[]).some(m=>m.id===f.id&&m.p===p);
+  const star=el('button','☆','',()=>{const p=cur()||1,was=has(p),all=J('marks',[]).filter(m=>!(m.id===f.id&&m.p===p));if(!was)all.unshift({id:f.id,p,n:clean(f.name)});set('marks',JSON.stringify(all));paint();say('Page '+p+(was?' removed from ⭐.':' added to ⭐ important.'))});
+  star.setAttribute('aria-label','Important pages');
+  const paint=()=>{const on=has(cur()||1);star.textContent=on?'⭐':'☆';star.setAttribute('aria-pressed',on)};
+  paint();addEventListener('scroll',function h(){if(me!==view){removeEventListener('scroll',h);return}paint()},{passive:true});
+  bar.append(el('button','Back','',()=>openCh(chapter)),tone,star);
   $('top').replaceChildren(bar);
+  const at=+$('list').dataset.start,pg=at>1&&$('list').querySelector('canvas[data-p="'+at+'"]');
+  if(pg){pg.style.scrollMarginTop='70px';pg.scrollIntoView();paint()}
 };
+$('reload').onclick=()=>{$('reload').disabled=true;$('reload').classList.add('spin');location.reload()};
+// shown only on the home screen, the one with the search box
+new MutationObserver(()=>$('reload').hidden=!$('top').querySelector('[aria-label="Search"]')).observe($('top'),{childList:true,subtree:true});
 const nav=el('nav');
-for(const [t,go] of [['🏠 Home',()=>shelf()],['🔍 खोज',()=>{shelf();const i=$('top').querySelector('input[type=text]');i.focus()}],['🔖 Saved',marks],['📊 Progress',stats]])nav.append(el('button',t,'',go));
+for(const [t,go] of [['🏠 Home',()=>shelf()],['⏳ Exam',()=>exams()],['🔍 Search',()=>{shelf();const i=$('top').querySelector('input[type=text]');i.focus()}],['⭐ Important',marks],['📊 Progress',stats]]){const b=el('button','','',go),[i,l]=t.split(' ');b.append(el('span',i,'ico'),el('span',l));nav.append(b)}
 document.body.append(nav);
 const o=indexedDB.open('padhai-basta',1);
 o.onupgradeneeded=()=>{for(const n of ['ch','pdf'])o.result.createObjectStore(n,{keyPath:'id',autoIncrement:true})};
-o.onsuccess=()=>{db=o.result;navigator.storage?.persist?.();loadSubs(J('subs',[]));store('ch').getAll().onsuccess=e=>{loadSubs([['urdu','Urdu'],['bang','Bangla']].filter(x=>e.target.result.some(c=>c.s===x[0])));loadSubs(e.target.result.filter(c=>c.s&&c.s.startsWith('u:')).map(c=>[c.s,c.s.slice(2)]));shelf()}};
-o.onerror=()=>say('स्टोरेज नहीं खुला। इसे Chrome के सामान्य (incognito नहीं) टैब में खोलें।');
+o.onsuccess=()=>{db=o.result;navigator.storage?.persist?.();loadSubs(J('subs',[]));store('ch').getAll().onsuccess=e=>{loadSubs([['urdu','Urdu'],['bang','Bangla']].filter(x=>e.target.result.some(c=>c.s===x[0])));loadSubs(e.target.result.filter(c=>c.s&&c.s.startsWith('u:')).map(c=>[c.s,c.s.slice(2)]));fixMedium().then(()=>shelf())}};
+o.onerror=()=>say('Storage did not open. Use a normal Chrome tab (not incognito).');
 </script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
@@ -429,16 +731,17 @@ const tok=()=>Date.now()<+get('texp')?get('tok'):'';
 function login(){
   return new Promise((ok,no)=>{
     if(tok())return ok(tok());
-    if(!window.google){no(new Error('इंटरनेट जाँचें और app दोबारा खोलें'));return}
+    if(!window.google){no(new Error('Check internet and reopen the app'));return}
     google.accounts.oauth2.initTokenClient({client_id:cid(),scope:'https://www.googleapis.com/auth/drive.file',
-      callback:r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file'))return no(new Error('Drive की अनुमति नहीं मिली'));set('tok',r.access_token);set('texp',Date.now()+(r.expires_in-60)*1000);ok(r.access_token)},
-      error_callback:()=>no(new Error('Login पूरा नहीं हुआ'))}).requestAccessToken();
+      callback:r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file'))return no(new Error('Drive permission not given'));checkMail(r.access_token).then(()=>{set('tok',r.access_token);set('texp',Date.now()+(r.expires_in-60)*1000);ok(r.access_token)},e=>{logout();no(e)})},
+      login_hint:get('mail')||'',
+      error_callback:()=>no(new Error('Login not completed'))}).requestAccessToken(get('mail')?{prompt:''}:{prompt:'select_account'});
   });
 }
 async function api(url,opt={}){
   const t=await login(),r=await fetch(url,{...opt,headers:{...opt.headers,Authorization:'Bearer '+t}});
   if(r.status===401){set('texp','0')}
-  if(!r.ok){const e=new Error(r.status===401?'दोबारा login करें':'Drive error '+r.status);e.status=r.status;throw e}
+  if(!r.ok){const e=new Error(r.status===401?'Please log in again':'Drive error '+r.status);e.status=r.status;throw e}
   return r;
 }
 const fetchDrive=async f=>(await api(API+'/'+f.drive+'?alt=media')).blob();
@@ -454,8 +757,9 @@ async function folder(){
   if(have.length)return have[0].id;
   return (await(await api(API,{method:'POST',headers:JSONH,body:JSON.stringify({name:'Padhai Basta',mimeType:'application/vnd.google-apps.folder',appProperties:{bastaDir:'1'}})})).json()).id;
 }
+const describe=c=>JSON.stringify({s:c.s||'',sn:(S.find(x=>x[0]===c.s)||[])[1],c:c.c||0,p:c.p,ch:c.name,man:c.manual});
 async function upload(f,c,dir){
-  const meta={name:f.name,parents:[dir],appProperties:{basta:'1'},description:JSON.stringify({s:c.s||'',sn:(S.find(x=>x[0]===c.s)||[])[1],c:c.c||0,p:c.p,ch:c.name})};
+  const meta={name:f.name,parents:[dir],appProperties:{basta:'1'},description:describe(c)};
   const start=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable',{method:'POST',headers:{...JSONH,'X-Upload-Content-Type':'application/pdf'},body:JSON.stringify(meta)});
   return (await(await api(start.headers.get('Location'),{method:'PUT',body:f.blob})).json()).id;
 }
@@ -464,8 +768,9 @@ async function sync(){
   if(busy){again=true;return}
   busy=true;
   try{
-    await login();say('Drive से मिलान हो रहा है…');
+    await login();say('Matching with Drive…');
     for(const id of J('gone',[])){
+      if(hold.has(id))continue;
       try{await api(API+'/'+id,{method:'PATCH',headers:JSONH,body:'{"trashed":true}'})}catch(e){if(e.status!==404&&e.status!==403)throw e}
       set('gone',JSON.stringify(J('gone',[]).filter(x=>x!==id)));
     }
@@ -479,38 +784,453 @@ async function sync(){
       let m={};try{m=JSON.parse(r.description)}catch(e){}
       if(m.s&&m.s.startsWith('u:'))loadSubs([[m.s,m.sn||m.s.slice(2)]]);
       let c=chs.find(c=>(c.s||'')===(m.s||'')&&(c.c||0)===(m.c||0)&&c.name===(m.ch||r.name));
-      if(!c){c={name:m.ch||clean(r.name),s:m.s,c:m.c||0,...(m.p?{p:m.p}:{})};c.id=await req(store('ch','readwrite').add({...c}));chs.push(c)}
+      if(!c){c={name:m.ch||clean(r.name),s:m.s,c:m.c||0,...(m.man?{manual:1}:{}),...(m.p?{p:m.p}:{})};c.id=await req(store('ch','readwrite').add({...c}));chs.push(c)}
       await req(store('pdf','readwrite').add({ch:c.id,name:r.name,drive:r.id,size:+r.size}));down++;
+    }
+    for(const f of (await req(store('pdf').getAll())).filter(f=>f.dirty&&f.drive)){
+      const c=chs.find(c=>c.id===f.ch);if(!c)continue;
+      try{await api(API+'/'+f.drive,{method:'PATCH',headers:JSONH,body:JSON.stringify({name:f.name,description:describe(c)})})}catch(e){if(e.status!==404)throw e}
+      delete f.dirty;await req(store('pdf','readwrite').put(f));
     }
     const left=(await req(store('pdf').getAll())).filter(f=>!f.drive&&f.blob);
     if(left.length){
       const dir=await folder();
       for(const f of left){
         const c=chs.find(c=>c.id===f.ch);if(!c)continue;
-        say('Drive पर जा रही है ('+(up+1)+'/'+left.length+'): '+clean(f.name));
+        say('Uploading to Drive ('+(up+1)+'/'+left.length+'): '+clean(f.name));
         const id=await upload(f,c,dir);
         const now=await req(store('pdf').get(f.id));
         if(now){now.drive=id;await req(store('pdf','readwrite').put(now));up++}else gone(id);
       }
     }
-    if(!subject&&!chapter&&$('title').textContent==='पढ़ाई बस्ता')await shelf();
-    say('Sync पूरा: '+up+' PDF Drive पर गईं, '+down+' Drive से मिलीं।');
-  }catch(e){say('Sync रुका: '+e.message+'। दोबारा Sync दबाएँ।')}
+    await fixMedium();
+    await backupState();
+    if(!subject&&!chapter&&$('title').textContent==='Padhai Basta')await shelf();
+    say('Sync complete: '+up+' PDFs sent to Drive, '+down+' received from Drive.');
+  }catch(e){say('Sync stopped: '+e.message+'. Tap Sync again.')}
   finally{busy=false;if(again){again=false;if(tok())sync()}}
 }
 const autoSync=()=>{if(cid()&&tok())sync()};
 function driveBox(){
   const d=el('div','','dash');d.append(el('small','☁️ Google Drive'));
   if(cid()){
-    d.append(el('button','Google से login व Sync','',sync));
-    if(!CLIENT_ID)d.append(' ',el('button','ID बदलें','plain',()=>{set('cid','');set('texp','0');shelf()}));
+    if(get('mail'))d.append(el('strong',get('mail')),el('br'));
+    if(get('mail')&&+get('bk'))d.append(el('small','Last backup: '+new Date(+get('bk')).toLocaleString('en-IN')));
+    if(!CLIENT_ID)d.append(' ',el('button','Change ID','plain',()=>{set('cid','');set('texp','0');shelf()}));
   }else{
-    const i=el('input');i.type='text';i.placeholder='Google Client ID यहाँ paste करें';i.style.width='100%';
-    d.append(i,el('button','सेव करें','',()=>{const v=i.value.trim();if(!v.endsWith('.apps.googleusercontent.com')){say('यह Client ID सही नहीं लगती।');return}set('cid',v);shelf()}));
+    const i=el('input');i.type='text';i.placeholder='Paste Google Client ID here';i.style.width='100%';
+    d.append(i,el('button','Save','',()=>{const v=i.value.trim();if(!v.endsWith('.apps.googleusercontent.com')){say('This Client ID does not look right.');return}set('cid',v);shelf()}));
   }
   return d;
 }
 </script>
+<script>
+// ---- logout / account ----
+function logout(){set('tok','');set('texp','0');set('mail','')}
+async function checkMail(t){
+  const r=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+t}});
+  if(!r.ok)throw new Error('Account details not found');
+  const m=(await r.json()).user.emailAddress,last=get('lastmail');
+  if(last&&last!==m&&!confirm('Earlier synced with '+last+'. Now selected: '+m+'. Continue with a different account?'))throw new Error('Login cancelled');
+  set('mail',m);set('lastmail',m);
+}
+// ---- backup of reading data (pages, marks, time, pins, exams, subjects, photos) ----
+// PDFs are matched across phones by their Drive id, because local ids differ.
+async function idMaps(){
+  const toD={},toL={};
+  for(const f of await req(store('pdf').getAll()))if(f.drive){toD[f.id]=f.drive;toL[f.drive]=f.id}
+  return{toD,toL};
+}
+function snapshot({toD}){
+  const o={};
+  for(const [id,d] of Object.entries(toD))for(const k of ['done','page']){const v=get(k+id);if(v!==null)o[k+':'+d]=v}
+  for(const m of J('marks',[]))if(toD[m.id])o['mark:'+toD[m.id]+':'+m.p]=m.n;
+  for(const x of examList()){o['exam:'+x.id]=JSON.stringify([x.n,x.d,x.a||'',x.w||'']);const pw=get('pw:'+x.id);if(pw!==null)o['pw:'+x.id]=pw}
+  for(const [k,n] of J('subs',[]))o['sub:'+k]=n;
+  for(const s of S){const v=get('bg'+s[0]);if(v)o['bg:'+s[0]]=v}
+  if(get('pins')!==null)o.pins=get('pins');
+  if(toD[+get('last')])o.last=toD[+get('last')];
+  return o;
+}
+// three-way merge: what changed on this phone since the last backup wins, otherwise Drive wins
+function merge(local,base,remote){
+  const out={};
+  for(const k of new Set([...Object.keys(local),...Object.keys(base),...Object.keys(remote)])){
+    const v=local[k]!==base[k]?local[k]:remote[k];
+    if(v!==undefined)out[k]=v;
+  }
+  return out;
+}
+function applyState(all,before,{toL}){
+  const put=(k,v)=>v===undefined?localStorage.removeItem(k):localStorage.setItem(k,v);
+  const marks=J('marks',[]),exams=examList(),subs=J('subs',[]);
+  let M=marks,E=exams,U=subs;
+  for(const k of new Set([...Object.keys(before),...Object.keys(all)])){
+    const v=all[k];if(v===before[k])continue;
+    const i=k.indexOf(':'),t=i<0?k:k.slice(0,i),r=k.slice(i+1);
+    if(t==='done'||t==='page'){if(toL[r])put(t+toL[r],v)}
+    else if(t==='mark'){const j=r.lastIndexOf(':'),id=toL[r.slice(0,j)],p=+r.slice(j+1);if(!id)continue;M=M.filter(m=>!(m.id===id&&m.p===p));if(v!==undefined)M.push({id,p,n:v})}
+    else if(t==='exam'){E=E.filter(x=>x.id!==r);if(v!==undefined){const [n,d,a,w]=JSON.parse(v==='1'?r:v);E.push({id:r,n,d,a,w})}}
+    else if(t==='sub'){U=U.filter(x=>x[0]!==r);if(v!==undefined){U.push([r,v]);loadSubs([[r,v]])}else{const n=S.findIndex(x=>x[0]===r);if(n>=0)S.splice(n,1)}}
+    else if(t==='pw')put('pw:'+r,v);
+    else if(t==='bg')put('bg'+r,v);
+    else if(t==='pins')put('pins',v);
+    else if(t==='last'){if(toL[v])put('last',String(toL[v]))}
+  }
+  localStorage.setItem('marks',JSON.stringify(M));localStorage.setItem('exams',JSON.stringify(E));localStorage.setItem('subs',JSON.stringify(U));
+}
+// reading time: per day keep the larger time and every page seen on either phone
+function mergeStat(remote,{toD,toL}){
+  const mine=J('stat',{}),out={};
+  for(const day of new Set([...Object.keys(mine),...Object.keys(remote)])){
+    const a=mine[day]||{s:0,p:{}},b=remote[day]||{s:0,p:{}},p={},send={};
+    for(const k in a.p){const [id,n]=k.split(':');p[k]=1;const d=id.startsWith('d~')?id.slice(2):toD[id];if(d)send[d+':'+n]=1}
+    for(const k in b.p){const [d,n]=k.split(':');p[(toL[d]||'d~'+d)+':'+n]=1;send[k]=1}
+    const s=Math.max(a.s,b.s);mine[day]={s,p};out[day]={s,p:send};
+  }
+  set('stat',JSON.stringify(mine));return out;
+}
+const chKey=c=>'chap:'+JSON.stringify([c.s||'',c.c||0,c.p||'',c.name]);
+async function emptyChapters(){
+  const used=new Set((await req(store('pdf').getAll())).map(f=>f.ch));
+  return new Map((await req(store('ch').getAll())).filter(c=>!used.has(c.id)).map(c=>[chKey(c),c]));
+}
+async function applyChapters(all,before){
+  const empty=await emptyChapters(),have=new Set((await req(store('ch').getAll())).map(chKey));
+  for(const k of new Set([...Object.keys(before),...Object.keys(all)])){
+    if(!k.startsWith('chap:')||all[k]===before[k])continue;
+    if(all[k]===undefined){if(empty.has(k))await req(store('ch','readwrite').delete(empty.get(k).id))}
+    else if(!have.has(k)){const [sub,c,p,name]=JSON.parse(k.slice(5));await req(store('ch','readwrite').add({name,s:sub,c,...(p?{p}:{})}))}
+  }
+}
+async function fullSnapshot(maps){
+  const o=snapshot(maps);
+  for(const k of (await emptyChapters()).keys())o[k]='1';
+  return o;
+}
+const trash=id=>api(API+'/'+id,{method:'PATCH',headers:JSONH,body:'{"trashed":true}'});
+async function backupAdmits(box=admit,tag='bastaAdmit'){
+  const ids=new Set(examList().map(x=>x.id)),remote=new Map();
+  for(const f of await listDrive("trashed=false and appProperties has { key='"+tag+"' and value='1' }")){
+    if(!ids.has(f.description)){await trash(f.id);continue}
+    remote.set(f.description,[...(remote.get(f.description)||[]),f]);
+  }
+  const local=new Map((await req((await box()).getAll())).map(a=>[a.id,a]));
+  for(const id of local.keys())if(!ids.has(id))await req((await box('readwrite')).delete(id));
+  for(const id of ids){
+    const mine=local.get(id),there=remote.get(id)||[];
+    if(mine&&!mine.drive){
+      const type=mine.blob.type||'application/pdf';
+      const start=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable',{method:'POST',headers:{...JSONH,'X-Upload-Content-Type':type},body:JSON.stringify({name:mine.name,parents:[await folder()],appProperties:{[tag]:'1'},description:id})});
+      const drive=(await(await api(start.headers.get('Location'),{method:'PUT',body:mine.blob})).json()).id;
+      const now=await req((await box()).get(id));
+      // skip if the card was replaced while this one was uploading
+      if(now&&!now.drive&&now.name===mine.name&&now.blob.size===mine.blob.size){await req((await box('readwrite')).put({...now,drive}));for(const f of there)await trash(f.id)}
+      else await trash(drive);
+    }else if(there.length&&!there.some(f=>f.id===mine?.drive)){
+      const f=there[there.length-1];let blob=await(await api(API+'/'+f.id+'?alt=media')).blob();
+      if(!/^(image\/|application\/pdf)/.test(blob.type))blob=new Blob([blob],{type:/\.(jpe?g)$/i.test(f.name)?'image/jpeg':/\.png$/i.test(f.name)?'image/png':'application/pdf'});
+      await req((await box('readwrite')).put({id,name:f.name,blob,drive:f.id}));
+    }
+  }
+}
+let changes=0;
+const nudge=()=>{changes++;quietBackup()};
+let backing=null;
+function backupState(){
+  return backing||(backing=doBackup().finally(()=>backing=null));
+}
+async function doBackup(){
+  const mail=get('mail');if(!mail)return;
+  const found=await listDrive("trashed=false and appProperties has { key='bastaState' and value='1' }");
+  let file=found[0]&&found[0].id,remote=null;
+  if(file)remote=await(await api(API+'/'+file+'?alt=media')).json();
+  const maps=await idMaps(),local=await fullSnapshot(maps),base=J('base:'+mail,{});
+  const all=remote?merge(local,base,remote.items||{}):local;
+  applyState(all,local,maps);
+  await applyChapters(all,local);
+  const stat=mergeStat((remote&&remote.stat)||{},maps);
+  // only what this phone really holds goes into the base
+  const held=await fullSnapshot(maps);
+  const body=JSON.stringify({v:1,at:Date.now(),items:all,stat});
+  if(!file)file=(await(await api(API,{method:'POST',headers:JSONH,body:JSON.stringify({name:'basta-backup.json',parents:[await folder()],appProperties:{bastaState:'1'}})})).json()).id;
+  await api('https://www.googleapis.com/upload/drive/v3/files/'+file+'?uploadType=media',{method:'PATCH',headers:JSONH,body});
+  localStorage.setItem('base:'+mail,JSON.stringify(held));
+  await backupAdmits();
+  await backupAdmits(forms,'bastaForm');
+  set('bk',String(Date.now()));
+}
+// back up quietly while a login is still valid
+const stamp=()=>JSON.stringify([changes,Object.keys(localStorage).filter(k=>/^(done|page|bg|pw:)|^(marks|exams|subs|pins|last|stat)$/.test(k)).sort().map(k=>[k,get(k)&&get(k).length,k.startsWith('bg')?'':get(k)])]);
+let sent='';
+async function quietBackup(){
+  try{
+    if(!cid()||!tok()||busy||!db)return;
+    const now=stamp();if(now===sent)return;
+    await backupState();sent=stamp();
+  }catch(e){}
+}
+setInterval(quietBackup,120000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quietBackup()});
+// ---- rename / move ----
+async function touchDrive(chId){
+  for(const f of (await req(store('pdf').getAll())).filter(f=>f.ch===chId&&f.drive)){f.dirty=1;await req(store('pdf','readwrite').put(f))}
+}
+function editBox(row,rec){
+  const r=rec.ch||rec.f,d=el('div','','dash form'),name=el('input');name.type='text';name.value=clean(r.name);
+  d.append(el('small','Name'),name);
+  let sel,cl;
+  if(rec.ch){
+    sel=el('select');cl=el('select');
+    for(const s of S){const o=el('option',s[0]==='sci'?'सामान्य विज्ञान':s[1]);o.value=s[0];sel.append(o)}
+    if(!r.s){const o=el('option','Old chapters');o.value='';sel.append(o)}
+    sel.value=r.s||'';
+    for(const k of [0,6,7,8,9,10]){const o=el('option',k?'Class '+k:'Other notes');o.value=k;cl.append(o)}
+    cl.value=r.c||0;
+    const show=()=>{cl.hidden=!(S.find(s=>s[0]===sel.value)||[])[3]};sel.onchange=show;show();
+    d.append(el('small','Subject'),sel,cl);
+  }
+  d.append(el('button','Save','',async()=>{
+    const v=name.value.trim();if(!v){say('Type a name.');return}
+    if(rec.ch){
+      const s=sel.value,c=cl.hidden?0:+cl.value,moved=s!==(r.s||'');
+      const n={...r,name:v,s,c,manual:1};if(moved)delete n.p;
+      await req(store('ch','readwrite').put(n));await touchDrive(n.id);await home();
+      if(moved)say('"'+v+'" moved to another subject.');
+    }else{
+      await req(store('pdf','readwrite').put({...r,name:v+'.pdf',...(r.drive?{dirty:1}:{})}));await openCh(chapter);
+    }
+    autoSync();
+  }),' ',el('button','Cancel','plain',()=>d.replaceWith(row)));
+  row.replaceWith(d);name.focus();
+}
+// ---- select many and delete ----
+const hold=new Set();let bin={chs:[],pdfs:[]},binTimer,binBar;
+function offerUndo(){
+  clearTimeout(binTimer);binBar?.remove();
+  binBar=el('div','','undo');binBar.setAttribute('role','status');
+  binBar.append(el('span','Deleted'),el('button','↩ Undo','',undo));
+  document.body.append(binBar);binTimer=setTimeout(emptyBin,10000);
+}
+function emptyBin(){clearTimeout(binTimer);binBar?.remove();bin={chs:[],pdfs:[]};hold.clear();autoSync()}
+async function undo(){
+  clearTimeout(binTimer);binBar?.remove();
+  const {chs,pdfs}=bin;bin={chs:[],pdfs:[]};
+  for(const c of chs)await req(store('ch','readwrite').put(c));
+  for(const f of pdfs)await req(store('pdf','readwrite').put(f));
+  const back=new Set(pdfs.map(f=>f.drive).filter(Boolean));
+  set('gone',JSON.stringify(J('gone',[]).filter(x=>!back.has(x))));hold.clear();
+  if(chapter)await openCh(chapter);else if(subject)await home();else await shelf();
+  say('Restored.');autoSync();
+}
+async function delPdf(f){bin.pdfs.push(f);if(f.drive)hold.add(f.drive);gone(f.drive);await req(store('pdf','readwrite').delete(f.id));offerUndo()}
+async function delCh(c){
+  for(const f of (await req(store('pdf').getAll())).filter(f=>f.ch===c.id))await delPdf(f);
+  bin.chs.push(c);await req(store('ch','readwrite').delete(c.id));offerUndo();
+}
+function selectButton(again){
+  const rows=()=>[...$('list').querySelectorAll('.row.item')];
+  if(!rows().length)return;
+  const open=el('button','☑ Select many','plain',()=>{
+    let ask=false;const bar=el('div','','tools');
+    const boxes=()=>rows().map(r=>r.querySelector('.pick')).filter(Boolean);
+    const del=el('button','Delete (0)','',async()=>{
+      const picked=rows().filter(r=>r.querySelector('.pick').checked);
+      if(!picked.length){say('Select files first.');return}
+      if(!ask){ask=true;del.textContent='Delete '+picked.length+' for sure?';return}
+      del.disabled=true;
+      for(const r of picked)r.rec.ch?await delCh(r.rec.ch):await delPdf(r.rec.f);
+      await again();say(picked.length+' deleted.');autoSync();
+    });
+    const count=()=>{ask=false;del.textContent='Delete ('+boxes().filter(b=>b.checked).length+')'};
+    for(const r of rows()){
+      const b=el('input','','pick');b.type='checkbox';b.onchange=count;r.prepend(b);
+      r.querySelectorAll('button').forEach(x=>{if(!x.classList.contains('open'))x.hidden=true});
+      r.querySelector('.open').onclick=()=>{b.checked=!b.checked;count()};
+    }
+    bar.append(el('button','Select all','',()=>{const all=boxes().every(b=>b.checked);boxes().forEach(b=>b.checked=!all);count()}),del,el('button','Cancel','plain',again));
+    open.replaceWith(bar);
+  });
+  $('top').append(open);
+}
+// ---- home: counts, pins, order ----
+async function rankTiles(me){
+  const chs=await req(store('ch').getAll()),pdfs=await req(store('pdf').getAll());
+  const grid=$('list').querySelector('.grid');if(me!==view||!grid)return;
+  const sOf=new Map(chs.map(c=>[c.id,c.s])),count={};
+  for(const f of pdfs){let k=sOf.get(f.ch);if(k===undefined)continue;if(S.some(x=>x[0]===k&&x[4]))k='sci';count[k]=(count[k]||0)+1}
+  const pins=J('pins',[]),tiles=[...grid.querySelectorAll('.tile[data-k]')];
+  for(const t of tiles){
+    const k=t.dataset.k,on=pins.includes(k);
+    t.querySelector('.count')?.remove();t.querySelector('.pin')?.remove();
+    const pin=el('span','📌','pin'+(on?' on':''));pin.tabIndex=0;pin.setAttribute('aria-label',on?'Unpin':'Pin');pin.setAttribute('role','button');pin.setAttribute('aria-pressed',on);
+    pin.onclick=e=>{e.stopPropagation();set('pins',JSON.stringify(on?J('pins',[]).filter(x=>x!==k):[...J('pins',[]),k]));rankTiles(view)};
+    pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pin.click()}};
+    t.append(el('small',(count[k]||0)+' PDF','count'),pin);
+  }
+  const order=S.map(x=>x[0]);
+  tiles.sort((a,b)=>{const x=a.dataset.k,y=b.dataset.k;return pins.includes(y)-pins.includes(x)||(count[y]||0)-(count[x]||0)||order.indexOf(x)-order.indexOf(y)});
+  grid.prepend(...tiles);
+}
+// ---- exams: application, password, date, admit card ----
+// Everything here, including passwords and admit cards, is backed up to the user's own Drive.
+const examList=()=>J('exams',[]).map(x=>x.id?x:{...x,id:JSON.stringify([x.n,x.d])});
+const saveExams=l=>localStorage.setItem('exams',JSON.stringify(l));
+let xdb;
+const xopen=()=>xdb||(xdb=new Promise((ok,no)=>{const r=indexedDB.open('padhai-exam',1);r.onupgradeneeded=()=>r.result.createObjectStore('admit',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{xdb=null;no(r.error)}}));
+const admit=async(mode='readonly')=>(await xopen()).transaction('admit',mode).objectStore('admit');
+let fdb;
+const forms=async(mode='readonly')=>(await(fdb||(fdb=new Promise((ok,no)=>{const r=indexedDB.open('padhai-form',1);r.onupgradeneeded=()=>r.result.createObjectStore('form',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{fdb=null;no(r.error)}})))).transaction('form',mode).objectStore('form');
+const field=(label,input)=>{const l=el('label','','field');l.append(el('small',label),input);return l};
+const input=(type,value)=>{const i=el('input');i.type=type;i.value=value||'';i.autocomplete=type==='password'?'new-password':'off';return i};
+function copy(text,what){navigator.clipboard?.writeText(text).then(()=>say(what+' copied.'),()=>say('Could not copy.'))}
+const SYL={
+ stet:['UP Super TET (Class 1-5)',/super\s*-?tet/i,'GK & Current Affairs|25/120;Reasoning|5/120;#Languages|30/120;Hindi;Sanskrit;English;Science|8/120;Maths|16/120;Environment & Social Studies|8/120;Teaching Skills|8/120;Child Psychology|8/120;Information Technology|4/120;Life Skills & Management|8/120'],
+ roaro:['UPPSC RO/ARO',/\bro\b|\baro\b|review officer/i,'#General Studies|140/200;General Science;History of India;National Movement;Polity;Economy & Culture;Agriculture, Commerce & Trade;Geography;Current Affairs;#General Hindi|60/200;General Hindi: vocabulary;#Mains (not counted in %)|0/0;Mains: drafting & letters;Mains: Hindi essay'],
+ aedo:['BPSC AEDO',/aedo/i,'#Language paper|100/100;General English;General Hindi;#General Studies paper|100/100;History & National Movement;Polity;Geography;Economy;General Science;Current Affairs;Bihar GK;#Aptitude paper|100/100;Arithmetic;Verbal & non-verbal reasoning;Coding, syllogism & conclusions'],
+ tre15:['BPSC TRE (Class 1-5)',/tre.*1\s*(-|to)\s*5|bpsc.*1\s*(-|to)\s*5/i,'#Language|30/150;Language: English;Language: Hindi / Urdu / Bengali;#General Studies|120/150;Elementary Maths;Reasoning;General Awareness;General Science;Social Science;Environmental Studies;National Movement;Child Development & Pedagogy'],
+ tre68:['BPSC TRE (6-8 Social Science)',/tre.*6\s*(-|to)\s*8|bpsc.*6\s*(-|to)\s*8|sst/i,'#Language|30/150;Language: English;Language: Hindi / Urdu / Bengali;#General Studies|40/150;GS: Elementary Maths;GS: Reasoning;GS: General Science;GS: National Movement;#Social Science|80/150;SST: Ancient History;SST: Medieval History;SST: Modern History;SST: Geography;SST: Polity;SST: Economics'],
+ lower:['UPSSSC Lower PCS (Inter)',/lower|1784|upsssc|inter level/i,'#Part 1: subject knowledge|50/100;History;Polity;Geography;Economy;Rural Society;Current Affairs;Science & Technology;Environment;Data Interpretation;General Hindi;#Remaining parts|50/100;Computer & IT;Uttar Pradesh GK'],
+ upsi:['UP Police SI',/\bsi\b|sub.?inspector|daroga/i,'General Hindi|40/160;#Law, Constitution & GK|40/160;Basic Law;Constitution;General Knowledge;#Numerical & Mental Ability|40/160;Numerical Ability;Mental Ability;#Aptitude, IQ & Reasoning|40/160;IQ / Aptitude;Reasoning']
+};
+// syllabus tracker: picked from the exam name, can be changed
+function syllabus(x){
+  const box=el('details','','syl'),head=el('summary'),sel=el('select'),list=el('div');
+  sel.setAttribute('aria-label','Syllabus');
+  sel.append(new Option('Choose syllabus',''),...Object.entries(SYL).map(([k,v])=>new Option(v[0],k)));
+  sel.value=get('sylk:'+x.id)??(['tre68','tre15'].concat(Object.keys(SYL)).find(k=>SYL[k][1].test(x.n))||'');
+  const draw=()=>{
+    const key='syl:'+x.id+':'+sel.value,done=new Set(J(key,[]));
+    // weight by questions; a section without a topic split shares its number between its topics
+    const rows=(SYL[sel.value]?SYL[sel.value][2].split(';'):[]).map(t=>{const head=t[0]==='#',[name,q]=t.replace('#','').split('|');return{head,name,q}});
+    let sec=null;
+    for(const r of rows){
+      if(r.head){sec=r;r.n=0;continue}
+      if(r.q){sec=null;r.w=parseInt(r.q)}else{r.sec=sec;if(sec)sec.n++}
+    }
+    for(const r of rows)if(!r.head&&!r.q)r.w=r.sec?parseInt(r.sec.q)/r.sec.n:1;
+    const items=rows.filter(r=>!r.head),sum=a=>a.reduce((t,r)=>t+r.w,0);
+    const count=()=>{const ok=items.filter(r=>done.has(r.name)),pct=items.length?Math.round(sum(ok)/sum(items)*100):0;head.textContent=items.length?'📚 Syllabus '+pct+'% ('+ok.length+'/'+items.length+' topics)':'📚 Add syllabus';box.style.setProperty('--p',pct+'%')};
+    list.replaceChildren(...rows.map(r=>{
+      const badge=r.q&&r.q!=='0/0'?el('b',r.q):'';
+      if(r.head){const h=el('div','','sec');h.append(el('span',r.name),badge);return h}
+      const l=el('label'),c=el('input','','pick');c.type='checkbox';c.checked=done.has(r.name);c.onchange=()=>{c.checked?done.add(r.name):done.delete(r.name);set(key,JSON.stringify([...done]));count()};l.append(c,el('span',r.name),badge);return l;
+    }));
+    count();
+  };
+  sel.onchange=()=>{set('sylk:'+x.id,sel.value);draw()};
+  draw();box.append(head,sel,list);return box;
+}
+const opened=new Set();
+function expected(x){const t=+String(x.id).slice(1),e=new Date(t||Date.now());e.setHours(0,0,0,0);e.setDate(e.getDate()+90);return e}
+async function exams(){
+  const me=screen('My Exams');
+  const today=new Date();today.setHours(0,0,0,0);
+  const list=examList().sort((a,b)=>(a.d?new Date(a.d+'T00:00'):expected(a))-(b.d?new Date(b.d+'T00:00'):expected(b)));
+  let have=[];try{have=await req((await admit()).getAll())}catch(e){say('Admit card storage did not open.')}
+  let sheets=[];try{sheets=await req((await forms()).getAll())}catch(e){say('Application form storage did not open.')}
+  if(me!==view)return;
+  $('top').replaceChildren(el('button','＋ Add new exam','fab',()=>examForm()));
+  if(!list.length)say('No exam added yet.');
+  for(const x of list){
+    const c=el('div','','dash exam');c.append(el('strong',x.n));
+    if(x.d){
+      const [y,m,d]=x.d.split('-').map(Number),left=Math.round((new Date(y,m-1,d)-today)/864e5);
+      c.append(el('b',left>0?String(left):left===0?'Today':'✓'),el('small',(left>0?'days left':left===0?'Exam day':'Date has passed')+' · '+d+'/'+m+'/'+y));
+    }else{
+      const e=expected(x),left=Math.round((e-today)/864e5);
+      c.append(el('b',left>0?String(left):left===0?'Today':'—'),el('small',(left>0?'days left (expected)':left===0?'Expected day':'Expected date passed, check website')+' · '+e.getDate()+'/'+(e.getMonth()+1)+'/'+e.getFullYear()));
+    }
+    const line=(label,shown,value,what)=>{const r=el('div','','info'),v=el('span',shown);r.append(el('small',label),v,el('button','Copy','plain',()=>copy(value,what)));c.append(r);return{r,v}};
+    if(x.a)line('Application No.',x.a,x.a,'Application number');
+    const pw=get('pw:'+x.id);
+    if(pw){const {r,v}=line('Password','••••••',pw,'Password');const eye=el('button','👁','plain',()=>v.textContent=v.textContent===pw?'••••••':pw);eye.setAttribute('aria-label','Show or hide password');r.insertBefore(eye,r.lastChild)}
+    const card=have.find(a=>a.id===x.id),acts=el('div','','acts');
+    acts.append(card?el('button','🎫 View admit card','',()=>showAdmit(x,card)):el('small','🎫 Admit card not added yet'));
+    const lab=el('label',card?'Change admit card':'＋ Add admit card','btn'),f=el('input');f.type='file';f.accept='application/pdf,image/*';f.hidden=true;lab.append(f);
+    f.onchange=async()=>{const file=f.files[0];if(!file)return;try{await req((await admit('readwrite')).put({id:x.id,name:file.name,blob:file}));await exams();say('Admit card added.');nudge()}catch(e){say('Admit card not saved. Check phone storage.')}};
+    acts.append(lab);
+    const sheet=sheets.find(a=>a.id===x.id);
+    if(sheet)acts.append(el('button','📄 View application form','',()=>showAdmit(x,sheet,'Application form')));
+    const q=encodeURIComponent(x.n+' exam date admit card');
+    acts.append(el('button','🔍 Check date on internet','plain',()=>open('https://www.google.com/search?q='+q,'_blank','noopener')));
+    let ask=false;
+    const del=el('button','Delete','plain',async()=>{
+      if(!ask){ask=true;del.textContent='Delete for sure? The admit card will be removed too';return}
+      saveExams(examList().filter(e=>e.id!==x.id));localStorage.removeItem('pw:'+x.id);
+      try{await req((await admit('readwrite')).delete(x.id));await req((await forms('readwrite')).delete(x.id))}catch(e){}
+      await exams();nudge();
+    });
+    acts.append(el('button','✏️ Edit','plain',()=>examForm(x)),del);
+    c.append(syllabus(x),acts);
+    if(x.w){const l=el('a','🔗 '+x.w.replace(/^https?:\/\/(www\.)?/i,''),'link');l.href=x.w;l.target='_blank';l.rel='noopener';c.append(l)}
+    const more=el('button','','more');more.type='button';
+    const paint=()=>{const on=c.classList.contains('open');more.textContent=on?'Hide details ▲':'Show details ▼';more.setAttribute('aria-expanded',on)};
+    c.classList.toggle('open',opened.has(x.id));paint();c.append(more);
+    c.onclick=e=>{if(e.target.closest('a,label,input,.syl')||(e.target.closest('button')&&e.target!==more))return;c.classList.toggle('open')?opened.add(x.id):opened.delete(x.id);paint()};
+    $('list').append(c);
+  }
+}
+function examForm(x){
+  screen(x?'Edit exam':'New exam');
+  const f=el('div','','dash'),n=input('text',x?.n),a=input('text',x?.a),p=input('password',x&&get('pw:'+x.id)),d=input('date',x?.d),w=input('url',x?.w);
+  const none=el('input','','pick');none.type='checkbox';none.checked=!x?.d;
+  const nl=el('label','','row');nl.append(none,el('span','Date not announced yet'));
+  const dl=field('Exam date',d),show=()=>dl.hidden=none.checked;none.onchange=show;show();
+  const eye=el('button','👁 Show password','plain',()=>{p.type=p.type==='password'?'text':'password'});
+  const pdf=el('input');pdf.type='file';pdf.accept='application/pdf';
+  f.append(field('Exam name',n),field('Application / Registration No.',a),field('Password',p),eye,
+    el('small','Password and admit card are also saved in your Drive backup.'),nl,dl,field('Official website (optional)',w),
+    field(x?'Application form PDF (choose only to add or replace)':'Application form PDF (optional)',pdf),
+    el('small','The application form is also backed up to Drive after you log in.'),
+    el('button','Save','',async()=>{
+      const name=n.value.trim();let site=w.value.trim();
+      if(!name){say('Type the exam name.');return}
+      if(!none.checked&&!d.value){say('Enter a date or choose "not fixed".');return}
+      if(site&&!/^https?:\/\//i.test(site))site='https://'+site;
+      const id=x?x.id:'e'+Date.now(),item={id,n:name,d:none.checked?'':d.value,a:a.value.trim(),w:site};
+      try{
+        saveExams([...examList().filter(e=>e.id!==id),item]);
+        p.value?localStorage.setItem('pw:'+id,p.value):localStorage.removeItem('pw:'+id);
+      }catch(e){say('Not saved. Check phone storage.');return}
+      const file=pdf.files[0];let failed=false;
+      if(file)try{await req((await forms('readwrite')).put({id,name:file.name,blob:file}))}catch(e){failed=true}
+      await exams();nudge();
+      if(failed)say('Exam saved, but the application form was not. Check phone storage.');
+    }),' ',el('button','Cancel','plain',exams));
+  $('list').append(f);
+}
+async function showAdmit(x,card,kind='Admit card'){
+  const me=screen(x.n+' · '+kind),url=URL.createObjectURL(card.blob);
+  const save=el('a','⬇ For download / print','btn');save.href=url;save.download=card.name;
+  $('top').replaceChildren(el('button','Back','plain',exams),save);
+  try{
+    if(card.blob.type.startsWith('image/')){const i=el('img');i.src=url;i.alt=kind;i.style.width='100%';$('list').append(i);return}
+    const doc=await pdfjsLib.getDocument({data:await card.blob.arrayBuffer()}).promise;
+    for(let k=1;k<=Math.min(doc.numPages,10);k++){
+      const pg=await doc.getPage(k),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1100/v.width}),c=el('canvas');
+      c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      if(me!==view)return;$('list').append(c);
+    }
+  }catch(e){say(kind+' did not open. Download it to view.')}
+}
+</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>
+// ---- header: theme, login/sync, logout ----
+(()=>{
+  const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+  const dark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+  const paint=()=>{const d=dark();$('mode').textContent=d?'☀️':'🌙';$('mode').title=d?'Light mode':'Dark mode';$('mode').setAttribute('aria-label',$('mode').title)};
+  const saved=get('theme');if(saved)root.dataset.theme=saved;
+  $('mode').onclick=()=>{const t=dark()?'light':'dark';root.dataset.theme=t;set('theme',t);paint()};
+  mq.addEventListener('change',paint);
+  const acc=()=>{const in_=!!get('mail');$('acc').textContent=in_?'☁️ Sync':'☁️ Login';$('acc').title=in_?get('mail'):'Log in with Google';$('out').hidden=!in_};
+  $('acc').onclick=async()=>{if(!cid()){await shelf();say('Save the Google Client ID below first.');return}await sync();acc()};
+  $('out').onclick=()=>{logout();acc();shelf()};
+  new MutationObserver(acc).observe($('msg'),{childList:true,characterData:true,subtree:true});
+  paint();acc();
+})();
+</script>
 </body>
 </html>
