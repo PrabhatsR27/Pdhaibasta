@@ -2,6 +2,12 @@ name: Fill MCQ Answers
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *' # Har 30 minute mein apne aap chalega
+
+concurrency:
+  group: fill-answers
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -16,7 +22,7 @@ jobs:
           node-version: 20
       - name: Run fill_answers.mjs
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_FILL: ${{ secrets.GEMINI_API_KEY_FILL }}
         run: node fill_answers.mjs
       - name: Commit updated basta-quiz.json
         run: |
