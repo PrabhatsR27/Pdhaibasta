@@ -49,7 +49,7 @@ async function listDrive(token, q) {
 }
 
 async function geminiCall(body) {
-  const models = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  const models = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
   let lastErr;
   for (const m of models) {
     try {
