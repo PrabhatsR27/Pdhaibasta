@@ -4,7 +4,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY_FILL || process.env.GEMINI_API
 const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
 const FILE = 'basta-quiz.json';
 
-const BATCH_SIZE = 70;           // 50/50 cleanly fill ho raha hai
+const BATCH_SIZE = 100;           // 50/50 cleanly fill ho raha hai
 const MAX_BATCHES_PER_RUN = 40;  // Ek run mein max 2,000 sawal (~10-12 min) taaki jaldi push/save ho
 const SAVE_EVERY = 5;            // Har 5 batch (250 sawal) ke baad local auto-save
 
