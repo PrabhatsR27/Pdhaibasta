@@ -100,6 +100,25 @@ nav button{flex:1;background:none;color:var(--ink);box-shadow:none;padding:8px 2
 .tools input{width:76px;border-radius:999px;border:1px solid #8886;padding:6px 10px;font:inherit;background:var(--card);color:var(--ink)}
 #list{overflow-x:auto}
 .night #list canvas{filter:invert(.9) hue-rotate(180deg)}
+.eco{background:linear-gradient(135deg,#0d5c46,#8a7a12)}
+.env{background:linear-gradient(135deg,#2f6b12,#0e7c74)}
+.sst{background:linear-gradient(135deg,#6b4a12,#2b6c8a)}
+.sans{background:linear-gradient(135deg,#8a4b00,#a3261f)}
+.teach{background:linear-gradient(135deg,#23408e,#7a2f8f)}
+.child{background:linear-gradient(135deg,#a3366b,#c2621d)}
+.gk{background:linear-gradient(135deg,#3a2a7a,#0f6f8b)}
+.life{background:linear-gradient(135deg,#4b5a14,#1d6b55)}
+.custom{background:linear-gradient(135deg,#37474f,#5d6d7e)}
+.anc{background:linear-gradient(135deg,#6b3f14,#a8762a)}
+.med{background:linear-gradient(135deg,#1f5a3a,#8a6a12)}
+.mod{background:linear-gradient(135deg,#1f2f6b,#6b2f5a)}
+.inm{background:linear-gradient(135deg,#b4470f,#176b3a)}
+.addtile{background:var(--card);color:var(--ink);border:3px dashed var(--main);align-items:center;justify-content:center;text-align:center}
+.addtile>*{text-shadow:none}
+.addtile b{background:var(--main);color:var(--on)}
+.form{background:var(--card);border-radius:24px;padding:16px;align-content:center}
+.form input{width:100%;margin-bottom:10px}
+@media(orientation:landscape){main{max-width:960px}.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -114,8 +133,58 @@ nav button{flex:1;background:none;color:var(--ink);box-shadow:none;padding:8px 2
 <script>
 const $=id=>document.getElementById(id);
 let db,chapter=null,view=0,subject=null,cls=6;
-const S=[['history','इतिहास','🏛️',1],['polity','राजनीति','⚖️',1],['geo','भूगोल','🌏',1],['math','गणित','➗'],['reason','रीज़निंग','🧩'],['eng','English','🔤'],['hindi','हिंदी','🪔'],['sci','विज्ञान','🔬'],['comp','Computer','💻'],['ca','Current Affairs','📰'],['phy','Physics','⚛️',0,'sci'],['chem','Chemistry','🧪',0,'sci'],['bio','Biology','🧬',0,'sci']];
-function tile(s,go){const b=el('button','','tile '+s[0],go);b.append(el('b',s[2]),el('span',s[1]));deco(b,s[0]);return b}
+const S=[['history','इतिहास','🏛️',1],['polity','राजनीति','⚖️',1],['geo','भूगोल','🌏',1],['math','गणित','➗'],['reason','रीज़निंग','🧩'],['eng','English','🔤'],['hindi','हिंदी','🪔'],['sci','विज्ञान','🔬'],['comp','Computer','💻'],['ca','Current Affairs','📰'],['phy','Physics','⚛️',0,'sci'],['chem','Chemistry','🧪',0,'sci'],['bio','Biology','🧬',0,'sci'],['eco','Economics','💰'],['env','Environment','🌱'],['sst','सामाजिक अध्ययन','🤝'],['sans','संस्कृत','📜'],['teach','शिक्षण कौशल','👩‍🏫'],['child','बाल मनोविज्ञान','🧒'],['gk','सामान्य ज्ञान','🌟'],['life','जीवन कौशल व प्रबंधन','🧭']];
+const HP=[['anc','प्राचीन इतिहास (Ancient)','🏺'],['med','मध्यकालीन इतिहास (Medieval)','🏰'],['mod','आधुनिक इतिहास (Modern)','🚂'],['inm','भारतीय राष्ट्रीय आंदोलन (INM)','🇮🇳']];
+const HR=[['inm',/\bINM\b|national movement|freedom (struggle|movement)|स्वतंत्रता|स्वाधीनता|राष्ट्रीय आ[ंन्]*दोलन|gandhi|गांधी|गाँधी|1857|quit india|swadeshi|स्वदेशी|भारत छोड़ो/i],['anc',/ancient|prachin|प्राचीन|indus|harappa|हड़प्पा|सिंधु|vedic|वैदिक|maurya|मौर्य|gupta|गुप्त|buddh|बौद्ध|jain|जैन|stone age|पाषाण|mahajanapad|महाजनपद/i],['med',/medie?va|medevi|madhya ?kal|मध्यकाल|sultanate|सल्तनत|mughal|मुगल|मुग़ल|vijayanagar|विजयनगर|bhakti|भक्ति|sufi|सूफी|maratha|मराठा/i],['mod',/modern|adhunik|आधुनिक|british|ब्रिटिश|east india|viceroy|वायसराय|governor general|पुनर्जागरण/i]];
+let part=null;
+const norm=t=>' '+String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim()+' ';
+function clean(name){
+  let t=String(name).replace(/\.pdf$/i,'');
+  t=t.replace(/\d+(?:[-_.]+\d+)*/g,m=>{
+    const g=m.split(/[-_.]+/);
+    if(g.every(x=>/^(1[5-9]|20)\d\d$/.test(x)))return m;
+    return /--|__/.test(m)||g.some(x=>x.length>=6)||g.join('').length>=7?' ':m});
+  t=t.replace(/(?<![a-z0-9])(?=[a-f]*\d[a-f]*\d[a-f]*\d)(?=\d*[a-f])[a-f0-9]{8,}(?![a-z0-9])/gi,' ');
+  t=t.replace(/_+|-{2,}/g,' ').replace(/\(\s*\)|\[\s*\]/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-]+|[\s.\-]+$/g,'');
+  return t||'PDF';
+}
+const ALIAS={history:'history',itihas:'history',polity:'polity',geography:'geo',bhugol:'geo',math:'math',ganit:'math',reasoning:'reason',english:'eng',hindi:'hindi','हिन्दी':'hindi',physics:'phy',chemistry:'chem',biology:'bio',computer:'comp',environment:'env',economics:'eco',sanskrit:'sans',maths:'math',mathematics:'math',science:'sci',it:'comp','information technology':'comp','सूचना तकनीकी':'comp','कंप्यूटर':'comp',social:'sst','social science':'sst','social studies':'sst',evs:'env',gk:'gk',economy:'eco','अंग्रेज़ी':'eng','political science':'polity',civics:'polity'};
+function findSub(name){
+  const n=norm(name).trim();
+  return S.find(x=>norm(x[1]).trim()===n)||S.find(x=>x[0]===ALIAS[n]);
+}
+function makeSub(name){
+  name=name.trim().replace(/\s+/g,' ');
+  const old=findSub(name);if(old)return old;
+  const s=['u:'+norm(name).trim(),name,'📘'];S.push(s);
+  set('subs',JSON.stringify([...J('subs',[]),[s[0],s[1]]]));return s;
+}
+function addCard(){
+  const b=el('button','','tile addtile',()=>{
+    const d=el('div','','form'),i=el('input');i.type='text';i.placeholder='नए subject का नाम';
+    d.append(i,el('button','जोड़ें','',async()=>{
+      if(!norm(i.value).trim()){say('पहले subject का नाम लिखें।');return}
+      const had=findSub(i.value),sub=makeSub(i.value);await shelf();say(had?'"'+sub[1]+'" पहले से है।':'"'+sub[1]+'" जुड़ गया।')}));
+    b.replaceWith(d);i.focus()});
+  b.append(el('b','+'),el('span','नया subject जोड़ें'));return b;
+}
+const EXTRA=['Sociology','Psychology','Philosophy','Public Administration','Commerce','Accountancy','Agriculture','Home Science','Music','Art','Physical Education','Law','Statistics','Anthropology','Maithili','Bhojpuri','Magahi','Persian','Arabic','Pali','Prakrit','समाजशास्त्र','मनोविज्ञान','दर्शनशास्त्र','गृह विज्ञान','संगीत','कला','शारीरिक शिक्षा','कृषि','वाणिज्य','मैथिली','भोजपुरी'];
+function detect(file){
+  const t=clean(file).replace(/-/g,' '),n=norm(t);
+  if(/\bINM\b|national movement/i.test(t))return S[0];
+  const own=S.find(x=>x[0].startsWith('u:')&&n.includes(norm(x[1])));if(own)return own;
+  const ex=EXTRA.find(x=>n.includes(norm(x)));
+  if(ex&&['Home Science','गृह विज्ञान'].includes(ex))return makeSub(ex);
+  const hit=SUB.find(k=>k[1].test(t));if(hit)return S.find(x=>x[0]===hit[0]);
+  if(ex)return makeSub(ex);
+  const m=t.match(/class\s*\d+\s+([A-Za-z]{4,})\s+(?:a4|notes|unit|chapter|ch)\b/i);
+  if(m&&!/^(ncert|chapter|unit|topic|part|notes|book|full|hand|short|complete)$/i.test(m[1]))return makeSub(m[1]);
+  if(HR.some(r=>r[1].test(t)))return S[0];
+}
+const partOf=(c,pdfs)=>c.p||(HR.find(r=>r[1].test(c.name+' '+pdfs.filter(f=>f.ch===c.id).map(f=>f.name).join(' ')))||[])[0];
+function loadSubs(list){for(const [k,n] of list)if(!S.some(x=>x[0]===k))S.push([k,n,'📘'])}
+function tileClass(k){return k.startsWith('u:')?'custom':k}
+function tile(s,go){const b=el('button','','tile '+tileClass(s[0]),go);b.append(el('b',s[2]),el('span',s[1]));deco(b,s[0]);return b}
 function science(){
   view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='विज्ञान';say('');
   $('top').replaceChildren(el('button','सभी विषय','plain',shelf));
@@ -141,7 +210,8 @@ function shelf(){
   view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='पढ़ाई बस्ता';say('');
   $('top').replaceChildren();
   const g=el('div','','grid');
-  for(const s of S.filter(x=>!x[4])){g.append(tile(s,()=>{if(s[0]==='sci'){science();return}subject=s;cls=6;home()}))}
+  for(const s of S.filter(x=>!x[4])){g.append(tile(s,()=>{if(s[0]==='sci'){science();return}subject=s;cls=6;part=null;home()}))}
+  g.append(addCard());
   $('list').replaceChildren(g);
   const q=el('input');q.type='text';q.placeholder='चैप्टर या PDF खोजें';q.setAttribute('aria-label','खोजें');
   const row=el('div','','row');row.append(q);
@@ -155,8 +225,8 @@ function shelf(){
     if(me!==view||mine!==turn)return;
     const hit=x=>x.name.toLowerCase().includes(t),out=[];
     const row2=(label,go)=>{const d=el('div','','row item');d.append(el('button',label,'open',go));out.push(d)};
-    for(const c of ch.filter(hit))row2('📂 '+c.name,()=>{goto(c);openCh(c)});
-    for(const f of pdf.filter(hit)){const c=ch.find(c=>c.id===f.ch);if(c)row2('📄 '+f.name,()=>{goto(c);chapter=c;read(f)})}
+    for(const c of ch.filter(hit))row2('📂 '+clean(c.name),()=>{goto(c);openCh(c)});
+    for(const f of pdf.filter(hit)){const c=ch.find(c=>c.id===f.ch);if(c)row2('📄 '+clean(f.name),()=>{goto(c);chapter=c;read(f)})}
     $('list').replaceChildren(...out);say(out.length?'':'इस नाम से कुछ नहीं मिला।');
   };
   store('ch').getAll().onsuccess=e=>{if(!subject&&e.target.result.some(c=>!c.s))g.append(el('button','📁 पुराने चैप्टर','tile math',()=>{subject=['old','पुराने चैप्टर','📁'];home()}))};
@@ -175,64 +245,71 @@ function item(name,open,del,extra){
   x.onclick=async()=>{if(!x.classList.contains('ask')){x.classList.add('ask');x.textContent='पक्का हटाएँ?';return}await del()};
   d.append(o,...(extra?[extra]:[]),x);return d;
 }
-const SUB=[['history',/history|itihas|इतिहास/i],['polity',/polity|civics|rajniti|राजनीति/i],['geo',/geograph|bhugol|भूगोल/i],['math',/math|ganit|गणित/i],['reason',/reason|रीज़निंग/i],['eng',/english/i],['hindi',/hindi|हिंदी/i],['phy',/physics|भौतिक/i],['chem',/chemistry|रसायन/i],['bio',/biology|जीव विज्ञान/i],['comp',/computer|कंप्यूटर/i],['ca',/current|करेंट|समसामयिक/i]];
+const SUB=[['history',/history|itihas|इतिहास/i],['polity',/polity|political science|civics|rajniti|राजनीति/i],['geo',/geograph|bhugol|भूगोल/i],['env',/environment|पर्यावरण|\bevs\b/i],['eco',/econom|अर्थशास्त्र|अर्थव्यवस्था/i],['sst',/social (science|studies)|सामाजिक (अध्ययन|विज्ञान)/i],['child',/child (psychology|development|pedagogy)|\bCDP\b|बाल (मनोविज्ञान|विकास)/i],['teach',/teaching (skill|method|aptitude)|pedagogy|शिक्षण/i],['life',/life skill|management (and|&) aptitude|जीवन कौशल/i],['ca',/current affairs|करेंट|समसामयिक/i],['gk',/\bgk\b|general (knowledge|awareness)|सामान्य ज्ञान/i],['math',/math|ganit|गणित/i],['reason',/reasoning|mental ability|रीज़निंग|तर्कशक्ति/i],['eng',/english|अंग्रेज़ी/i],['sans',/sanskrit|संस्कृत/i],['hindi',/hindi|हिंदी|हिन्दी/i],['phy',/physics|भौतिक/i],['chem',/chemistry|रसायन/i],['bio',/biology|जीव विज्ञान/i],['comp',/computer|कंप्यूटर|information technology|सूचना (तकनीक|प्रौद्योगिकी)/i],['sci',/science|विज्ञान/i]];
 async function addAll(files){
   let added=0,old=0;const miss=[];
   try{
-    const have=await req(store('ch').getAll());
+    const have=await req(store('pdf').getAll());
     for(const x of [...files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
-      const hit=SUB.find(k=>k[1].test(x.name)),k=(x.name.match(/class[\s_-]*(\d+)/i)||[])[1];
-      const needs=hit&&['history','polity','geo'].includes(hit[0]);
-      if(!hit||(needs&&k&&(k<6||k>10))){miss.push(x.name);continue}
-      const c=needs?+(k||0):0;
-      const name=x.name.replace(/\.pdf$/i,'').replace(/^class[\s_-]*\d+[\s_-]*[a-z]+[\s_-]*/i,'').replace(/^ch[\s_-]*/i,'').replace(/_/g,' ').trim()||x.name;
-      if(have.some(h=>h.s===hit[0]&&h.c===c&&h.name===name)){old++;continue}
+      const name=clean(x.name);
+      if(have.some(h=>clean(h.name)===name&&h.blob.size===x.size)){old++;continue}
+      const sub=detect(x.name);
+      if(!sub){miss.push(name);continue}
+      const k=+((x.name.match(/class[\s_-]*(\d+)/i)||[])[1]||0),c=sub[3]&&k>=6&&k<=10?k:0;
       say('जुड़ रही है: '+name);
-      const id=await req(store('ch','readwrite').add({name,s:hit[0],c}));
-      await req(store('pdf','readwrite').add({ch:id,name:x.name,blob:x}));added++;
+      const id=await req(store('ch','readwrite').add({name,s:sub[0],c}));
+      const f={ch:id,name:name+'.pdf',blob:x};await req(store('pdf','readwrite').add(f));have.push(f);added++;
     }
-    say(added+' चैप्टर जुड़े'+(old?', '+old+' पहले से थे':'')+(miss.length?'। पहचान नहीं हुई: '+miss.join(', '):'।'));
-  }catch(e){say(added+' चैप्टर जुड़े, बाकी सेव नहीं हुए। फ़ोन में जगह देखें।')}
+    await shelf();
+    say(added+' PDF जुड़ीं'+(old?', '+old+' पहले से थीं':'')+(miss.length?'। Subject पहचान नहीं हुआ (subject खोलकर जोड़ें): '+miss.join(', '):'।'));
+  }catch(e){say(added+' PDF जुड़ीं, बाकी सेव नहीं हुईं। फ़ोन में जगह देखें।')}
 }
 async function home(){
   view++;chapter=null;const [key,name,icon,hasClass]=subject;document.body.dataset.s=key;$('title').textContent='पढ़ाई बस्ता';say('');
   const hero=el('div',icon+' '+name,'hero '+key);deco(hero,key);
   const top=[el('button',subject[4]?'विज्ञान':'सभी विषय','plain',subject[4]?science:shelf),hero];
-  if(ART[key])top.push(photoButton(key,hero));
-  if(hasClass){const ch=el('div','','row chips');for(let k=6;k<=10;k++)ch.append(el('button',String(k),k===cls?'on':'',()=>{cls=k;home()}));ch.append(el('button','अन्य नोट्स',cls===0?'on':'',()=>{cls=0;home()}));top.push(ch)}
+  if(key!=='old')top.push(photoButton(key,hero));
+  if(hasClass){const ch=el('div','','row chips');for(let k=6;k<=10;k++)ch.append(el('button',String(k),k===cls?'on':'',()=>{cls=k;part=null;home()}));ch.append(el('button','अन्य नोट्स',cls===0?'on':'',()=>{cls=0;part=null;home()}));top.push(ch)}
   const row=el('div','','row'),inp=el('input');inp.type='text';inp.placeholder='नए चैप्टर का नाम';
   row.append(inp,el('button','चैप्टर जोड़ें','',async()=>{
     if(!inp.value.trim()){say('पहले चैप्टर का नाम लिखें।');return}
-    await req(store('ch','readwrite').add({name:inp.value.trim(),s:key,c:hasClass?cls:0}));home()}));
+    await req(store('ch','readwrite').add({name:inp.value.trim(),s:key,c:hasClass?cls:0,...(key==='history'&&part?{p:part}:{})}));home()}));
   if(key==='old')row.replaceChildren();
-  const me=view,all=(await req(store('ch').getAll())).filter(c=>key==='old'?!c.s:c.s===key&&(!hasClass||c.c===cls));
+  const me=view,mine=(await req(store('ch').getAll())).filter(c=>key==='old'?!c.s:c.s===key);
   const pdfs=await req(store('pdf').getAll());
+  const cards=key==='history'&&cls===0&&!part;
+  let all=mine.filter(c=>!hasClass||c.c===cls);
+  if(key==='history'&&cls===0)all=part?mine.filter(c=>partOf(c,pdfs)===part):all.filter(c=>!partOf(c,pdfs));
   if(me!==view)return;top.push(row);
-  const label=c=>{const f=pdfs.filter(f=>f.ch===c.id);return f.length?c.name+' ('+f.filter(f=>get('done'+f.id)==='1').length+'/'+f.length+' पूरे)':c.name};
+  const label=c=>{const f=pdfs.filter(f=>f.ch===c.id),n=clean(c.name);return f.length?n+' ('+f.filter(f=>get('done'+f.id)==='1').length+'/'+f.length+' पूरे)':n};
   if(key!=='old'){
     const lab=el('label','PDF से सीधे चैप्टर बनाएँ','btn'),f=el('input');f.type='file';f.accept='application/pdf';f.multiple=true;f.hidden=true;lab.append(f);top.push(lab);
     f.onchange=async()=>{
       try{for(const x of [...f.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
         say('जुड़ रही है: '+x.name);
-        const id=await req(store('ch','readwrite').add({name:x.name.replace(/\.pdf$/i,''),s:key,c:hasClass?cls:0}));
-        await req(store('pdf','readwrite').add({ch:id,name:x.name,blob:x}));
+        const id=await req(store('ch','readwrite').add({name:clean(x.name),s:key,c:hasClass?cls:0,...(key==='history'&&part?{p:part}:{})}));
+        await req(store('pdf','readwrite').add({ch:id,name:clean(x.name)+'.pdf',blob:x}));
       }home()}catch(e){say('सब PDF सेव नहीं हुईं। फ़ोन में जगह देखें।')}
     };
   }
   $('top').replaceChildren(...top);
-  $('list').replaceChildren(...all.map(c=>item(label(c),()=>openCh(c),async()=>{
+  if(key.startsWith('u:')&&!mine.length)top.push(el('button','यह खाली subject हटाएँ','plain',()=>{S.splice(S.indexOf(subject),1);set('subs',JSON.stringify(J('subs',[]).filter(x=>x[0]!==key)));shelf()}));
+  if(key==='history'&&part){const h=HP.find(x=>x[0]===part);top.splice(top.length-2,0,el('button','← '+h[1],'plain',()=>{part=null;home()}));$('top').replaceChildren(...top)}
+  const grid=el('div','','grid');
+  if(cards)grid.append(...HP.map(h=>{const b=el('button','','tile '+h[0],()=>{part=h[0];home()});b.append(el('b',h[2]),el('span',h[1]+' · '+mine.filter(c=>partOf(c,pdfs)===h[0]).length));return b}));
+  $('list').replaceChildren(...(cards?[grid]:[]),...all.map(c=>item(label(c),()=>openCh(c),async()=>{
     const files=await req(store('pdf').getAll());
     for(const f of files.filter(f=>f.ch===c.id))await req(store('pdf','readwrite').delete(f.id));
     await req(store('ch','readwrite').delete(c.id));home()})));
-  if(!all.length)say('ऊपर नाम लिखकर पहला चैप्टर बनाएँ।');
+  if(!all.length&&!cards)say('ऊपर नाम लिखकर पहला चैप्टर बनाएँ।');
 }
 async function openCh(c){
-  view++;chapter=c;$('title').textContent=c.name;say('');
+  view++;chapter=c;$('title').textContent=clean(c.name);say('');
   const row=el('div','','row'),lab=el('label','PDF जोड़ें','btn'),file=el('input');
   file.type='file';file.accept='application/pdf';file.multiple=true;file.hidden=true;lab.append(file);
   file.onchange=async()=>{
     try{say('जोड़ी जा रही है…');
-      for(const f of file.files)await req(store('pdf','readwrite').add({ch:c.id,name:f.name,blob:f}));
+      for(const f of file.files)await req(store('pdf','readwrite').add({ch:c.id,name:clean(f.name)+'.pdf',blob:f}));
       openCh(c);
     }catch(e){say('PDF सेव नहीं हुई। फ़ोन में जगह देखें और दोबारा जोड़ें।')}
   };
@@ -243,11 +320,11 @@ async function openCh(c){
   $('top').replaceChildren(row);
   $('list').replaceChildren(...files.map(f=>{
     const done=get('done'+f.id)==='1',mark=el('button',done?'✓ पढ़ लिया':'पूरा?',done?'':'plain',()=>{set('done'+f.id,done?'0':'1');openCh(c)});
-    return item(f.name,()=>read(f),async()=>{await req(store('pdf','readwrite').delete(f.id));openCh(c)},mark)}));
+    return item(clean(f.name),()=>read(f),async()=>{await req(store('pdf','readwrite').delete(f.id));openCh(c)},mark)}));
   if(!files.length)say('इस चैप्टर में अभी PDF नहीं है।');
 }
 async function read(f,from){
-  const me=++view;$('title').textContent=f.name;say('खुल रही है…');
+  const me=++view;$('title').textContent=clean(f.name);say('खुल रही है…');
   $('top').replaceChildren(el('button','वापस','plain',()=>openCh(chapter)));
   $('list').replaceChildren();
   try{
@@ -299,7 +376,7 @@ shelf=async function(){
   const t=J('stat',{})[day()]||{s:0,p:{}},done=pdf.filter(f=>get('done'+f.id)==='1').length;
   const box=el('div'),two=el('div','','two');
   const last=pdf.find(f=>f.id===+get('last'));
-  if(last)box.append(card('▶ जहाँ छोड़ा था, वहीं से पढ़ें',last.name.replace(/\.pdf$/i,'')+' · पेज '+(get('page'+last.id)||1),()=>resume(last.id)));
+  if(last)box.append(card('▶ जहाँ छोड़ा था, वहीं से पढ़ें',clean(last.name)+' · पेज '+(get('page'+last.id)||1),()=>resume(last.id)));
   two.append(card('⏱ आज',mins(t.s)+' मिनट · '+Object.keys(t.p).length+' पेज',stats),card('✅ पूरे',done+' / '+pdf.length+' PDF',stats));
   box.append(two);$('top').prepend(box);
 };
@@ -327,7 +404,7 @@ read=async function(f,from){
   const zoom=d=>{z=Math.min(250,Math.max(100,z+d));$('list').querySelectorAll('canvas').forEach(c=>c.style.width=z+'%');$('list').style.setProperty('--z',z+'%')};
   bar.append(el('button','वापस','',()=>openCh(chapter)),el('button','−','',()=>zoom(-25)),el('button','+','',()=>zoom(25)),
     el('button','🌙','',()=>document.body.classList.toggle('night')),
-    el('button','🔖','',()=>{const p=cur()||1,all=J('marks',[]);if(!all.some(m=>m.id===f.id&&m.p===p))all.unshift({id:f.id,p,n:f.name.replace(/\.pdf$/i,'')});set('marks',JSON.stringify(all));say('पेज '+p+' सहेजा गया।')}),
+    el('button','🔖','',()=>{const p=cur()||1,all=J('marks',[]);if(!all.some(m=>m.id===f.id&&m.p===p))all.unshift({id:f.id,p,n:clean(f.name)});set('marks',JSON.stringify(all));say('पेज '+p+' सहेजा गया।')}),
     num,el('button','जाएँ','',()=>{if(+num.value>0)read(f,+num.value)}));
   const prev=[...$('top').querySelectorAll('button')].find(b=>b.textContent==='पिछले पेज');
   if(prev)bar.append(prev);
@@ -338,7 +415,7 @@ for(const [t,go] of [['🏠 Home',()=>shelf()],['🔍 खोज',()=>{shelf();co
 document.body.append(nav);
 const o=indexedDB.open('padhai-basta',1);
 o.onupgradeneeded=()=>{for(const n of ['ch','pdf'])o.result.createObjectStore(n,{keyPath:'id',autoIncrement:true})};
-o.onsuccess=()=>{db=o.result;navigator.storage?.persist?.();shelf()};
+o.onsuccess=()=>{db=o.result;navigator.storage?.persist?.();loadSubs(J('subs',[]));store('ch').getAll().onsuccess=e=>{loadSubs([['urdu','Urdu'],['bang','Bangla']].filter(x=>e.target.result.some(c=>c.s===x[0])));loadSubs(e.target.result.filter(c=>c.s&&c.s.startsWith('u:')).map(c=>[c.s,c.s.slice(2)]));shelf()}};
 o.onerror=()=>say('स्टोरेज नहीं खुला। इसे Chrome के सामान्य (incognito नहीं) टैब में खोलें।');
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
