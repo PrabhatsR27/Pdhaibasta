@@ -30,4 +30,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add basta-quiz.json
           git commit -m "Fill correct MCQ answers and explanations" || echo "No changes"
-          git push
+          git pull --rebase origin main
+          git push origin main
