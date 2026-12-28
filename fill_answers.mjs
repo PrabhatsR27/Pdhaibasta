@@ -3,8 +3,9 @@ import fs from 'fs';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
 const FILE = 'basta-quiz.json';
-const BATCH_SIZE = 25;
-const MAX_BATCHES_PER_RUN = 40; // Ek run mein 1000 sawal tak (rate limit se bachne ke liye)
+const BATCH_SIZE = 10;
+const MAX_BATCHES_PER_RUN = 200; // Ek run mein 2,000 sawal tak
+const SAVE_EVERY = 10; // Har 10 batch (100 sawal) ke baad auto-save
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -35,16 +36,21 @@ ${JSON.stringify(payload)}`;
       });
       const j = await r.json().catch(() => ({}));
       if (r.ok) {
-        const txt = j.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join('');
+        const txt = j.candidates[0].content.parts
+          .filter(p => p.text && !p.thought)
+          .map(p => p.text)
+          .join('');
         return JSON.parse(txt);
       }
+      console.warn(`API ${m} HTTP ${r.status}: ${j.error?.message || 'Unknown error'}`);
       if (r.status === 429 || r.status === 503 || r.status === 404) {
-        await sleep(1500);
+        await sleep(2500);
         continue;
       }
-      throw new Error(`${m}: ${r.status} ${j.error?.message}`);
+      return null;
     } catch (e) {
-      console.warn(`Retry/fallback after error on ${m}: ${e.message}`);
+      console.warn(`Error on ${m}: ${e.message}`);
+      await sleep(1500);
     }
   }
   return null;
@@ -54,7 +60,6 @@ async function main() {
   if (!fs.existsSync(FILE)) throw new Error(`${FILE} not found!`);
   const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 
-  // Sirf wahi questions jinka answer abhi nahi bhara hai (k === false)
   const pending = [];
   for (const src of data.src || []) {
     for (const q of src.q || []) {
@@ -68,9 +73,11 @@ async function main() {
 
   for (let i = 0; i < pending.length && batchesDone < MAX_BATCHES_PER_RUN; i += BATCH_SIZE) {
     const batch = pending.slice(i, i + BATCH_SIZE);
-    console.log(`Processing batch ${batchesDone + 1} (${batch.length} Qs)...`);
+    console.log(`Processing batch ${batchesDone + 1}/${MAX_BATCHES_PER_RUN} (${batch.length} Qs)...`);
     const res = await askGemini(batch);
+
     if (Array.isArray(res)) {
+      let batchFilled = 0;
       for (const item of res) {
         const q = batch[item.i];
         if (!q || typeof item.a !== 'number' || item.a < 0 || item.a >= q.o.length) continue;
@@ -78,10 +85,22 @@ async function main() {
         q.e = item.e || '';
         q.k = true;
         filledCount++;
+        batchFilled++;
       }
+      console.log(`  -> Filled ${batchFilled}/${batch.length} Qs`);
+    } else {
+      console.warn(`  -> Batch ${batchesDone + 1} skipped (invalid/empty response)`);
     }
+
     batchesDone++;
-    await sleep(600);
+
+    // Har 10 batch ke baad save taaki run beech mein kate to kaam loss na ho
+    if (batchesDone % SAVE_EVERY === 0) {
+      fs.writeFileSync(FILE, JSON.stringify(data, null, 2));
+      console.log(`  [Auto-saved] Total filled so far: ${filledCount}`);
+    }
+
+    await sleep(1200);
   }
 
   fs.writeFileSync(FILE, JSON.stringify(data, null, 2));
