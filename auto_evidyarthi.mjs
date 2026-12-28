@@ -52,24 +52,54 @@ function extractLinks(html, baseUrl) {
   return out;
 }
 
+// Flexible parser: Quiz widget + plain HTML text dono try karega
 function parseQuestions(html) {
   const $ = cheerio.load(html);
   const questions = [];
-  const text = $('article, .entry-content, main').text();
-  const chunks = text.split(/Question\s+\d+\s+of\s+\d+/i);
 
-  for (const chunk of chunks) {
-    const lines = chunk.split('\n').map(l => l.trim()).filter(Boolean);
-    const qIdx = lines.findIndex(l => /^\d+[\.\)]\s+/.test(l));
-    if (qIdx === -1) continue;
+  // Method 1: HD Quiz / WpProQuiz / common quiz containers
+  $('.hdq_question, .wpProQuiz_listItem, .quiz-question, .mcq-question').each((_, el) => {
+    const qText = $(el).find('.hdq_question_heading, .wpProQuiz_question_text, h3, h4, p').first().text().replace(/^\d+[\.\)]\s*/, '').trim();
+    const opts = [];
+    let ans = 0;
+    let fromKey = false;
 
-    const qText = lines[qIdx].replace(/^\d+[\.\)]\s+/, '').trim();
-    const opts = lines.slice(qIdx + 1, qIdx + 5).filter(l => l && !/^Advertisement$/i.test(l));
+    $(el).find('label, .hdq_label_answer, .wpProQuiz_questionListItem').each((idx, optEl) => {
+      const txt = $(optEl).text().replace(/\s+/g, ' ').trim();
+      if (txt) {
+        opts.push(txt);
+        if ($(optEl).find('input[value="1"], input[data-correct="true"], input[checked]').length > 0 || $(optEl).hasClass('correct')) {
+          ans = opts.length - 1;
+          fromKey = true;
+        }
+      }
+    });
 
     if (qText && opts.length >= 2) {
-      questions.push({ v: 1, t: qText, o: opts, a: 0, k: false, e: '' });
+      questions.push({ v: 1, t: qText, o: opts, a: ans, k: fromKey, e: '' });
+    }
+  });
+
+  // Method 2: Plain text block parser
+  if (questions.length === 0) {
+    const raw = $('article, .entry-content, main').html() || '';
+    const text = cheerio.load(raw.replace(/<(br|\/p|\/div|\/li|\/h[1-6])[^>]*>/gi, '\n')).text();
+    const chunks = text.split(/Question\s+\d+\s+of\s+\d+/i);
+
+    for (const chunk of chunks) {
+      const lines = chunk.split('\n').map(l => l.trim()).filter(Boolean);
+      const qIdx = lines.findIndex(l => /^\d+[\.\)]\s+/.test(l));
+      if (qIdx === -1) continue;
+
+      const qText = lines[qIdx].replace(/^\d+[\.\)]\s+/, '').trim();
+      const opts = lines.slice(qIdx + 1, qIdx + 5).filter(l => l && !/^Advertisement$/i.test(l));
+
+      if (qText && opts.length >= 2) {
+        questions.push({ v: 1, t: qText, o: opts, a: 0, k: false, e: '' });
+      }
     }
   }
+
   return questions;
 }
 
@@ -85,7 +115,6 @@ async function main() {
   const homeHtml = await fetchHtml(HOME_URL);
   const homeLinks = extractLinks(homeHtml, HOME_URL);
 
-  // Level 1: Class 6-10 pages for Bihar, UP, NCERT Hindi Medium
   const classPages = [];
   for (const l of homeLinks) {
     const board = detectBoard(l.text, l.url);
@@ -97,13 +126,11 @@ async function main() {
   }
   console.log(`Found ${classPages.length} Class 6-10 board pages`);
 
-  // Level 2: Har Class page se History, Polity, Geo, Science MCQ index pages dhoondhein
   const subjectIndexes = [];
   for (const cp of classPages) {
-    console.log(`Checking [${cp.board} Class ${cp.cls}]: ${cp.url}`);
     try {
       const cHtml = await fetchHtml(cp.url);
-      await sleep(250);
+      await sleep(200);
       const links = extractLinks(cHtml, cp.url);
       for (const l of links) {
         const subj = detectSubject(l.text, l.url);
@@ -112,20 +139,17 @@ async function main() {
           subjectIndexes.push({ board: cp.board, cls: cp.cls, subj, url: l.url, label: l.text });
         }
       }
-    } catch (e) {
-      console.warn(` -> Skipped ${cp.url} (${e.message})`);
-    }
+    } catch {}
   }
 
-  console.log(`\nFound ${subjectIndexes.length} Subject MCQ Index pages!`);
+  console.log(`Found ${subjectIndexes.length} Subject MCQ Index pages!`);
 
-  // Level 3: Har Subject MCQ page se chapters aur questions nikalna
   for (const si of subjectIndexes) {
-    console.log(` -> [${si.board} Class ${si.cls} ${si.subj}] ${si.label}`);
+    console.log(`\n-> [${si.board} Class ${si.cls} ${si.subj}] ${si.url}`);
     let idxHtml;
     try {
       idxHtml = await fetchHtml(si.url);
-      await sleep(250);
+      await sleep(200);
     } catch { continue; }
 
     const $ = cheerio.load(idxHtml);
@@ -139,10 +163,10 @@ async function main() {
         currentChapter = text;
       } else if (tag === 'a') {
         const href = $(el).attr('href');
-        if (href && /mcq/i.test(text) && !/MCQ For All Chapters/i.test(text)) {
+        if (href && /mcq/i.test(text + ' ' + href) && !/MCQ For All Chapters/i.test(text)) {
           try {
             const full = new URL(href, si.url).href;
-            if (full !== si.url && !visited.has(full)) {
+            if (full !== si.url && full.includes('evidyarthi.in') && !visited.has(full)) {
               visited.add(full);
               chapterLinks.push({ url: full, chapter: currentChapter });
             }
@@ -151,11 +175,21 @@ async function main() {
       }
     });
 
+    console.log(`   Found ${chapterLinks.length} chapter MCQ links`);
+    let loggedSample = false;
+
     for (const ch of chapterLinks) {
       try {
         const qHtml = await fetchHtml(ch.url);
         await sleep(200);
         const qs = parseQuestions(qHtml);
+
+        if (!qs.length && !loggedSample) {
+          loggedSample = true;
+          const preview = cheerio.load(qHtml)('article, .entry-content, main').text().replace(/\s+/g, ' ').trim().slice(0, 250);
+          console.log(`   [DEBUG 0 Qs] ${ch.url} -> Sample: ${preview}`);
+          continue;
+        }
         if (!qs.length) continue;
 
         const chKey = `${si.board}_${si.cls}_${si.subj}_${ch.chapter}`;
@@ -188,7 +222,7 @@ async function main() {
         if (added > 0) {
           rec.u = Date.now();
           byId.set(id, rec);
-          console.log(`    +${added} Qs | ${ch.chapter}`);
+          console.log(`   +${added} Qs | ${ch.chapter}`);
         }
       } catch {}
     }
