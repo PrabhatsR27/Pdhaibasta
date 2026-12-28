@@ -7,14 +7,6 @@ const OUT_FILE = 'basta-quiz.json';
 const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-function detectBoard(text, url) {
-  const s = (text + ' ' + url).toLowerCase();
-  if (/bihar|bseb|बिहार/i.test(s)) return 'Bihar';
-  if (/up[-_ ]?board|यूपी|उत्तर प्रदेश/i.test(s)) return 'UP';
-  if (/hindi[-_ ]?medium|cbse.*hindi|हिंदी माध्यम/i.test(s)) return 'NCERT';
-  return null;
-}
-
 function detectSubject(text, url) {
   const s = (text + ' ' + url).toLowerCase();
   if (/vigyan|science|विज्ञान|bhautik|rasayan|jiv/i.test(s) && !/samajik|social|sst|सामाजिक/i.test(s)) return 'sci';
@@ -120,24 +112,43 @@ async function main() {
   const byId = new Map((data.src || []).map(r => [r.id, r]));
   const visited = new Set();
 
-  console.log('Reading homepage menu...');
+  console.log('Reading homepage board cards...');
   const homeHtml = await fetchHtml(HOME_URL);
-  const homeLinks = extractLinks(homeHtml, HOME_URL);
 
+  // Level 1: Homepage par teeno board cards ke heading + unke andar ke Class 6-10 links uthana
   const classPages = [];
-  for (const l of homeLinks) {
-    if (isJunkLink(l.text, l.url)) continue;
-    const board = detectBoard(l.text, l.url);
-    const cls = detectClass(l.text, l.url);
-    if (board && cls && !visited.has(l.url)) {
-      visited.add(l.url);
-      classPages.push({ board, cls, url: l.url, label: l.text });
-    }
-  }
-  console.log(`Found ${classPages.length} clean Class 6-10 board pages`);
+  const $home = cheerio.load(homeHtml);
+  $home('section, div').each((_, box) => {
+    const heading = $home(box).find('h1, h2, h3, h4').first().text().trim();
+    let board = null;
+    if (/बिहार बोर्ड|bseb/i.test(heading)) board = 'Bihar';
+    else if (/cbse board.*हिंदी|cbse.*hindi medium/i.test(heading)) board = 'NCERT';
+    else if (/उत्तर प्रदेश बोर्ड|up board/i.test(heading)) board = 'UP';
+    if (!board) return;
 
+    $home(box).find('a[href]').each((_, a) => {
+      const text = $home(a).text().replace(/\s+/g, ' ').trim();
+      const href = $home(a).attr('href');
+      if (!href || isJunkLink(text, href)) return;
+      const cls = detectClass(text, href);
+      if (cls && cls >= 6 && cls <= 10) {
+        try {
+          const full = new URL(href, HOME_URL).href.split('#')[0];
+          if (full.includes('evidyarthi.in') && !visited.has(full)) {
+            visited.add(full);
+            classPages.push({ board, cls, url: full, label: text });
+          }
+        } catch {}
+      }
+    });
+  });
+
+  console.log(`Found ${classPages.length} Class 6-10 board pages`);
+
+  // Level 2: Har Class page se History, Polity, Geo, Science, SST MCQ index pages dhoondhein
   const subjectIndexes = [];
   for (const cp of classPages) {
+    console.log(`Checking [${cp.board} Class ${cp.cls}]: ${cp.url}`);
     try {
       const cHtml = await fetchHtml(cp.url);
       await sleep(200);
@@ -150,11 +161,14 @@ async function main() {
           subjectIndexes.push({ board: cp.board, cls: cp.cls, subj, url: l.url, label: l.text });
         }
       }
-    } catch {}
+    } catch (e) {
+      console.warn(` -> Skipped ${cp.url} (${e.message})`);
+    }
   }
 
-  console.log(`Found ${subjectIndexes.length} Subject MCQ Index pages!`);
+  console.log(`\nFound ${subjectIndexes.length} Subject MCQ Index pages!`);
 
+  // Level 3: Har Subject MCQ page se chapters aur questions nikalna
   for (const si of subjectIndexes) {
     console.log(`\n-> [${si.board} Class ${si.cls} ${si.subj}] ${si.url}`);
     let idxHtml;
