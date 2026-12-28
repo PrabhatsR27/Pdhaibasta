@@ -141,8 +141,8 @@ async function main() {
     };
 
     try {
-      const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options, word for word. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 25. Keep original language. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
-      const j = await geminiCall({
+      const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 25. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
+ const j = await geminiCall({
         contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: b64 } }, { text: prompt }] }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 }
       });
