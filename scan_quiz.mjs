@@ -148,7 +148,7 @@ async function main() {
     };
 
     try {
-      const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 25. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
+      const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 40. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
       const j = await geminiCall({
         contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: b64 } }, { text: prompt }] }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 }
@@ -165,8 +165,8 @@ async function main() {
         fresh++;
         rec.q.push({ v: 1, t: x.question, o: x.options, a: x.answer, k: !!x.fromKey, e: x.explain || '', s: x.subject, c: x.topic || '' });
       }
-      rec.skip += 25;
-      rec.done = part.length < 25 || !fresh || rec.skip >= 500;
+      rec.skip += part.length;
+      rec.done = part.length === 0 || rec.skip >= 500;
       rec.tries = 0;
       rec.u = Date.now();
       updated = true;
