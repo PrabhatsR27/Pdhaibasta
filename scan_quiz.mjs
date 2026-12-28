@@ -99,7 +99,7 @@ async function main() {
   let scannedThisRun = 0;
 
   for (const f of pdfs) {
-    if (scannedThisRun >= 200) break;
+    if (scannedThisRun >= 300) break;
     if (+f.size > 20_000_000) continue;
 
     const blob = await (await driveApi(`${API}/${f.id}?alt=media`, token)).arrayBuffer();
@@ -185,4 +185,22 @@ async function main() {
     const body = JSON.stringify({ v: 1, src: [...byId.values()] });
     if (!quizFileId) {
       const dirs = await listDrive(token, "trashed=false and appProperties has { key='bastaDir' and value='1' }");
-      const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs
+      const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs[0].id] : [], appProperties: { bastaQuiz: '1' } };
+      quizFileId = (await (await driveApi(API, token, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(meta)
+      })).json()).id;
+    }
+    await driveApi(`https://www.googleapis.com/upload/drive/v3/files/${quizFileId}?uploadType=media`, token, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body
+    });
+    console.log('basta-quiz.json updated on Google Drive!');
+  } else {
+    console.log('No new PDFs needed scanning.');
+  }
+}
+
+main().catch(e => { console.error(e); process.exit(1); });
