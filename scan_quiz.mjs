@@ -49,7 +49,9 @@ async function listDrive(token, q) {
 }
 
 async function geminiCall(body) {
-  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+  // gemini-3.8-flash hamesha sabse pehle try hoga.
+  // Agar aap bilkul flash-lite use nahi karna chahte, to array se 'gemini-3.5-flash-lite' hata dein.
+  const models = ['gemini-3.8-flash', 'gemini-flash-latest'];
   let lastErr;
   for (const m of models) {
     try {
@@ -59,9 +61,13 @@ async function geminiCall(body) {
         body: JSON.stringify(body)
       });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) return j;
+      if (r.ok) {
+        console.log(` -> Used model: ${m}`);
+        return j;
+      }
       if (r.status === 503 || r.status === 404 || /high demand|overload/i.test(j.error?.message || '')) {
         lastErr = new Error(`${m}: ${r.status} ${j.error?.message}`);
+        console.warn(` -> ${m} failed (${r.status}), trying next...`);
         continue;
       }
       throw new Error(`${m}: ${r.status} ${j.error?.message}`);
