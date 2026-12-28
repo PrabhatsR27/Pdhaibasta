@@ -1451,7 +1451,7 @@ function qzGroups(src){
 const qzRow=(label,count,go)=>{const b=el('button','','qz-row',go);b.append(el('span',label),el('small',count));return b};
 async function quizHome(){
   const me=screen('Quiz');qzOnHome=me;
-  const src=await qzAll().catch(()=>[]);if(me!==view)return;
+  const src=(await qzAll().catch(()=>[])).filter(r=>!r.board);if(me!==view)return;
   const {subs,full}=qzGroups(src);
   const info=el('div','','dash'),st=el('small',qzStatus());st.id='qzst';
   info.append(el('strong',src.reduce((t,r)=>t+r.q.length,0)+' questions'),st,el('small',get('mail')?(tok()?'☁️ Quiz backup on'+(get('qzbk')?' · last '+new Date(+get('qzbk')).toLocaleString():''):'☁️ Tap Login again to back up quizzes'):'☁️ Login to back up quizzes'));
@@ -1675,6 +1675,167 @@ read=async function(f,from){
   }));
 };
 qzLater(5000);
+</script>
+<style>
+/* NCERT MCQ: sirf app ke variables, light aur dark dono */
+#list #bq button:not(.qz-opt){min-height:44px;padding:8px 14px}
+#list #bq .row{margin:0 0 10px;flex-wrap:nowrap}#bq .grow{flex:1;min-width:0}#bq small{display:block;opacity:.75;font-weight:400}
+#list #bq .seg{display:flex;gap:6px;margin:0 0 12px;padding:4px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:999px}
+#list #bq .seg button{flex:1;white-space:nowrap;background:transparent;color:var(--ink);box-shadow:none;border:0;border-radius:999px}
+#list #bq .seg button.on,#list #bq .pri,#list #bq .grid button.on:not(.sub){background:var(--main);color:var(--on)}
+#bq .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#list #bq .grid button{display:block;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#list #bq .grid button.sub{position:relative;min-height:124px;padding:14px;text-align:left;color:#fff;border:0;border-radius:20px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:var(--shadow);font-family:'Baloo 2',system-ui,sans-serif}
+#list #bq .sub.on{outline:3px solid var(--tab);outline-offset:2px}#bq .sub svg{width:34px;height:34px;display:block;margin-bottom:10px}#bq .sub b{display:block;line-height:1.3}
+#list #bq .ch{display:block;width:100%;text-align:left;margin:0 0 10px;padding:14px 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--main);border-radius:16px;box-shadow:var(--shadow)}
+#bq input[type=search]{width:100%;box-sizing:border-box;font:inherit;padding:11px 18px;margin-bottom:12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#bq .bar{height:6px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}#bq .bar i{display:block;height:100%;background:var(--main)}
+#bq .shade{position:fixed;inset:0;background:#0008;z-index:20}
+#bq .sheet{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:auto;max-height:80%;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#bq .pal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+#list #bq .pal button{padding:0;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#list #bq .g,#list #bq .pal button.g{background:#1f8a4c;color:#fff}#list #bq .r,#list #bq .pal button.r{background:#c0392b;color:#fff}#list #bq .y,#list #bq .pal button.y{background:#f2b632;color:#241300}
+#bq .stat{flex:1;text-align:center;border-radius:16px;padding:10px}
+#bq .shake{animation:bqs .3s}@keyframes bqs{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#bq .qz-note{animation:bqf .35s}@keyframes bqf{from{opacity:0}}
+#bq .ring{width:150px;height:150px;border-radius:50%;margin:20px auto;display:grid;place-items:center;font-size:1.8rem;font-weight:700}
+#bq .ring span{width:120px;height:120px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+@media(prefers-reduced-motion:reduce){#bq *{animation:none!important}}
+</style>
+<script>
+/* NCERT MCQ: GitHub ka basta-quiz.json. Sirf k===true sawal. Purana PDF quiz "My PDFs" tab mein. */
+(()=>{
+const URL_='https://raw.githubusercontent.com/PrabhatsR27/Pdhaibasta/main/basta-quiz.json';
+const oldHome=quizHome;
+const box=document.createElement('div');box.id='bq';
+const mount=()=>{if(!box.isConnected){screen('Quiz');$('list').append(box)}};
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const P=read('bq:p',{}),B=read('bq:b',{}),R=read('bq:r',{});   // progress, bookmarks, resume
+let data=[],board='NCERT',sub='',cls='All',find='',busy=false,note='',Z=null;
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---- storage: IndexedDB, fallback localStorage ---- */
+const db=()=>new Promise((ok,no)=>{const o=indexedDB.open('basta-gh',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onsuccess=()=>ok(o.result);o.onerror=()=>no(o.error)});
+async function idb(val){const t=(await db()).transaction('kv',val?'readwrite':'readonly'),s=t.objectStore('kv'),r=val?s.put(val,'src'):s.get('src');return new Promise((ok,no)=>{t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+const load=async()=>{try{data=await idb()||read('bq:d',[])}catch(e){data=read('bq:d',[])}};
+async function sync(){
+  if(busy)return;busy=true;note='';if(!Z&&box.isConnected)home();
+  try{
+    const res=await fetch(URL_,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);
+    const src=(await res.json()).src;if(!Array.isArray(src))throw Error('format');
+    data=src.filter(r=>r.board&&r.cls);
+    let kept=true;try{await idb(data)}catch(e){kept=save('bq:d',data)}
+    if(kept)save('bq:t',Date.now());else note='Data phone mein save nahi hua, offline nahi chalega.';
+  }catch(e){note='Sync nahi hua. Internet check karke dobara dabayein.'}
+  busy=false;if(!Z&&box.isConnected)home();
+}
+/* ---- grouping ---- */
+const SUBS={sci:['Science (विज्ञान)','M9 3h6M10 3v6l-6 11h16L14 9V3'],his:['History (इतिहास)','M4 21h16M5 10h14L12 4zM7 10v8M12 10v8M17 10v8'],geo:['Geography (भूगोल)','M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18'],pol:['Polity (राजनीति)','M12 4v16M6 20h12M4 8h16M4 8l-2 6h6zM20 8l-2 6h6z'],sst:['Social Science (SST)','M8 8a3 3 0 100 .1M16 8a3 3 0 100 .1M2 20c1-7 11-7 12 0M14 14c4-1 7 1 8 6']};
+const subKey=s=>/^sci|विज्ञान$/i.test(s)&&!/soc|सामाजिक/i.test(s)?'sci':/^his|इतिहास/i.test(s)?'his':/^geo|भूगोल/i.test(s)?'geo':/^(pol|civ)|राजनीति/i.test(s)?'pol':/^(sst|soc)|सामाजिक/i.test(s)?'sst':s;
+const TINT={sci:['#1aa37f','#0f6b55'],his:['#d9822b','#8a4b12'],geo:['#2b8fd9','#14507e'],pol:['#8b5cc7','#4f2d80'],sst:['#d1556b','#86263b']};
+const tint=k=>TINT[k]||TINT.sci;
+const subName=k=>SUBS[k]?SUBS[k][0]:k;
+const boardOf=b=>/bihar|bseb/i.test(b)?'Bihar':/^up\b|uttar|\bup$/i.test(b)?'UP':'NCERT';
+const hash=s=>{let h=0;for(const c of s)h=h*31+c.codePointAt(0)|0;return h};
+function chapters(){
+  const m=new Map();
+  for(const r of data){if(boardOf(r.board)!==board)continue;
+    for(const q of r.q||[]){if(q.k!==true||!q.o?.[q.a])continue;
+      const s=subKey(r.s||q.s||'other'),name=r.ch||q.c||r.n,key=[board,r.cls,s,name].join('|');
+      if(!m.has(key))m.set(key,{key,s,cls:+r.cls,name,qs:new Map()});
+      const id=r.id+':'+hash(q.t+q.o.join('|'));m.get(key).qs.set(id,{...q,id});}}
+  return[...m.values()].map(c=>({...c,qs:[...c.qs.values()]})).sort((a,b)=>a.cls-b.cls||a.name.localeCompare(b.name,'hi',{numeric:true}));
+}
+/* ---- home ---- */
+function home(){
+  Z=null;mount();
+  const all=chapters(),total=data.reduce((n,r)=>n+(r.q||[]).filter(q=>q.k===true).length,0),t=read('bq:t',0);
+  const keys=[...new Set([...Object.keys(SUBS),...all.map(c=>c.s)])];
+  box.innerHTML=`<div class="dash"><div class="row"><div class="grow"><strong>${total} verified Qs</strong><small>${total} verified Qs, ${t?'synced '+new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'abhi sync nahi hua'}</small></div><button class="pri" data-a="sync" ${busy?'disabled':''}>${busy?'◌ Syncing…':'⟳ Sync'}</button></div><small role="status">${esc(note)}</small></div>
+  <div class="seg"><button class="on">NCERT MCQ</button><button data-a="old">My PDFs / Saved</button></div>
+  <div class="seg">${['NCERT','Bihar','UP'].map(b=>`<button data-a="board" data-v="${b}" class="${b===board?'on':''}">${b}</button>`).join('')}</div>
+  <div class="grid">${keys.map(k=>`<button style="--c1:${tint(k)[0]};--c2:${tint(k)[1]}" class="sub ${k===sub?'on':''}" data-a="sub" data-v="${esc(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="${(SUBS[k]||SUBS.sst)[1]}"/></svg><b>${esc(subName(k))}</b><small>${all.filter(c=>c.s===k).reduce((n,c)=>n+c.qs.length,0)} Qs</small></button>`).join('')}</div>
+  ${sub?`<div class="seg">${['All',6,7,8,9,10].map(c=>`<button data-a="cls" data-v="${c}" class="${String(c)===cls?'on':''}">${c==='All'?c:'Class '+c}</button>`).join('')}</div><input id="bqf" type="search" placeholder="Chapter khojein" value="${esc(find)}" style="width:100%"><div id="bql"></div>`:''}`;
+  if(sub)list();
+}
+const shown=()=>chapters().filter(c=>c.s===sub&&(cls==='All'||c.cls==cls));
+function list(){
+  const l=shown().filter(c=>c.name.toLowerCase().includes(find.toLowerCase()));
+  box.querySelector('#bql').innerHTML=l.map((c,i)=>{const n=c.qs.filter(q=>q.id in P).length,no=c.name.match(/\d+/)?.[0]||i+1,st=!n?'Not Started':n<c.qs.length?'In Progress':'Completed';
+    return`<button class="ch" data-a="open" data-v="${esc(c.key)}"><small>Class ${c.cls}, Chapter ${no}</small><b>${esc(c.name.replace(/^अध्याय\s*\d+\s*[–:-]\s*/,''))}</b><small>${c.qs.length} Qs, ${st}${R[c.key]?', Resume':''}</small><div class="bar"><i style="width:${n/c.qs.length*100}%"></i></div></button>`}).join('')||'<p>Yahan abhi koi verified sawal nahi hai. Sync karein ya doosri class chunein.</p>';
+}
+function sheet(html){closeSheet();box.insertAdjacentHTML('beforeend',`<div class="shade" data-a="close"><div class="sheet">${html}</div></div>`)}
+const closeSheet=()=>box.querySelector('.shade')?.remove();
+let pick=null,mode='all',mix=false;
+const MODES={all:['All Questions',()=>true],new:['Only Unattempted',q=>!(q.id in P)],wrong:['Wrong Answers Only',q=>P[q.id]===0],mark:['Bookmarked',q=>B[q.id]]};
+function quick(){
+  const n=pick.qs.filter(MODES[mode][1]).length;
+  sheet(`<b>${esc(pick.name)}</b><div class="grid" style="margin:12px 0">${Object.entries(MODES).map(([k,v])=>`<button data-a="mode" data-v="${k}" class="${k===mode?'on':''}">${v[0]}<small>${pick.qs.filter(v[1]).length} Qs</small></button>`).join('')}</div>
+  <label><input type="checkbox" id="bqm" ${mix?'checked':''}> Shuffle Questions</label>
+  ${R[pick.key]?'<button data-a="resume" style="width:100%;margin-top:10px">Resume</button>':''}<button class="pri" data-a="start" style="width:100%;margin-top:10px" ${n?'':'disabled'}>Start Quiz</button>`);
+}
+/* ---- quiz ---- */
+function begin(ch,qs,ans={},i=0){Z={ch,qs,ans,i};quiz()}
+const keep=()=>{R[Z.ch.key]={ids:Z.qs.map(q=>q.id),ans:Z.ans,i:Z.i};save('bq:r',R)};
+const state=n=>{const a=Z.ans[n];return a===undefined?'':a<0?'y':a===Z.qs[n].a?'g':'r'};
+function quiz(shake){
+  const{qs,i,ans}=Z,q=qs[i],a=ans[i],done=a>=0,two=n=>String(n).padStart(2,'0');
+  mount();
+  box.innerHTML=`<div class="qz"><div class="row"><button class="plain" data-a="home" aria-label="Back">←</button><b class="grow">${esc(Z.ch.name)}</b><button class="plain" data-a="star" aria-label="Bookmark" aria-pressed="${!!B[q.id]}">${B[q.id]?'★':'☆'}</button><button class="plain" data-a="pal">${two(i+1)} / ${two(qs.length)}</button></div>
+  <div class="qz-prog"><i style="width:${(i+1)/qs.length*100}%"></i></div>
+  <div class="qz-card"><small>Question ${i+1}</small><div class="qz-q">${esc(q.t)}</div>
+  ${q.o.map((o,n)=>{const c=done?(n===q.a?'ok':n===a?'no':''):'';return`<button class="qz-opt ${c} ${shake&&c==='no'?'shake':''}" data-a="ans" data-v="${n}" ${done?'disabled':''}><b>${'ABCD'[n]||n+1}</b><span class="grow">${esc(o)}</span>${c==='ok'?'✓':c==='no'?'✗':''}</button>`}).join('')}</div>
+  ${done&&q.e?`<div class="qz-note ${a===q.a?'ok':'no'}"><strong>व्याख्या (Explanation)</strong><p>${esc(q.e)}</p></div>`:''}
+  <div class="qz-foot" style="bottom:${document.querySelector('nav')?.offsetHeight||0}px"><button class="plain" data-a="prev" ${i?'':'disabled'}>Previous</button><button class="plain" data-a="skip">Skip</button><button class="qz-go" data-a="next">${i<qs.length-1?'Next':'Finish'}</button></div></div>`;
+  if(!shake)scrollTo(0,0);
+}
+function go(n){if(n<0)return;if(n>=Z.qs.length)return result();Z.i=n;keep();quiz()}
+function result(){
+  const{qs,ans}=Z,c=qs.filter((q,n)=>ans[n]===q.a).length,w=qs.filter((q,n)=>ans[n]>=0&&ans[n]!==q.a).length,pct=Math.round(c/qs.length*100);
+  delete R[Z.ch.key];save('bq:r',R);
+  box.innerHTML=`<div class="qz-end"><h2>Score Card</h2><small>${esc(Z.ch.name)}</small><div class="ring" style="background:conic-gradient(#34D399 ${pct}%,#1E293B 0)"><span>${pct}%</span></div>
+  <div class="row">${[['Correct',c,'g'],['Wrong',w,'r'],['Skipped',qs.length-c-w,'y']].map(x=>`<div class="stat ${x[2]}"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
+  ${[['review','Review Wrong Answers',w],['retake','Retake Chapter',1],['nextch','Next Chapter →',nextCh()]].map(x=>`<button data-a="${x[0]}" style="width:100%;margin:5px 0" ${x[2]?'':'disabled'}>${x[1]}</button>`).join('')}<button data-a="home" style="width:100%">Chapter list</button></div>`;
+  scrollTo(0,0);
+}
+const nextCh=()=>{const l=chapters().filter(c=>c.s===Z.ch.s&&c.cls===Z.ch.cls);return l[l.findIndex(c=>c.key===Z.ch.key)+1]};
+/* ---- events ---- */
+box.onclick=e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+  if(a==='close'){if(e.target===el)closeSheet()}
+  else if(a==='old'){inOld=true;quizHome()}
+  else if(a==='sync')sync();
+  else if(a==='board'){board=v;sub='';home()}
+  else if(a==='sub'){sub=v;cls='All';find='';home();box.querySelector('#bqf').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(a==='cls'){cls=v;home()}
+  else if(a==='open'){pick=shown().find(c=>c.key===v);mode='all';quick()}
+  else if(a==='mode'){mode=v;quick()}
+  else if(a==='start'){const qs=pick.qs.filter(MODES[mode][1]);if(mix)for(let i=qs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[qs[i],qs[j]]=[qs[j],qs[i]]}begin(pick,qs)}
+  else if(a==='resume'){const s=R[pick.key],m=new Map(pick.qs.map(q=>[q.id,q])),qs=[],ans={};s.ids.forEach((id,n)=>{if(m.has(id)){if(n in s.ans)ans[qs.length]=s.ans[n];qs.push(m.get(id))}});qs.length?begin(pick,qs,ans,Math.min(s.i,qs.length-1)):(delete R[pick.key],quick())}
+  else if(a==='ans'){const q=Z.qs[Z.i];Z.ans[Z.i]=+v;P[q.id]=+v===q.a?1:0;save('bq:p',P);keep();quiz(true)}
+  else if(a==='star'){const id=Z.qs[Z.i].id;B[id]?delete B[id]:B[id]=1;save('bq:b',B);quiz()}
+  else if(a==='pal')sheet(`<b>Question Palette</b><small>Green sahi, red galat, amber skipped</small><div class="pal">${Z.qs.map((q,n)=>`<button class="${state(n)}" data-a="jump" data-v="${n}">${n+1}</button>`).join('')}</div>`);
+  else if(a==='jump')go(+v);
+  else if(a==='prev')go(Z.i-1);
+  else if(a==='next')go(Z.i+1);
+  else if(a==='skip'){if(!(Z.i in Z.ans))Z.ans[Z.i]=-1;go(Z.i+1)}
+  else if(a==='home')home();
+  else if(a==='review')begin(Z.ch,Z.qs.filter((q,n)=>Z.ans[n]>=0&&Z.ans[n]!==q.a));
+  else if(a==='retake')begin(Z.ch,chapters().find(c=>c.key===Z.ch.key).qs);
+  else if(a==='nextch'){const c=nextCh();begin(c,c.qs)}
+};
+box.oninput=e=>{if(e.target.id==='bqf'){find=e.target.value;list()}else if(e.target.id==='bqm')mix=e.target.checked};
+let sx=0,sy=0;
+box.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};
+box.ontouchend=e=>{if(!Z||!box.querySelector('.qz-foot')||box.querySelector('.shade'))return;const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y))go(Z.i+(x<0?1:-1))};
+/* Quiz tab ab yahan khulta hai; PDF wale andar ke Back button purane tab par hi laute */
+let inOld=false;
+quizHome=async()=>{
+  if(inOld){await oldHome();$('top').prepend(el('button','← NCERT MCQ','plain',()=>{inOld=false;quizHome()}));return}
+  const me=screen('Quiz');await load();if(me!==view)return;home();if(!data.length)sync();
+};
+document.addEventListener('click',e=>{if(e.target.closest('nav button')?.textContent.includes('Quiz'))inOld=false},true);
+})();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>
