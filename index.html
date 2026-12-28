@@ -715,7 +715,7 @@ $('reload').onclick=()=>{$('reload').disabled=true;$('reload').classList.add('sp
 // shown only on the home screen, the one with the search box
 new MutationObserver(()=>$('reload').hidden=!$('top').querySelector('[aria-label="Search"]')).observe($('top'),{childList:true,subtree:true});
 const nav=el('nav');
-for(const [t,go] of [['🏠 Home',()=>shelf()],['⏳ Exam',()=>exams()],['🔍 Search',()=>{shelf();const i=$('top').querySelector('input[type=text]');i.focus()}],['⭐ Important',marks],['📊 Progress',stats]]){const b=el('button','','',go),[i,l]=t.split(' ');b.append(el('span',i,'ico'),el('span',l));nav.append(b)}
+for(const [t,go] of [['🏠 Home',()=>shelf()],['⏳ Exam',()=>exams()],['🎯 Quiz',()=>quizHome()],['⭐ Important',marks],['📊 Progress',stats]]){const b=el('button','','',go),[i,l]=t.split(' ');b.append(el('span',i,'ico'),el('span',l));nav.append(b)}
 document.body.append(nav);
 const o=indexedDB.open('padhai-basta',1);
 o.onupgradeneeded=()=>{for(const n of ['ch','pdf'])o.result.createObjectStore(n,{keyPath:'id',autoIncrement:true})};
@@ -1213,6 +1213,115 @@ async function showAdmit(x,card,kind='Admit card'){
       if(me!==view)return;$('list').append(c);
     }
   }catch(e){say(kind+' did not open. Download it to view.')}
+}
+</script>
+<style>
+.qz-opt{display:block;width:100%;text-align:left;margin:8px 0;background:var(--card);color:var(--ink);border:2px solid #8884}
+.qz-opt.ok{background:#1f8a4c;color:#fff}.qz-opt.no{background:#c0392b;color:#fff}.qz-opt:disabled{opacity:1}
+.qz-q{white-space:pre-wrap;font-size:1.15rem;margin:8px 0 12px}
+</style>
+<script>
+/* PYQ Quiz (Gemini API). Key aur quiz sirf is phone me rehte hain. */
+const QZ='https://generativelanguage.googleapis.com/v1beta/';
+const qzSets=()=>J('pyq',[]);
+const qzSave=all=>{try{localStorage.setItem('pyq',JSON.stringify(all));return true}catch(e){say('Phone storage is full. Delete an old quiz.');return false}};
+let qzBusy=false;
+function quizHome(){
+  screen('PYQ Quiz');
+  const box=el('div','','dash'),key=input('password',get('gkey'));
+  const link=el('a','Get a free Gemini API key','link');link.href='https://aistudio.google.com/apikey';link.target='_blank';link.rel='noopener';
+  box.append(field('Gemini API key',key),link,el('small','The PDF you choose is sent to Google to make the quiz. Do not upload personal papers. AI can make mistakes.'),
+    el('button','Save key','plain',()=>{set('gkey',key.value.trim());say('Key saved on this phone.')}));
+  const lab=el('label','＋ Make quiz from PYQ PDF','btn'),f=el('input');f.type='file';f.accept='application/pdf';f.hidden=true;lab.append(f);
+  f.onchange=()=>{set('gkey',key.value.trim());if(f.files[0])qzMake(f.files[0]);f.value=''};
+  $('top').replaceChildren(lab);
+  for(const s of qzSets()){
+    const c=el('div','','dash'),wrong=s.q.filter(x=>x.w);
+    c.append(el('strong',s.n),el('small',s.q.length+' questions · '+wrong.length+' wrong'));
+    c.append(el('button',s.at>=s.q.length?'See score':s.at?'Continue from Q'+(s.at+1):'Start','',()=>qzPlay(s.id,false)),' ');
+    if(wrong.length)c.append(el('button','Practise wrong ('+wrong.length+')','plain',()=>qzPlay(s.id,true)),' ');
+    let ask=false;const del=el('button','Delete','plain',()=>{if(!ask){ask=true;del.textContent='Delete for sure?';return}qzSave(qzSets().filter(x=>x.id!==s.id));quizHome()});
+    c.append(del);$('list').append(c);
+  }
+  $('list').append(box);
+  if(qzBusy)say('A quiz is still being made. Please wait.');
+}
+async function qzApi(path,body){
+  const r=await fetch(QZ+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':get('gkey'),...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error?.message||'Error '+r.status);e.status=r.status;throw e}
+  return j;
+}
+async function qzGen(body){
+  const model=get('gmodel')||'gemini-flash-latest';
+  try{return await qzApi('models/'+model+':generateContent',body)}
+  catch(e){
+    if(e.status!==404)throw e;
+    const list=(await qzApi('models?pageSize=200')).models||[];
+    const m=list.map(x=>x.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash$/.test(n)&&n!==model).sort().pop();
+    if(!m)throw e;
+    set('gmodel',m);return qzApi('models/'+m+':generateContent',body);
+  }
+}
+async function qzMake(file){
+  if(qzBusy){say('A quiz is already being made.');return}
+  if(!get('gkey')){say('First paste your Gemini API key and save it.');return}
+  if(file.size>15e6){say('PDF is over 15 MB. Use a smaller PDF.');return}
+  if(!navigator.onLine){say('Internet is needed to make a quiz.');return}
+  qzBusy=true;const me=view,tell=t=>{if(me===view)say(t)};
+  const out=[],seen=new Set();let stopped='';
+  try{
+    tell('Reading PDF…');
+    const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(file)});
+    const S1={type:'STRING'},schema={type:'ARRAY',items:{type:'OBJECT',properties:{question:S1,options:{type:'ARRAY',items:S1},answer:{type:'INTEGER'},fromKey:{type:'BOOLEAN'},explain:S1},required:['question','options','answer','fromKey','explain']}};
+    for(let k=0,skip=0;k<8;k++,skip+=25){
+      tell('Making quiz… '+out.length+' questions so far. Keep the app open.');
+      const prompt='This PDF is a previous year question paper. Extract the multiple choice questions in the order they appear. Skip the first '+skip+' questions and return the next 25 (fewer if the paper ends, an empty array if none are left). Keep the original language and wording. Do not invent questions. options: the choices without their letters. answer: 0-based index of the correct option. fromKey: true only if the PDF itself gives the answer. explain: one short line in the language of the question. If a question needs a figure, mention the figure in the question text.';
+      let part;
+      try{
+        const j=await qzGen({contents:[{parts:[{inline_data:{mime_type:'application/pdf',data}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema,temperature:0}});
+        part=JSON.parse(j.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join(''));
+      }catch(e){if(!out.length)throw e;stopped=' Some questions may be missing.';break}
+      let added=0;
+      for(const x of part){
+        if(!x.question||!Array.isArray(x.options)||x.options.length<2||!(x.answer>=0&&x.answer<x.options.length)||seen.has(x.question))continue;
+        seen.add(x.question);out.push({t:x.question,o:x.options,a:x.answer,k:!!x.fromKey,e:x.explain||''});added++;
+      }
+      if(part.length<25||!added)break;
+    }
+    if(!out.length){tell('No multiple choice questions were found in this PDF.');return}
+    if(!qzSave([{id:Date.now(),n:file.name.replace(/\.pdf$/i,''),at:0,score:0,q:out},...qzSets()]))return;
+    if(me===view){quizHome();say('Quiz ready: '+out.length+' questions.'+stopped)}
+  }catch(e){
+    tell(e.status===429?'Free limit reached. Try again after some time.':e.status===400||e.status===401||e.status===403?'Google refused the request. Check the API key. ('+e.message+')':'Quiz not made: '+e.message);
+  }finally{qzBusy=false}
+}
+function qzPlay(id,onlyWrong){
+  const all=qzSets(),s=all.find(x=>x.id===id);if(!s)return quizHome();
+  const list=onlyWrong?s.q.filter(x=>x.w):s.q;
+  let i=onlyWrong?0:s.at,score=onlyWrong?0:s.score;
+  const show=()=>{
+    screen(s.n);$('top').replaceChildren(el('button','Back','plain',quizHome));
+    const c=el('div','','dash');$('list').append(c);
+    if(i>=list.length){
+      c.append(el('strong','Score: '+score+' / '+list.length),el('button','Start again','',()=>{if(!onlyWrong){s.at=0;s.score=0;qzSave(all)}qzPlay(id,onlyWrong)}));
+      return;
+    }
+    const q=list[i];
+    c.append(el('small','Question '+(i+1)+' of '+list.length+' · Score '+score),el('div',q.t,'qz-q'));
+    const btns=q.o.map((o,n)=>el('button',String.fromCharCode(65+n)+'. '+o,'qz-opt',()=>{
+      btns.forEach(b=>b.disabled=true);
+      btns[q.a].classList.add('ok');
+      if(n===q.a){score++;delete q.w}else{btns[n].classList.add('no');q.w=1}
+      if(!onlyWrong){s.at=i+1;s.score=score}
+      qzSave(all);
+      c.append(el('p',(n===q.a?'✅ Correct. ':'❌ Wrong. ')+q.e));
+      if(!q.k)c.append(el('small','⚠️ Answer chosen by AI (no answer key in PDF). Please verify.'));
+      c.append(el('button',i+1<list.length?'Next ▶':'See score','',()=>{i++;show()}));
+    }));
+    c.append(...btns);
+  };
+  show();
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
