@@ -99,7 +99,7 @@ async function main() {
   let scannedThisRun = 0;
 
   for (const f of pdfs) {
-    if (scannedThisRun >= 3) break;
+    if (scannedThisRun >= 200) break;
     if (+f.size > 20_000_000) continue;
 
     const blob = await (await driveApi(`${API}/${f.id}?alt=media`, token)).arrayBuffer();
