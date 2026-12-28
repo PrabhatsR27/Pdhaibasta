@@ -361,8 +361,8 @@ function shelf(){
   view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='Padhai Basta';say('');
   $('top').replaceChildren();
   const g=el('div','','grid');
-  for(const s of S.filter(x=>!x[4])){g.append(tile(s,()=>{if(s[0]==='sci'){science();return}subject=s;cls=6;part=null;home()}))}
-  g.append(addCard());
+  for(const s of S.filter(x=>!x[4]&&x[0]!=='pyq')){g.append(tile(s,()=>{if(s[0]==='sci'){science();return}subject=s;cls=6;part=null;home()}))}
+  g.append(addCard(),tile(['pyq','PYQ','📝'],()=>{subject=S.find(x=>x[0]==='pyq');home()}));
   $('list').replaceChildren(g);
   const q=el('input');q.type='text';q.placeholder='Search chapter or PDF';q.setAttribute('aria-label','Search');
   const row=el('div','','row');row.append(q);
@@ -717,9 +717,24 @@ new MutationObserver(()=>$('reload').hidden=!$('top').querySelector('[aria-label
 const nav=el('nav');
 for(const [t,go] of [['🏠 Home',()=>shelf()],['⏳ Exam',()=>exams()],['🎯 Quiz',()=>quizHome()],['⭐ Important',marks],['📊 Progress',stats]]){const b=el('button','','',go),[i,l]=t.split(' ');b.append(el('span',i,'ico'),el('span',l));nav.append(b)}
 document.body.append(nav);
+async function takeShared(){
+  try{
+    if(location.search.includes('shared'))history.replaceState(null,'',location.pathname);
+    if(!window.caches)return;
+    const c=await caches.open('shared-pdf'),keys=await c.keys();if(!keys.length)return;
+    const got=[];
+    for(const k of keys){
+      const r=await c.match(k),b=await r.blob();let n=decodeURIComponent(r.headers.get('x-name')||'Shared.pdf');
+      if(!/\.pdf$/i.test(n))n+='.pdf';
+      got.push({k,f:new File([b],n,{type:'application/pdf'})});
+    }
+    await addAll(got.map(x=>x.f));
+    for(const x of got)await c.delete(x.k);
+  }catch(e){say('Shared PDF not added. Add it from inside the app.')}
+}
 const o=indexedDB.open('padhai-basta',1);
 o.onupgradeneeded=()=>{for(const n of ['ch','pdf'])o.result.createObjectStore(n,{keyPath:'id',autoIncrement:true})};
-o.onsuccess=()=>{db=o.result;navigator.storage?.persist?.();loadSubs(J('subs',[]));store('ch').getAll().onsuccess=e=>{loadSubs([['urdu','Urdu'],['bang','Bangla']].filter(x=>e.target.result.some(c=>c.s===x[0])));loadSubs(e.target.result.filter(c=>c.s&&c.s.startsWith('u:')).map(c=>[c.s,c.s.slice(2)]));fixMedium().then(()=>shelf())}};
+o.onsuccess=()=>{db=o.result;navigator.storage?.persist?.();loadSubs(J('subs',[]));store('ch').getAll().onsuccess=e=>{loadSubs([['urdu','Urdu'],['bang','Bangla']].filter(x=>e.target.result.some(c=>c.s===x[0])));loadSubs(e.target.result.filter(c=>c.s&&c.s.startsWith('u:')).map(c=>[c.s,c.s.slice(2)]));fixMedium().then(()=>{shelf();takeShared()})}};
 o.onerror=()=>say('Storage did not open. Use a normal Chrome tab (not incognito).');
 </script>
 <script src="https://accounts.google.com/gsi/client" async></script>
@@ -1219,33 +1234,23 @@ async function showAdmit(x,card,kind='Admit card'){
 .qz-opt{display:block;width:100%;text-align:left;margin:8px 0;background:var(--card);color:var(--ink);border:2px solid #8884}
 .qz-opt.ok{background:#1f8a4c;color:#fff}.qz-opt.no{background:#c0392b;color:#fff}.qz-opt:disabled{opacity:1}
 .qz-q{white-space:pre-wrap;font-size:1.15rem;margin:8px 0 12px}
+.qz-row{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:8px;background:var(--card);color:var(--ink)}
+.pyq{background:linear-gradient(135deg,#7a2e0e,#e07a1f);color:#fff}
 </style>
 <script>
-/* PYQ Quiz (Gemini API). Key aur quiz sirf is phone me rehte hain. */
+/* AUTO QUIZ: saari PDF dheere-dheere scan (Gemini API), har PDF sirf ek baar, Drive backup */
+if(!S.some(x=>x[0]==='pyq'))S.push(['pyq','PYQ','📝']);
 const QZ='https://generativelanguage.googleapis.com/v1beta/';
-const qzSets=()=>J('pyq',[]);
-const qzSave=all=>{try{localStorage.setItem('pyq',JSON.stringify(all));return true}catch(e){say('Phone storage is full. Delete an old quiz.');return false}};
-let qzBusy=false;
-function quizHome(){
-  screen('PYQ Quiz');
-  const box=el('div','','dash'),key=input('password',get('gkey'));
-  const link=el('a','Get a free Gemini API key','link');link.href='https://aistudio.google.com/apikey';link.target='_blank';link.rel='noopener';
-  box.append(field('Gemini API key',key),link,el('small','The PDF you choose is sent to Google to make the quiz. Do not upload personal papers. AI can make mistakes.'),
-    el('button','Save key','plain',()=>{set('gkey',key.value.trim());say('Key saved on this phone.')}));
-  const lab=el('label','＋ Make quiz from PYQ PDF','btn'),f=el('input');f.type='file';f.accept='application/pdf';f.hidden=true;lab.append(f);
-  f.onchange=()=>{set('gkey',key.value.trim());if(f.files[0])qzMake(f.files[0]);f.value=''};
-  $('top').replaceChildren(lab);
-  for(const s of qzSets()){
-    const c=el('div','','dash'),wrong=s.q.filter(x=>x.w);
-    c.append(el('strong',s.n),el('small',s.q.length+' questions · '+wrong.length+' wrong'));
-    c.append(el('button',s.at>=s.q.length?'See score':s.at?'Continue from Q'+(s.at+1):'Start','',()=>qzPlay(s.id,false)),' ');
-    if(wrong.length)c.append(el('button','Practise wrong ('+wrong.length+')','plain',()=>qzPlay(s.id,true)),' ');
-    let ask=false;const del=el('button','Delete','plain',()=>{if(!ask){ask=true;del.textContent='Delete for sure?';return}qzSave(qzSets().filter(x=>x.id!==s.id));quizHome()});
-    c.append(del);$('list').append(c);
-  }
-  $('list').append(box);
-  if(qzBusy)say('A quiz is still being made. Please wait.');
-}
+const QZFULL=/(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|paper)|mock[ _-]*test|previous[ _-]*year)([^a-z]|$)/i;
+let qzIdb,qzErr='',qzNow='',qzLeft=0,qzBig=0,qzWait=60000,qzTimer,qzRunning=false,qzDirty=true,qzSyncing=null,qzFirst=null,qzOnHome=0;
+const qzOpen=()=>qzIdb||(qzIdb=new Promise((ok,no)=>{const o=indexedDB.open('padhai-quiz',1);o.onupgradeneeded=()=>o.result.createObjectStore('src',{keyPath:'id'});o.onsuccess=()=>ok(o.result);o.onerror=()=>{qzIdb=null;no(o.error)}}));
+const qzStoreS=async m=>(await qzOpen()).transaction('src',m||'readonly').objectStore('src');
+const qzAll=async()=>req((await qzStoreS()).getAll());
+const qzGet=async id=>req((await qzStoreS()).get(id));
+const qzPut=async(r,keep)=>{if(!keep){r.u=Date.now();qzDirty=true}await req((await qzStoreS('readwrite')).put(r))};
+const qzSubName=k=>k==='sci'?'Science':(S.find(x=>x[0]===k)||[])[1]||'Other';
+const qzNorm=t=>String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'');
+const qzSleep=ms=>new Promise(ok=>setTimeout(ok,ms));
 async function qzApi(path,body){
   const r=await fetch(QZ+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':get('gkey'),...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
@@ -1258,71 +1263,276 @@ async function qzGen(body){
   catch(e){
     if(e.status!==404)throw e;
     const list=(await qzApi('models?pageSize=200')).models||[];
-    const m=list.map(x=>x.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash$/.test(n)&&n!==model).sort().pop();
+    const m=list.map(x=>x.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n)&&n!==model).sort().pop();
     if(!m)throw e;
     set('gmodel',m);return qzApi('models/'+m+':generateContent',body);
   }
 }
-async function qzMake(file){
-  if(qzBusy){say('A quiz is already being made.');return}
-  if(!get('gkey')){say('First paste your Gemini API key and save it.');return}
-  if(file.size>15e6){say('PDF is over 15 MB. Use a smaller PDF.');return}
-  if(!navigator.onLine){say('Internet is needed to make a quiz.');return}
-  qzBusy=true;const me=view,tell=t=>{if(me===view)say(t)};
-  const out=[],seen=new Set();let stopped='';
-  try{
-    tell('Reading PDF…');
-    const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(file)});
-    const S1={type:'STRING'},schema={type:'ARRAY',items:{type:'OBJECT',properties:{question:S1,options:{type:'ARRAY',items:S1},answer:{type:'INTEGER'},fromKey:{type:'BOOLEAN'},explain:S1},required:['question','options','answer','fromKey','explain']}};
-    for(let k=0,skip=0;k<8;k++,skip+=25){
-      tell('Making quiz… '+out.length+' questions so far. Keep the app open.');
-      const prompt='This PDF is a previous year question paper. Extract the multiple choice questions in the order they appear. Skip the first '+skip+' questions and return the next 25 (fewer if the paper ends, an empty array if none are left). Keep the original language and wording. Do not invent questions. options: the choices without their letters. answer: 0-based index of the correct option. fromKey: true only if the PDF itself gives the answer. explain: one short line in the language of the question. If a question needs a figure, mention the figure in the question text.';
-      let part;
+const qzHash=async blob=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);
+const qzB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
+// agli PDF jo abhi tak poori scan nahi hui
+async function qzNext(){
+  const pdfs=await req(store('pdf').getAll()),chs=await req(store('ch').getAll()),seen=J('qzh',{});
+  if(qzFirst)pdfs.sort((a,b)=>(b.id===qzFirst)-(a.id===qzFirst));
+  let job=null,left=0,big=0;
+  for(const f of pdfs){
+    const key=f.id+':'+(f.blob?f.blob.size:f.drive||'');let id=seen[key],blob=f.blob;
+    let r=id&&await qzGet(id);
+    if(r&&(r.done||r.tries>=3))continue;
+    if(blob&&blob.size>2e7){big++;continue}
+    if(!blob&&!(f.drive&&tok()))continue;
+    if(!job){
       try{
-        const j=await qzGen({contents:[{parts:[{inline_data:{mime_type:'application/pdf',data}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema,temperature:0}});
-        part=JSON.parse(j.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join(''));
-      }catch(e){if(!out.length)throw e;stopped=' Some questions may be missing.';break}
-      let added=0;
-      for(const x of part){
-        if(!x.question||!Array.isArray(x.options)||x.options.length<2||!(x.answer>=0&&x.answer<x.options.length)||seen.has(x.question))continue;
-        seen.add(x.question);out.push({t:x.question,o:x.options,a:x.answer,k:!!x.fromKey,e:x.explain||''});added++;
-      }
-      if(part.length<25||!added)break;
+        if(!blob)blob=await fetchDrive(f);
+        if(blob.size>2e7){big++;continue}
+        if(!id){id=await qzHash(blob);seen[key]=id;set('qzh',JSON.stringify(seen));r=await qzGet(id)}
+      }catch(e){continue}
+      if(r&&(r.done||r.tries>=3))continue;
+      const c=chs.find(c=>c.id===f.ch)||{},n=clean(f.name),s=c.s||'';
+      job={blob,pdf:f.id,r:r||{id,n,s,ch:c.name?clean(c.name):n,full:s==='pyq'||QZFULL.test(f.name+' '+(c.name||'')),done:false,skip:0,tries:0,q:[]}};
     }
-    if(!out.length){tell('No multiple choice questions were found in this PDF.');return}
-    if(!qzSave([{id:Date.now(),n:file.name.replace(/\.pdf$/i,''),at:0,score:0,q:out},...qzSets()]))return;
-    if(me===view){quizHome();say('Quiz ready: '+out.length+' questions.'+stopped)}
-  }catch(e){
-    tell(e.status===429?'Free limit reached. Try again after some time.':e.status===400||e.status===401||e.status===403?'Google refused the request. Check the API key. ('+e.message+')':'Quiz not made: '+e.message);
-  }finally{qzBusy=false}
+    left++;
+  }
+  qzBig=big;qzLeft=left;return job;
 }
-function qzPlay(id,onlyWrong){
-  const all=qzSets(),s=all.find(x=>x.id===id);if(!s)return quizHome();
-  const list=onlyWrong?s.q.filter(x=>x.w):s.q;
-  let i=onlyWrong?0:s.at,score=onlyWrong?0:s.score;
-  const show=()=>{
-    screen(s.n);$('top').replaceChildren(el('button','Back','plain',quizHome));
-    const c=el('div','','dash');$('list').append(c);
-    if(i>=list.length){
-      c.append(el('strong','Score: '+score+' / '+list.length),el('button','Start again','',()=>{if(!onlyWrong){s.at=0;s.score=0;qzSave(all)}qzPlay(id,onlyWrong)}));
-      return;
+// sirf wahi sawaal jo PDF me chhape hain: PDF ke text se milao
+const qzBare=t=>String(t).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+async function qzText(blob){
+  try{
+    const doc=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;let t='';
+    for(let p=1;p<=doc.numPages;p++){for(const x of (await (await doc.getPage(p)).getTextContent()).items)t+=x.str+(x.hasEOL?'\n':'');t+='\n'}
+    doc.destroy?.();return t;
+  }catch(e){return''}
+}
+// 1 = PDF me mila, 0 = check nahi ho sakta (scan/kharab font), -1 = PDF me nahi hai
+function qzCheck(q,raw,bare){
+  const hindi=/[\u0900-\u097F]/.test(q),readable=hindi?/(^|\s)(के|का|की|है|में)(\s|$)/.test(raw):/\b(the|of|is|which)\b/i.test(raw);
+  const s=qzBare(q);let n=0,hit=0;
+  for(let i=0;i<s.length;i+=8){const c=s.slice(i,i+8);if(c.length<5&&n)break;n++;if(bare.includes(c))hit++}
+  return n&&hit/n>=.5?1:readable?-1:0;
+}
+async function qzBatch(job){
+  const r=job.r,keys=S.map(x=>x[0]).filter(k=>k!=='pyq');
+  const S1={type:'STRING'},schema={type:'ARRAY',items:{type:'OBJECT',properties:{question:S1,options:{type:'ARRAY',items:S1},answer:{type:'INTEGER'},fromKey:{type:'BOOLEAN'},explain:S1,subject:{type:'STRING',enum:keys},topic:S1},required:['question','options','answer','fromKey','explain','subject','topic']}};
+  const prompt='STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options, word for word. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. A question without printed options must be left out. If nothing qualifies, return an empty array. Extract them in order. Skip the first '+r.skip+' questions and return the next 25 (fewer if the PDF ends, an empty array if none are left or if it has no multiple choice questions). Keep the original language and wording. options: choices without letters. answer: 0-based index of the correct option. fromKey: true only if the PDF itself gives the answer. explain: one short line. topic: a short chapter name for the question. subject: one of these keys: '+keys.map(k=>k+'='+qzSubName(k)).join(', ')+'.';
+  const j=await qzGen({contents:[{parts:[{inline_data:{mime_type:'application/pdf',data:await qzB64(job.blob)}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema,temperature:0}});
+  const part=JSON.parse(j.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join(''));
+  const have=new Set(r.q.map(x=>qzNorm(x.t+x.o.join(''))));let added=0,fresh=0;
+  if(job.text===undefined){job.text=await qzText(job.blob);job.bare=qzBare(job.text)}
+  for(const x of part){
+    if(!x.question||!Array.isArray(x.options)||x.options.length<2||!(x.answer>=0&&x.answer<x.options.length))continue;
+    const key=qzNorm(x.question+x.options.join(''));if(have.has(key))continue;
+    have.add(key);fresh++;
+    const v=qzCheck(x.question,job.text,job.bare);if(v<0)continue;
+    r.q.push({v,t:x.question,o:x.options,a:x.answer,k:!!x.fromKey,e:x.explain||'',s:x.subject,c:x.topic||''});added++;
+  }
+  r.skip+=25;r.done=part.length<25||!fresh||r.skip>=500;r.tries=0;
+  await qzPut(r);
+}
+function qzStatus(){
+  if(!get('gkey'))return'Save your API key to start.';
+  if(get('qzoff'))return'Auto scan is paused.';
+  if(qzErr)return qzErr;
+  if(qzNow)return'Scanning: '+qzNow+' · '+qzLeft+' PDF left. Keep the app open.';
+  return'All PDFs are scanned.'+(qzBig?' '+qzBig+' PDF over 20 MB skipped.':'');
+}
+const qzTell=()=>{const e=$('qzst');if(e)e.textContent=qzStatus()};
+function qzLater(ms){clearTimeout(qzTimer);qzTimer=setTimeout(qzRun,ms)}
+async function qzRun(){
+  if(qzRunning)return;
+  if(!db||!get('gkey')||get('qzoff')||!navigator.onLine||document.hidden){qzLater(30000);return}
+  qzRunning=true;let next=15000,job=null;
+  try{
+    await qzSync();
+    job=await qzNext();
+    if(!job){qzNow='';qzErr='';next=60000}
+    else{
+      qzNow=job.r.n+' ('+job.r.q.length+' questions)';qzErr='';qzTell();
+      await qzBatch(job);qzWait=60000;qzNow=job.r.n+' ('+job.r.q.length+' questions)';
+      if(job.r.done){qzSync();if(job.pdf===qzFirst)qzFirst=null}
     }
-    const q=list[i];
+  }catch(e){
+    qzNow='';
+    if(e.status===429){qzErr='Free limit reached. Will try again in '+Math.round(qzWait/60000)+' min. ('+e.message.slice(0,150)+')';next=qzWait;qzWait=Math.min(qzWait*2,1800000)}
+    else if(e.status===401||e.status===403||/api.?key/i.test(e.message)){qzErr='API key problem: '+e.message;next=300000}
+    else{
+      qzErr='Scan error'+(job?' in '+job.r.n:'')+': '+e.message;next=60000;
+      // sirf PDF ki galti gino, internet ya server ki nahi
+      if(job&&(e.status===400||!e.status&&!(e instanceof TypeError&&/fetch/i.test(e.message)))){job.r.tries=(job.r.tries||0)+1;await qzPut(job.r).catch(()=>{})}
+    }
+  }
+  qzRunning=false;qzTell();
+  if(qzOnHome===view&&job&&job.r.done)quizHome();
+  qzLater(next);
+}
+// ---- Drive backup ----
+function qzSync(){
+  return qzSyncing||(qzSyncing=(async()=>{
+    try{
+      if(!get('mail')||!tok())return;
+      const found=await listDrive("trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
+      let file=found[0]?.id,push=qzDirty||!file;
+      if(file&&(qzDirty||!get('qzpulled')||found[0].size!==get('qzsize'))){
+        const remote=await(await api(API+'/'+file+'?alt=media')).json().catch(()=>({src:[]}));
+        const mine=new Map((await qzAll()).map(r=>[r.id,r]));
+        for(const r of remote.src||[]){const m=mine.get(r.id);if(!m||r.u>m.u)await qzPut(r,true);if(m&&m.u<=r.u)mine.delete(r.id)}
+        if(mine.size)push=true;
+        set('qzpulled','1');set('qzsize',found[0].size);
+      }
+      if(!push)return;
+      qzDirty=false;
+      try{
+        const body=JSON.stringify({v:1,src:await qzAll()});
+        if(!file)file=(await(await api(API,{method:'POST',headers:JSONH,body:JSON.stringify({name:'basta-quiz.json',parents:[await folder()],appProperties:{bastaQuiz:'1'}})})).json()).id;
+        await api('https://www.googleapis.com/upload/drive/v3/files/'+file+'?uploadType=media',{method:'PATCH',headers:JSONH,body});
+        set('qzsize',String(new Blob([body]).size));set('qzbk',String(Date.now()));
+      }catch(e){qzDirty=true;throw e}
+    }catch(e){}
+  })().finally(()=>qzSyncing=null));
+}
+setInterval(qzSync,120000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)qzSync();else qzLater(2000)});
+const backup0=backupState;
+backupState=async()=>{await backup0();qzDirty=true;await qzSync()};
+// ---- quiz screens ----
+function qzGroups(src){
+  const subs=new Map(),full=[],seen={};
+  for(const r of src){
+    if(r.full&&r.q.length)full.push(r);
+    for(const q of r.q){
+      const s=r.full||!r.s||r.s==='pyq'?q.s||'gk':r.s,c=(r.full||!r.s||r.s==='pyq'?q.c:r.ch)||'Other';
+      const set1=seen[s]||(seen[s]=new Set()),key=qzNorm(q.t+q.o.join(''));
+      if(set1.has(key))continue;set1.add(key);
+      if(!subs.has(s))subs.set(s,new Map());
+      const m=subs.get(s),ck=qzNorm(c);
+      if(!m.has(ck))m.set(ck,{name:c,list:[]});
+      m.get(ck).list.push({r,q});
+    }
+  }
+  return{subs,full};
+}
+const qzRow=(label,count,go)=>{const b=el('button','','qz-row',go);b.append(el('span',label),el('small',count));return b};
+async function quizHome(){
+  const me=screen('Quiz');qzOnHome=me;
+  const src=await qzAll().catch(()=>[]);if(me!==view)return;
+  const {subs,full}=qzGroups(src);
+  const info=el('div','','dash'),st=el('small',qzStatus());st.id='qzst';
+  info.append(el('strong',src.reduce((t,r)=>t+r.q.length,0)+' questions'),st,el('small',get('mail')?(tok()?'☁️ Quiz backup on'+(get('qzbk')?' · last '+new Date(+get('qzbk')).toLocaleString():''):'☁️ Tap Login again to back up quizzes'):'☁️ Login to back up quizzes'));
+  $('top').replaceChildren(el('button','⚙️ Settings','plain',qzSettings),el('button','📋 Paste questions','plain',quizPaste));
+  $('list').append(info);
+  const head=t=>$('list').append(el('h2',t));
+  if(full.length){
+    head('📝 Full Test');
+    for(const r of full.sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true})))$('list').append(qzRow(r.n,r.q.length+' Q'+(r.done?'':' · scanning'),()=>qzPlay(r.n,'f:'+r.id,r.q.map(q=>({r,q})))));
+  }
+  if(subs.size){
+    head('📚 Subject wise');
+    for(const s of S.map(x=>x[0]).filter(k=>subs.has(k)))$('list').append(qzRow(qzSubName(s),[...subs.get(s).values()].reduce((t,c)=>t+c.list.length,0)+' Q',()=>qzSubject(s)));
+  }
+}
+async function qzSubject(s){
+  const me=screen(qzSubName(s)+' Quiz');
+  const m=qzGroups(await qzAll()).subs.get(s);if(me!==view)return;
+  if(!m)return quizHome();
+  $('top').replaceChildren(el('button','Back','plain',quizHome));
+  const chs=[...m.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,undefined,{numeric:true})),all=chs.flatMap(c=>c[1].list);
+  const wrong=all.filter(x=>x.q.w);
+  $('list').append(qzRow('⭐ All questions',all.length+' Q',()=>qzPlay(qzSubName(s),'s:'+s,all,()=>qzSubject(s))));
+  if(wrong.length)$('list').append(qzRow('❌ Practise wrong',wrong.length+' Q',()=>qzPlay('Wrong · '+qzSubName(s),'',wrong,()=>qzSubject(s))));
+  for(const [k,c] of chs)$('list').append(qzRow(c.name,c.list.length+' Q',()=>qzPlay(c.name,'c:'+s+':'+k,c.list,()=>qzSubject(s))));
+}
+function qzPlay(title,key,list,back=quizHome){
+  const at=J('qzat',{}),saved=key&&at[key];
+  let [i,score]=saved&&saved[0]<list.length?saved:[0,0];
+  const show=()=>{
+    screen(title);$('top').replaceChildren(el('button','Back','plain',back));
+    if(i>0&&i<list.length)$('top').append(el('button','From start','plain',()=>{i=0;score=0;show()}));
+    const c=el('div','','dash');$('list').append(c);
+    if(i>=list.length){c.append(el('strong','Score: '+score+' / '+list.filter(x=>x.q.a>=0).length),el('button','Start again','',()=>{i=0;score=0;show()}));return}
+    const {r,q}=list[i];
     c.append(el('small','Question '+(i+1)+' of '+list.length+' · Score '+score),el('div',q.t,'qz-q'));
-    const btns=q.o.map((o,n)=>el('button',String.fromCharCode(65+n)+'. '+o,'qz-opt',()=>{
+    const btns=q.o.map((o,n)=>el('button',String.fromCharCode(65+n)+'. '+o,'qz-opt',async()=>{
       btns.forEach(b=>b.disabled=true);
-      btns[q.a].classList.add('ok');
-      if(n===q.a){score++;delete q.w}else{btns[n].classList.add('no');q.w=1}
-      if(!onlyWrong){s.at=i+1;s.score=score}
-      qzSave(all);
-      c.append(el('p',(n===q.a?'✅ Correct. ':'❌ Wrong. ')+q.e));
-      if(!q.k)c.append(el('small','⚠️ Answer chosen by AI (no answer key in PDF). Please verify.'));
+      if(q.a<0)btns[n].classList.add('ok');else{btns[q.a].classList.add('ok');if(n===q.a){score++;delete q.w}else{btns[n].classList.add('no');q.w=1}}
+      c.append(el('p',q.a<0?'Answer not known for this question.':(n===q.a?'✅ Correct. ':'❌ Wrong. ')+(q.e||'')));
+      if(q.a>=0&&!q.k)c.append(el('small','⚠️ Answer chosen by AI. Please verify.'));
       c.append(el('button',i+1<list.length?'Next ▶':'See score','',()=>{i++;show()}));
+      if(key){at[key]=[i+1,score];set('qzat',JSON.stringify(at))}
+      // taaza record me sirf ye nishaan likho, scan ke naye sawaal na udein
+      const fresh=await qzGet(r.id);const x=fresh?.q.find(x=>x.t===q.t&&x.o.join()===q.o.join());
+      if(x){if(q.w)x.w=1;else delete x.w;await qzPut(fresh)}
     }));
     c.append(...btns);
+    if(q.v===0)c.append(el('small','ℹ️ Scanned PDF: this question could not be matched with the PDF automatically.'));
+    let ask=false;const bad=el('button','🗑 Wrong question, remove','plain',async()=>{
+      if(!ask){ask=true;bad.textContent='Remove for sure?';return}
+      const f=await qzGet(r.id);if(f){f.q=f.q.filter(x=>!(x.t===q.t&&x.o.join()===q.o.join()));await qzPut(f)}
+      list.splice(i,1);show();
+    });
+    c.append(bad);
   };
   show();
 }
+async function qzSettings(){
+  const me=screen('Quiz settings');$('top').replaceChildren(el('button','Back','plain',quizHome));
+  const box=el('div','','dash'),key=input('password',get('gkey')),out=el('small','');
+  const link=el('a','Get a free Gemini API key','link');link.href='https://aistudio.google.com/apikey';link.target='_blank';link.rel='noopener';
+  box.append(field('Gemini API key',key),link,el('small','When auto scan is on, EVERY PDF you have uploaded here (and new ones) is sent to Google to find questions. On the free plan Google may use them to improve its products. Admit cards and application forms are not sent. AI can make mistakes.'),
+    el('button','Save key and start scan','',()=>{set('gkey',key.value.trim());set('qzoff','');set('gmodel','');qzErr='';qzWait=60000;qzLater(500);quizHome()}),' ',
+    el('button','Test key','plain',async()=>{set('gkey',key.value.trim());out.textContent='Testing…';try{await qzGen({contents:[{parts:[{text:'Reply OK'}]}]});out.textContent='✅ Key works.'}catch(e){out.textContent='❌ '+(e.status||'')+' '+e.message}}),out,
+    el('button',get('qzoff')?'Resume auto scan':'Pause auto scan','plain',()=>{set('qzoff',get('qzoff')?'':'1');qzLater(500);qzSettings()}));
+  $('list').append(box);
+  const src=await qzAll().catch(()=>[]);if(me!==view)return;
+  if(src.length)$('list').append(el('h2','Scanned PDFs'));
+  for(const r of src.filter(r=>r.q.length)){
+    const d=el('div','','dash');
+    d.append(el('strong',r.n),el('small',r.q.length+' questions'),el('button',r.full?'Full Test ✓ (tap for chapter wise)':'Chapter wise (tap for Full Test)','plain',async()=>{const f=await qzGet(r.id);f.full=!f.full;await qzPut(f);qzSettings()}));
+    let ask=false;const del=el('button','Delete questions','plain',async()=>{if(!ask){ask=true;del.textContent='Delete for sure?';return}const f=await qzGet(r.id);f.q=[];f.done=true;await qzPut(f);qzSettings()});
+    d.append(' ',del);$('list').append(d);
+  }
+}
+const qzKey=t=>(String(t).toUpperCase().match(/(?<![A-Z])[A-D](?![A-Z])|^[A-D]+$/g)||[]).join('').split('');
+function qzParse(text){
+  const t=String(text).replace(/\r/g,'').replace(/\*\*/g,'').replace(/(?<!(?:answer|ans|उत्तर)\s*[:.\-–]?)[ \t]+(?=\(?[a-dA-D]\)\s)/g,'\n').replace(/[ \t]+(?=\([1-4]\)\s)/g,'\n');
+  const out=[];let q=null;
+  const push=()=>{if(q&&q.o.length>=2){if(q.a>=q.o.length)q.a=-1;out.push(q)}q=null};
+  for(const line of t.split('\n').map(x=>x.trim()).filter(Boolean)){
+    let m;
+    if(q&&(m=line.match(/^(?:answer|ans|correct answer|उत्तर)\s*[:.\-–]*\s*\(?([a-d1-4])(?![a-z0-9])/i))){q.a='abcd1234'.indexOf(m[1].toLowerCase())%4;continue}
+    if(q&&(m=line.match(/^(?:\(([a-dA-D1-4])\)|([a-dA-D])[.)])\s*(.+)$/))){q.o.push(m[3]);continue}
+    if((m=line.match(/^(?:(?:Q|Question|प्रश्न|प्र)\s*[.\-]?\s*(\d{1,3})\s*[.):\-]?|(\d{1,3})\s*[.):])\s*(.*)$/i))){push();q={t:m[3],o:[],a:-1,k:true,e:''};continue}
+    if(q){if(q.o.length)q.o[q.o.length-1]+=' '+line;else q.t+=(q.t?'\n':'')+line}
+  }
+  push();return out;
+}
+function quizPaste(){
+  screen('Paste questions');$('top').replaceChildren(el('button','Back','plain',quizHome));
+  const box=el('div','','dash'),name=input('text'),t=el('textarea'),k=el('textarea'),sel=el('select');
+  t.rows=10;k.rows=2;t.style.width=k.style.width='100%';
+  for(const [v,l] of [['','Full Test'],...S.filter(x=>x[0]!=='pyq').map(x=>[x[0],qzSubName(x[0])])]){const o=el('option',l);o.value=v;sel.append(o)}
+  t.placeholder='1. Question\nA) option\nB) option\nAnswer: B';k.placeholder='Only if answers are not written above, e.g. BDAC';
+  box.append(el('button','Copy message for AI','plain',()=>copy('Is PDF ke saare MCQ sawaal isi format me likho, aur kuch mat likho:\n1. sawaal\nA) option\nB) option\nC) option\nD) option\nAnswer: B','Message')),field('Name (chapter)',name),field('Subject',sel),field('Questions',t),field('Answer key (optional)',k),
+    el('button','Make quiz','',async()=>{
+      const list=qzParse(t.value);if(!list.length){say('No question found. Check the format.');return}
+      const key=qzKey(k.value);list.forEach((q,n)=>{const a='ABCD'.indexOf(key[n]);if(a>=0&&a<q.o.length)q.a=a;q.s=sel.value||'gk';q.c=name.value.trim()});
+      const n=name.value.trim()||'Pasted quiz';
+      await qzPut({id:'p'+Date.now(),n,s:sel.value,ch:n,full:!sel.value,done:true,skip:0,q:list});qzSync();quizHome();
+    }));
+  $('list').append(box);
+}
+// purane quiz naye database me
+(async()=>{try{for(const o of J('pyq',[]))await qzPut({id:'old-'+o.id,n:o.n,s:'',ch:o.n,full:true,done:true,skip:0,q:o.q.map(q=>({...q,s:'gk',c:o.n}))});localStorage.removeItem('pyq')}catch(e){}})();
+const read1=read;
+read=async function(f,from){
+  await read1(f,from);
+  const bar=$('top').querySelector('.tools');
+  if(subject?.[0]==='pyq'&&bar)bar.append(el('button','🎯 Quiz','',async()=>{
+    const id=J('qzh',{})[f.id+':'+(f.blob?f.blob.size:f.drive||'')],r=id&&await qzGet(id);
+    if(r?.q.length)return qzPlay(r.n,'f:'+r.id,r.q.map(q=>({r,q})));
+    qzFirst=f.id;qzLater(500);say(get('gkey')?'This paper will be scanned next. Check the Quiz tab.':'Add your API key in Quiz → Settings.');
+  }));
+};
+qzLater(5000);
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>

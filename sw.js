@@ -6,6 +6,18 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('basta-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const q=e.request;
+  const u=new URL(q.url);
+  // dusre app se Share ki gayi PDF
+  if(q.method==='POST'&&u.origin===location.origin&&u.searchParams.has('share')){
+    e.respondWith((async()=>{
+      try{
+        const files=(await q.formData()).getAll('pdf'),c=await caches.open('shared-pdf');
+        let i=0;for(const f of files)await c.put('shared/'+Date.now()+'-'+(i++),new Response(f,{headers:{'x-name':encodeURIComponent(f.name||'Shared.pdf')}}));
+      }catch(x){}
+      return Response.redirect('./?shared=1',303);
+    })());
+    return;
+  }
   if(q.method!=='GET')return;
   if(new URL(q.url).origin===location.origin){
     // Apni files: pehle internet se taaza, offline ho to cache se
