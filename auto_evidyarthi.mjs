@@ -22,11 +22,10 @@ function detectClass(text, url) {
   return m ? Number(m[1]) : null;
 }
 
-// Notes, Books, Solutions, PDF, Syllabus jaise non-MCQ links hatane ke liye
 function isJunkLink(text, url) {
   const s = (text + ' ' + url).toLowerCase();
   if (s.includes('#')) return true;
-  if (/(notes|book|solution|pdf[-_ ]?download|syllabus|sample[-_ ]?paper|question[-_ ]?paper|grammar|vyakaran)/i.test(s)) return true;
+  if (/(notes|book|solution|pdf[-_ ]?download|syllabus|sample[-_ ]?paper|question[-_ ]?paper|grammar|vyakaran|video)/i.test(s)) return true;
   return false;
 }
 
@@ -53,12 +52,10 @@ function extractLinks(html, baseUrl) {
   return out;
 }
 
-// Flexible parser: Quiz widget + plain HTML text dono try karega
 function parseQuestions(html) {
   const $ = cheerio.load(html);
   const questions = [];
 
-  // Method 1: HD Quiz / WpProQuiz / common quiz containers
   $('.hdq_question, .wpProQuiz_listItem, .quiz-question, .mcq-question').each((_, el) => {
     const qText = $(el).find('.hdq_question_heading, .wpProQuiz_question_text, h3, h4, p').first().text().replace(/^\d+[\.\)]\s*/, '').trim();
     const opts = [];
@@ -81,7 +78,6 @@ function parseQuestions(html) {
     }
   });
 
-  // Method 2: Plain text block parser
   if (questions.length === 0) {
     const raw = $('article, .entry-content, main').html() || '';
     const text = cheerio.load(raw.replace(/<(br|\/p|\/div|\/li|\/h[1-6])[^>]*>/gi, '\n')).text();
@@ -115,7 +111,7 @@ async function main() {
   console.log('Reading homepage board cards...');
   const homeHtml = await fetchHtml(HOME_URL);
 
-  // Level 1: Homepage par teeno board cards ke heading + unke andar ke Class 6-10 links uthana
+  // Level 1: Homepage se Bihar, NCERT (CBSE Hindi), UP ke Class 6-10 pages
   const classPages = [];
   const $home = cheerio.load(homeHtml);
   $home('section, div').each((_, box) => {
@@ -145,20 +141,24 @@ async function main() {
 
   console.log(`Found ${classPages.length} Class 6-10 board pages`);
 
-  // Level 2: Har Class page se History, Polity, Geo, Science, SST MCQ index pages dhoondhein
+  // Level 2A: Class page se pehle Subject buttons (Vigyan, Bhugol, itihas, Nagrik Shastra)
   const subjectIndexes = [];
+  const subjectPages = [];
   for (const cp of classPages) {
     console.log(`Checking [${cp.board} Class ${cp.cls}]: ${cp.url}`);
     try {
       const cHtml = await fetchHtml(cp.url);
-      await sleep(200);
+      await sleep(150);
       const links = extractLinks(cHtml, cp.url);
       for (const l of links) {
         if (isJunkLink(l.text, l.url)) continue;
         const subj = detectSubject(l.text, l.url);
-        if (subj && /mcq/i.test(l.text + ' ' + l.url) && !visited.has(l.url)) {
-          visited.add(l.url);
+        if (!subj || visited.has(l.url)) continue;
+        visited.add(l.url);
+        if (/mcq/i.test(l.text + ' ' + l.url)) {
           subjectIndexes.push({ board: cp.board, cls: cp.cls, subj, url: l.url, label: l.text });
+        } else {
+          subjectPages.push({ board: cp.board, cls: cp.cls, subj, url: l.url, label: l.text });
         }
       }
     } catch (e) {
@@ -166,15 +166,33 @@ async function main() {
     }
   }
 
+  console.log(`Found ${subjectPages.length} Subject pages to check for MCQ buttons...`);
+
+  // Level 2B: Har Subject page ke andar se "MCQ Bhugol Class 6..." button dhoondhein
+  for (const sp of subjectPages) {
+    try {
+      const sHtml = await fetchHtml(sp.url);
+      await sleep(150);
+      const links = extractLinks(sHtml, sp.url);
+      for (const l of links) {
+        if (l.url.includes('#')) continue;
+        if (/mcq/i.test(l.text) && !visited.has(l.url)) {
+          visited.add(l.url);
+          subjectIndexes.push({ board: sp.board, cls: sp.cls, subj: sp.subj, url: l.url, label: l.text });
+        }
+      }
+    } catch {}
+  }
+
   console.log(`\nFound ${subjectIndexes.length} Subject MCQ Index pages!`);
 
-  // Level 3: Har Subject MCQ page se chapters aur questions nikalna
+  // Level 3: Har Subject MCQ index page se chapters aur questions nikalna
   for (const si of subjectIndexes) {
-    console.log(`\n-> [${si.board} Class ${si.cls} ${si.subj}] ${si.url}`);
+    console.log(`\n-> [${si.board} Class ${si.cls} ${si.subj}] ${si.label}`);
     let idxHtml;
     try {
       idxHtml = await fetchHtml(si.url);
-      await sleep(200);
+      await sleep(150);
     } catch { continue; }
 
     const $ = cheerio.load(idxHtml);
@@ -206,7 +224,7 @@ async function main() {
     for (const ch of chapterLinks) {
       try {
         const qHtml = await fetchHtml(ch.url);
-        await sleep(200);
+        await sleep(150);
         const qs = parseQuestions(qHtml);
         if (!qs.length) continue;
 
