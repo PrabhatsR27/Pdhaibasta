@@ -1,0 +1,198 @@
+import crypto from 'crypto';
+
+const {
+  GEMINI_API_KEY,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GOOGLE_REFRESH_TOKEN
+} = process.env;
+
+const API = 'https://www.googleapis.com/drive/v3/files';
+const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
+const QZFULL = /(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|paper)|mock[ _-]*test|previous[ _-]*year)([^a-z]|$)/i;
+const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','comp','ca','phy','chem','bio','eco','env','sst','sans','teach','child','gk','life'];
+
+async function getAccessToken() {
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: GOOGLE_CLIENT_ID,
+      client_secret: GOOGLE_CLIENT_SECRET,
+      refresh_token: GOOGLE_REFRESH_TOKEN,
+      grant_type: 'refresh_token'
+    })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error('Token error: ' + JSON.stringify(j));
+  return j.access_token;
+}
+
+async function driveApi(url, token, opt = {}) {
+  const r = await fetch(url, {
+    ...opt,
+    headers: { ...opt.headers, Authorization: 'Bearer ' + token }
+  });
+  if (!r.ok) throw new Error(`Drive ${r.status}: ${await r.text()}`);
+  return r;
+}
+
+async function listDrive(token, q) {
+  let out = [], page = '';
+  do {
+    const url = `${API}?pageSize=1000&fields=nextPageToken,files(id,name,size,description)&q=${encodeURIComponent(q)}${page ? '&pageToken=' + page : ''}`;
+    const j = await (await driveApi(url, token)).json();
+    out.push(...(j.files || []));
+    page = j.nextPageToken || '';
+  } while (page);
+  return out;
+}
+
+async function geminiCall(body) {
+  const models = ['gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  let lastErr;
+  for (const m of models) {
+    try {
+      const r = await fetch(`${QZ_URL}models/${m}:generateContent`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': GEMINI_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) return j;
+      if (r.status === 503 || r.status === 404 || /high demand|overload/i.test(j.error?.message || '')) {
+        lastErr = new Error(`${m}: ${r.status} ${j.error?.message}`);
+        continue;
+      }
+      throw new Error(`${m}: ${r.status} ${j.error?.message}`);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
+const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+
+async function main() {
+  const token = await getAccessToken();
+
+  const found = await listDrive(token, "trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
+  let quizFileId = found[0]?.id || null;
+  let data = { v: 1, src: [] };
+  if (quizFileId) {
+    data = await (await driveApi(`${API}/${quizFileId}?alt=media`, token)).json().catch(() => ({ v: 1, src: [] }));
+  }
+  const byId = new Map((data.src || []).map(r => [r.id, r]));
+
+  const pdfs = await listDrive(token, "trashed=false and appProperties has { key='basta' and value='1' }");
+  console.log(`Total PDFs on Drive: ${pdfs.length}`);
+
+  let updated = false;
+  let scannedThisRun = 0;
+
+  for (const f of pdfs) {
+    if (scannedThisRun >= 3) break;
+    if (+f.size > 20_000_000) continue;
+
+    const blob = await (await driveApi(`${API}/${f.id}?alt=media`, token)).arrayBuffer();
+    const hash = crypto.createHash('sha256').update(Buffer.from(blob)).digest('hex').slice(0, 32);
+    let rec = byId.get(hash);
+
+    if (rec && (rec.done || (rec.tries || 0) >= 3)) continue;
+
+    let meta = {};
+    try { meta = JSON.parse(f.description || '{}'); } catch {}
+    const name = f.name.replace(/\.pdf$/i, '');
+    if (!rec) {
+      rec = {
+        id: hash,
+        n: name,
+        s: meta.s || '',
+        ch: meta.ch || name,
+        full: meta.s === 'pyq' || QZFULL.test(f.name + ' ' + (meta.ch || '')),
+        done: false,
+        skip: 0,
+        tries: 0,
+        q: [],
+        u: Date.now()
+      };
+      byId.set(hash, rec);
+    }
+
+    console.log(`Scanning: ${rec.n} (skip: ${rec.skip})`);
+    const b64 = Buffer.from(blob).toString('base64');
+    const S1 = { type: 'STRING' };
+    const schema = {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          question: S1,
+          options: { type: 'ARRAY', items: S1 },
+          answer: { type: 'INTEGER' },
+          fromKey: { type: 'BOOLEAN' },
+          explain: S1,
+          subject: { type: 'STRING', enum: SUB_KEYS },
+          topic: S1
+        },
+        required: ['question', 'options', 'answer', 'fromKey', 'explain', 'subject', 'topic']
+      }
+    };
+
+    try {
+      const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options, word for word. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 25. Keep original language. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
+      const j = await geminiCall({
+        contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: b64 } }, { text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 }
+      });
+
+      const part = JSON.parse(j.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join(''));
+      const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
+      let fresh = 0;
+      for (const x of part) {
+        if (!x.question || !Array.isArray(x.options) || x.options.length < 2 || !(x.answer >= 0 && x.answer < x.options.length)) continue;
+        const k = norm(x.question + x.options.join(''));
+        if (have.has(k)) continue;
+        have.add(k);
+        fresh++;
+        rec.q.push({ v: 1, t: x.question, o: x.options, a: x.answer, k: !!x.fromKey, e: x.explain || '', s: x.subject, c: x.topic || '' });
+      }
+      rec.skip += 25;
+      rec.done = part.length < 25 || !fresh || rec.skip >= 500;
+      rec.tries = 0;
+      rec.u = Date.now();
+      updated = true;
+      scannedThisRun++;
+      console.log(` -> Added ${fresh} Qs, done=${rec.done}`);
+    } catch (e) {
+      rec.tries = (rec.tries || 0) + 1;
+      rec.u = Date.now();
+      updated = true;
+      console.error(` -> Error on ${rec.n}: ${e.message}`);
+    }
+  }
+
+  if (updated) {
+    const body = JSON.stringify({ v: 1, src: [...byId.values()] });
+    if (!quizFileId) {
+      const dirs = await listDrive(token, "trashed=false and appProperties has { key='bastaDir' and value='1' }");
+      const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs[0].id] : [], appProperties: { bastaQuiz: '1' } };
+      quizFileId = (await (await driveApi(API, token, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(meta)
+      })).json()).id;
+    }
+    await driveApi(`https://www.googleapis.com/upload/drive/v3/files/${quizFileId}?uploadType=media`, token, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body
+    });
+    console.log('basta-quiz.json updated on Google Drive!');
+  } else {
+    console.log('No new PDFs needed scanning.');
+  }
+}
+
+main().catch(e => { console.error(e); process.exit(1); });
