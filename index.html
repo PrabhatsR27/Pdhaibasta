@@ -252,7 +252,7 @@ async function addAll(files){
     const have=await req(store('pdf').getAll());
     for(const x of [...files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
       const name=clean(x.name);
-      if(have.some(h=>clean(h.name)===name&&h.blob.size===x.size)){old++;continue}
+      if(have.some(h=>clean(h.name)===name&&(h.blob?h.blob.size:h.size)===x.size)){old++;continue}
       const sub=detect(x.name);
       if(!sub){miss.push(name);continue}
       const k=+((x.name.match(/class[\s_-]*(\d+)/i)||[])[1]||0),c=sub[3]&&k>=6&&k<=10?k:0;
@@ -262,6 +262,7 @@ async function addAll(files){
     }
     await shelf();
     say(added+' PDF जुड़ीं'+(old?', '+old+' पहले से थीं':'')+(miss.length?'। Subject पहचान नहीं हुआ (subject खोलकर जोड़ें): '+miss.join(', '):'।'));
+    autoSync();
   }catch(e){say(added+' PDF जुड़ीं, बाकी सेव नहीं हुईं। फ़ोन में जगह देखें।')}
 }
 async function home(){
@@ -289,7 +290,7 @@ async function home(){
         say('जुड़ रही है: '+x.name);
         const id=await req(store('ch','readwrite').add({name:clean(x.name),s:key,c:hasClass?cls:0,...(key==='history'&&part?{p:part}:{})}));
         await req(store('pdf','readwrite').add({ch:id,name:clean(x.name)+'.pdf',blob:x}));
-      }home()}catch(e){say('सब PDF सेव नहीं हुईं। फ़ोन में जगह देखें।')}
+      }await home();autoSync()}catch(e){say('सब PDF सेव नहीं हुईं। फ़ोन में जगह देखें।')}
     };
   }
   $('top').replaceChildren(...top);
@@ -299,8 +300,8 @@ async function home(){
   if(cards)grid.append(...HP.map(h=>{const b=el('button','','tile '+h[0],()=>{part=h[0];home()});b.append(el('b',h[2]),el('span',h[1]+' · '+mine.filter(c=>partOf(c,pdfs)===h[0]).length));return b}));
   $('list').replaceChildren(...(cards?[grid]:[]),...all.map(c=>item(label(c),()=>openCh(c),async()=>{
     const files=await req(store('pdf').getAll());
-    for(const f of files.filter(f=>f.ch===c.id))await req(store('pdf','readwrite').delete(f.id));
-    await req(store('ch','readwrite').delete(c.id));home()})));
+    for(const f of files.filter(f=>f.ch===c.id)){gone(f.drive);await req(store('pdf','readwrite').delete(f.id))}
+    await req(store('ch','readwrite').delete(c.id));await home();autoSync()})));
   if(!all.length&&!cards)say('ऊपर नाम लिखकर पहला चैप्टर बनाएँ।');
 }
 async function openCh(c){
@@ -310,7 +311,7 @@ async function openCh(c){
   file.onchange=async()=>{
     try{say('जोड़ी जा रही है…');
       for(const f of file.files)await req(store('pdf','readwrite').add({ch:c.id,name:clean(f.name)+'.pdf',blob:f}));
-      openCh(c);
+      await openCh(c);autoSync();
     }catch(e){say('PDF सेव नहीं हुई। फ़ोन में जगह देखें और दोबारा जोड़ें।')}
   };
   row.append(el('button','वापस','plain',home),lab);
@@ -320,7 +321,7 @@ async function openCh(c){
   $('top').replaceChildren(row);
   $('list').replaceChildren(...files.map(f=>{
     const done=get('done'+f.id)==='1',mark=el('button',done?'✓ पढ़ लिया':'पूरा?',done?'':'plain',()=>{set('done'+f.id,done?'0':'1');openCh(c)});
-    return item(clean(f.name),()=>read(f),async()=>{await req(store('pdf','readwrite').delete(f.id));openCh(c)},mark)}));
+    return item(clean(f.name),()=>read(f),async()=>{gone(f.drive);await req(store('pdf','readwrite').delete(f.id));await openCh(c);autoSync()},mark)}));
   if(!files.length)say('इस चैप्टर में अभी PDF नहीं है।');
 }
 async function read(f,from){
@@ -328,6 +329,7 @@ async function read(f,from){
   $('top').replaceChildren(el('button','वापस','plain',()=>openCh(chapter)));
   $('list').replaceChildren();
   try{
+    if(!f.blob){say('Drive से आ रही है…');f.blob=await fetchDrive(f);await req(store('pdf','readwrite').put(f));if(me!==view)return}
     const doc=await pdfjsLib.getDocument({data:await f.blob.arrayBuffer()}).promise;
     $('list').style.removeProperty('--z');const start=Math.min(from||+get('page'+f.id)||1,doc.numPages);
     let n=start-1;scrollTo(0,0);
@@ -378,7 +380,7 @@ shelf=async function(){
   const last=pdf.find(f=>f.id===+get('last'));
   if(last)box.append(card('▶ जहाँ छोड़ा था, वहीं से पढ़ें',clean(last.name)+' · पेज '+(get('page'+last.id)||1),()=>resume(last.id)));
   two.append(card('⏱ आज',mins(t.s)+' मिनट · '+Object.keys(t.p).length+' पेज',stats),card('✅ पूरे',done+' / '+pdf.length+' PDF',stats));
-  box.append(two);$('top').prepend(box);
+  box.append(two,driveBox());$('top').prepend(box);
 };
 function stats(){
   screen('मेरी पढ़ाई');
@@ -417,6 +419,97 @@ const o=indexedDB.open('padhai-basta',1);
 o.onupgradeneeded=()=>{for(const n of ['ch','pdf'])o.result.createObjectStore(n,{keyPath:'id',autoIncrement:true})};
 o.onsuccess=()=>{db=o.result;navigator.storage?.persist?.();loadSubs(J('subs',[]));store('ch').getAll().onsuccess=e=>{loadSubs([['urdu','Urdu'],['bang','Bangla']].filter(x=>e.target.result.some(c=>c.s===x[0])));loadSubs(e.target.result.filter(c=>c.s&&c.s.startsWith('u:')).map(c=>[c.s,c.s.slice(2)]));shelf()}};
 o.onerror=()=>say('स्टोरेज नहीं खुला। इसे Chrome के सामान्य (incognito नहीं) टैब में खोलें।');
+</script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+const CLIENT_ID='843060237773-aa2a557r6miel2kbttacq7h5l3tr18qh.apps.googleusercontent.com';
+const API='https://www.googleapis.com/drive/v3/files';
+const cid=()=>CLIENT_ID||get('cid')||'';
+const tok=()=>Date.now()<+get('texp')?get('tok'):'';
+function login(){
+  return new Promise((ok,no)=>{
+    if(tok())return ok(tok());
+    if(!window.google){no(new Error('इंटरनेट जाँचें और app दोबारा खोलें'));return}
+    google.accounts.oauth2.initTokenClient({client_id:cid(),scope:'https://www.googleapis.com/auth/drive.file',
+      callback:r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file'))return no(new Error('Drive की अनुमति नहीं मिली'));set('tok',r.access_token);set('texp',Date.now()+(r.expires_in-60)*1000);ok(r.access_token)},
+      error_callback:()=>no(new Error('Login पूरा नहीं हुआ'))}).requestAccessToken();
+  });
+}
+async function api(url,opt={}){
+  const t=await login(),r=await fetch(url,{...opt,headers:{...opt.headers,Authorization:'Bearer '+t}});
+  if(r.status===401){set('texp','0')}
+  if(!r.ok){const e=new Error(r.status===401?'दोबारा login करें':'Drive error '+r.status);e.status=r.status;throw e}
+  return r;
+}
+const fetchDrive=async f=>(await api(API+'/'+f.drive+'?alt=media')).blob();
+const gone=id=>{if(id)set('gone',JSON.stringify([...J('gone',[]),id]))};
+async function listDrive(q){
+  let out=[],page='';
+  do{const r=await(await api(API+'?pageSize=1000&fields=nextPageToken,files(id,name,size,description)&q='+encodeURIComponent(q)+(page?'&pageToken='+page:''))).json();out.push(...r.files);page=r.nextPageToken}while(page);
+  return out;
+}
+const JSONH={'Content-Type':'application/json; charset=UTF-8'};
+async function folder(){
+  const have=await listDrive("trashed=false and appProperties has { key='bastaDir' and value='1' }");
+  if(have.length)return have[0].id;
+  return (await(await api(API,{method:'POST',headers:JSONH,body:JSON.stringify({name:'Padhai Basta',mimeType:'application/vnd.google-apps.folder',appProperties:{bastaDir:'1'}})})).json()).id;
+}
+async function upload(f,c,dir){
+  const meta={name:f.name,parents:[dir],appProperties:{basta:'1'},description:JSON.stringify({s:c.s||'',sn:(S.find(x=>x[0]===c.s)||[])[1],c:c.c||0,p:c.p,ch:c.name})};
+  const start=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable',{method:'POST',headers:{...JSONH,'X-Upload-Content-Type':'application/pdf'},body:JSON.stringify(meta)});
+  return (await(await api(start.headers.get('Location'),{method:'PUT',body:f.blob})).json()).id;
+}
+let busy=false,again=false;
+async function sync(){
+  if(busy){again=true;return}
+  busy=true;
+  try{
+    await login();say('Drive से मिलान हो रहा है…');
+    for(const id of J('gone',[])){
+      try{await api(API+'/'+id,{method:'PATCH',headers:JSONH,body:'{"trashed":true}'})}catch(e){if(e.status!==404&&e.status!==403)throw e}
+      set('gone',JSON.stringify(J('gone',[]).filter(x=>x!==id)));
+    }
+    const remote=await listDrive("trashed=false and appProperties has { key='basta' and value='1' }");
+    const chs=await req(store('ch').getAll()),pdfs=await req(store('pdf').getAll());
+    let down=0,up=0;
+    for(const r of remote){
+      if(pdfs.some(f=>f.drive===r.id)||J('gone',[]).includes(r.id))continue;
+      const same=pdfs.find(f=>!f.drive&&f.blob&&f.name===r.name&&f.blob.size===+r.size);
+      if(same){same.drive=r.id;await req(store('pdf','readwrite').put(same));continue}
+      let m={};try{m=JSON.parse(r.description)}catch(e){}
+      if(m.s&&m.s.startsWith('u:'))loadSubs([[m.s,m.sn||m.s.slice(2)]]);
+      let c=chs.find(c=>(c.s||'')===(m.s||'')&&(c.c||0)===(m.c||0)&&c.name===(m.ch||r.name));
+      if(!c){c={name:m.ch||clean(r.name),s:m.s,c:m.c||0,...(m.p?{p:m.p}:{})};c.id=await req(store('ch','readwrite').add({...c}));chs.push(c)}
+      await req(store('pdf','readwrite').add({ch:c.id,name:r.name,drive:r.id,size:+r.size}));down++;
+    }
+    const left=(await req(store('pdf').getAll())).filter(f=>!f.drive&&f.blob);
+    if(left.length){
+      const dir=await folder();
+      for(const f of left){
+        const c=chs.find(c=>c.id===f.ch);if(!c)continue;
+        say('Drive पर जा रही है ('+(up+1)+'/'+left.length+'): '+clean(f.name));
+        const id=await upload(f,c,dir);
+        const now=await req(store('pdf').get(f.id));
+        if(now){now.drive=id;await req(store('pdf','readwrite').put(now));up++}else gone(id);
+      }
+    }
+    if(!subject&&!chapter&&$('title').textContent==='पढ़ाई बस्ता')await shelf();
+    say('Sync पूरा: '+up+' PDF Drive पर गईं, '+down+' Drive से मिलीं।');
+  }catch(e){say('Sync रुका: '+e.message+'। दोबारा Sync दबाएँ।')}
+  finally{busy=false;if(again){again=false;if(tok())sync()}}
+}
+const autoSync=()=>{if(cid()&&tok())sync()};
+function driveBox(){
+  const d=el('div','','dash');d.append(el('small','☁️ Google Drive'));
+  if(cid()){
+    d.append(el('button','Google से login व Sync','',sync));
+    if(!CLIENT_ID)d.append(' ',el('button','ID बदलें','plain',()=>{set('cid','');set('texp','0');shelf()}));
+  }else{
+    const i=el('input');i.type='text';i.placeholder='Google Client ID यहाँ paste करें';i.style.width='100%';
+    d.append(i,el('button','सेव करें','',()=>{const v=i.value.trim();if(!v.endsWith('.apps.googleusercontent.com')){say('यह Client ID सही नहीं लगती।');return}set('cid',v);shelf()}));
+  }
+  return d;
+}
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
