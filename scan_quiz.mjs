@@ -49,9 +49,8 @@ async function listDrive(token, q) {
 }
 
 async function geminiCall(body) {
-  // gemini-3.8-flash hamesha sabse pehle try hoga.
-  // Agar aap bilkul flash-lite use nahi karna chahte, to array se 'gemini-3.5-flash-lite' hata dein.
-  const models = ['gemini-3.8-flash', 'gemini-flash-latest'];
+  // Pehle gemini-3.8-flash try hoga; 429/503/404 aane par gemini-3.5-flash-lite par fallback karega
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
   let lastErr;
   for (const m of models) {
     try {
@@ -65,7 +64,7 @@ async function geminiCall(body) {
         console.log(` -> Used model: ${m}`);
         return j;
       }
-      if (r.status === 503 || r.status === 404 || /high demand|overload/i.test(j.error?.message || '')) {
+      if (r.status === 429 || r.status === 503 || r.status === 404 || /high demand|overload|quota/i.test(j.error?.message || '')) {
         lastErr = new Error(`${m}: ${r.status} ${j.error?.message}`);
         console.warn(` -> ${m} failed (${r.status}), trying next...`);
         continue;
@@ -83,6 +82,7 @@ const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 async function main() {
   const token = await getAccessToken();
 
+  // 1. Existing basta-quiz.json uthayein
   const found = await listDrive(token, "trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
   let quizFileId = found[0]?.id || null;
   let data = { v: 1, src: [] };
@@ -91,6 +91,7 @@ async function main() {
   }
   const byId = new Map((data.src || []).map(r => [r.id, r]));
 
+  // 2. Drive se Padhai Basta ke PDFs uthayein
   const pdfs = await listDrive(token, "trashed=false and appProperties has { key='basta' and value='1' }");
   console.log(`Total PDFs on Drive: ${pdfs.length}`);
 
@@ -148,7 +149,7 @@ async function main() {
 
     try {
       const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 25. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
- const j = await geminiCall({
+      const j = await geminiCall({
         contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: b64 } }, { text: prompt }] }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 }
       });
@@ -179,26 +180,9 @@ async function main() {
     }
   }
 
+  // 3. Updated basta-quiz.json Drive par save karein
   if (updated) {
     const body = JSON.stringify({ v: 1, src: [...byId.values()] });
     if (!quizFileId) {
       const dirs = await listDrive(token, "trashed=false and appProperties has { key='bastaDir' and value='1' }");
-      const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs[0].id] : [], appProperties: { bastaQuiz: '1' } };
-      quizFileId = (await (await driveApi(API, token, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-        body: JSON.stringify(meta)
-      })).json()).id;
-    }
-    await driveApi(`https://www.googleapis.com/upload/drive/v3/files/${quizFileId}?uploadType=media`, token, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-      body
-    });
-    console.log('basta-quiz.json updated on Google Drive!');
-  } else {
-    console.log('No new PDFs needed scanning.');
-  }
-}
-
-main().catch(e => { console.error(e); process.exit(1); });
+      const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs
