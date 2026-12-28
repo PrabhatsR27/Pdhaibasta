@@ -3,7 +3,7 @@ import fs from 'fs';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY_FILL || process.env.GEMINI_API_KEY;
 const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
 const FILE = 'basta-quiz.json';
-const BATCH_SIZE = 30;            // 500 req/day mein ~15,000 sawal tak cover karne ke liye
+const BATCH_SIZE = 40;            // 500 req/day mein ~15,000 sawal tak cover karne ke liye
 const MAX_BATCHES_PER_RUN = 10;  // Ek run mein max 4,500 sawal
 const SAVE_EVERY = 5;             // Har 5 batch (150 sawal) ke baad auto-save
 
