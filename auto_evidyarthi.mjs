@@ -25,6 +25,7 @@ function normText(s) {
 
 function detectSubject(url) {
   const u = (url || '').toLowerCase();
+  if (/evs|environment|paryavaran/.test(u)) return 'Environment';
   if (/history|itihas/.test(u)) return 'History';
   if (/geography|bhugol/.test(u)) return 'Geography';
   if (/polity|civics|political|rajniti|nagrik/.test(u)) return 'Polity';
@@ -275,7 +276,7 @@ async function main() {
       const classHtml = await fetchHtml(item.url);
       subjectLinks = getLinks(classHtml).filter(l =>
         /hindi/i.test(l) &&
-        /science|social|maths|math|sst|samajik|vigyan|ganit|history|itihas|geography|bhugol|polity|civics|political|rajniti|nagrik|economics|arthshastra/i.test(l) &&
+        /math|maths|ganit|evs|environment|paryavaran|science|social|sst|samajik|vigyan|history|itihas|geography|bhugol|polity|civics|political|rajniti|nagrik|economics|arthshastra/i.test(l) &&
         l !== item.url
       );
       console.log(`  Found ${subjectLinks.length} subject pages`);
@@ -289,7 +290,7 @@ async function main() {
       try {
         const subHtml = await fetchHtml(subUrl);
         for (const l of getLinks(subHtml)) {
-          if (/mcq/i.test(l) && /hindi/i.test(l)) {
+          if (/mcq/i.test(l) && !/english-medium/i.test(l)) {
             mcqLinks.add(l);
           }
         }
@@ -309,8 +310,8 @@ async function main() {
         const html = await fetchHtml(mcqUrl);
         const allInner = getLinks(html).filter(l =>
           l !== mcqUrl &&
-          (/mcq/i.test(l) || /chapter/i.test(l)) &&
-          /hindi/i.test(l)
+          (/mcq/i.test(l) || /chapter/i.test(l) || /part-/i.test(l)) &&
+          !/english-medium|class-\d+-english/i.test(l)
         );
         const targets = allInner.length > 0 ? allInner : [mcqUrl];
         console.log(`  [INDEX] ${mcqUrl.split('/').pop()} -> found ${allInner.length} chapter links`);
