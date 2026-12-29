@@ -93,7 +93,7 @@ async function saveQuizToDrive(token, quizFileId, byId) {
 
 async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
   // gemini-3.5-flash-lite ko main rakha gaya hai
-  const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash' ];
   let lastErr;
 
   for (const m of models) {
