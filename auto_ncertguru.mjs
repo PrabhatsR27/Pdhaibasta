@@ -49,8 +49,8 @@ function getLinks(html, base = 'https://www.ncertbooks.guru') {
     // Hash aur query params hatayein
     href = href.split('#')[0].split('?')[0];
 
-    // /amp/ links skip karein
-    if (/\/amp\/?$/i.test(href)) return;
+    // /amp/ skip karne ke bajay strip karke clean desktop URL banayein
+    href = href.replace(/\/amp\/?$/i, '/');
 
     if (/mcq/i.test(href)) out.add(href);
   });
@@ -143,7 +143,7 @@ async function main() {
     const subj = detectSubject(u);
     return cls && subj;
   });
-  console.log(`Found ${subjectIndexes.length} non-AMP Class 6-10 Science/SST index links.`);
+  console.log(`Found ${subjectIndexes.length} cleaned Class 6-10 Science/SST index links.`);
 
   const visited = new Set();
   let totalAdded = 0;
