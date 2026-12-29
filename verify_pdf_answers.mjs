@@ -79,20 +79,17 @@ async function main() {
   if (!fs.existsSync(FILE)) throw new Error(`${FILE} not found!`);
   const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 
-  // Sirf PDF sources ya k:true par abhi AI se verify na hue sawal
+  // Saare k:true sawal jo abhi tak AI se verify (v_ai) nahi hue hain
   const pending = [];
   for (const src of data.src || []) {
-    const isPdf = (src.url || '').toLowerCase().includes('.pdf') ||
-                  (src.chapter || '').toLowerCase().includes('pdf') ||
-                  (src.board || '').toLowerCase().includes('pdf');
     for (const q of src.q || []) {
-      if (isPdf && !q.v_ai) {
+      if (q.k && !q.v_ai) {
         pending.push(q);
       }
     }
   }
 
-  console.log(`Total PDF questions pending AI verification: ${pending.length}`);
+  console.log(`Total questions pending AI verification: ${pending.length}`);
   let batchesDone = 0;
   let verifiedCount = 0;
   let fixedCount = 0;
@@ -125,7 +122,10 @@ async function main() {
       console.warn(`  -> Batch ${batchesDone + 1} skipped`);
       if (dailyQuotaHit) {
         consecutiveQuotaFails++;
-        if (consecutiveQuotaFails >= 5) break;
+        if (consecutiveQuotaFails >= 5) {
+          console.log('Daily quota hit repeatedly. Saving progress and stopping cleanly...');
+          break;
+        }
       }
     }
 
