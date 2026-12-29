@@ -12,8 +12,18 @@ const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
 const QZFULL = /(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|paper)|mock[ _-]*test|previous[ _-]*year)([^a-z]|$)/i;
 const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','comp','ca','phy','chem','bio','eco','env','sst','sans','teach','child','gk','life'];
 
-const MAX_BATCHES_PER_RUN = 30; // Ek run mein max 30 batches (~1,200 Qs) taaki quota aur timeout safe rahe
+const MAX_BATCHES_PER_RUN = 25;         // Safe limit per run (~1,000 Qs)
+const MAX_RUN_MS = 20 * 60 * 1000;      // 20 minute internal timer (25 min GitHub timeout se pehle safely band)
+const RUN_START = Date.now();
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const elapsedStr = () => {
+  const sec = Math.floor((Date.now() - RUN_START) / 1000);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}m ${s}s`;
+};
+const isTimeUp = () => (Date.now() - RUN_START) >= MAX_RUN_MS;
 
 function isRetryableStatus(status, msg = '') {
   return (
@@ -62,7 +72,6 @@ async function listDrive(token, q) {
   return out;
 }
 
-// Helper: basta-quiz.json ko Google Drive par save karta hai (har batch ke baad safe checkpoint)
 async function saveQuizToDrive(token, quizFileId, byId) {
   const body = JSON.stringify({ v: 1, src: [...byId.values()] });
   if (!quizFileId) {
@@ -82,8 +91,9 @@ async function saveQuizToDrive(token, quizFileId, byId) {
   return quizFileId;
 }
 
-async function geminiCall(body, { retries = 3, baseDelayMs = 6000 } = {}) {
-  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
+  // gemini-3.5-flash-lite ko main rakha gaya hai
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
   let lastErr;
 
   for (const m of models) {
@@ -96,14 +106,16 @@ async function geminiCall(body, { retries = 3, baseDelayMs = 6000 } = {}) {
         });
         const j = await r.json().catch(() => ({}));
         if (r.ok) {
-          console.log(` -> Used model: ${m}`);
+          console.log(` -> [${elapsedStr()}] Used model: ${m}`);
           return j;
         }
 
         const errMsg = j.error?.message || '';
-        if (r.status === 404) {
+        // 404 ya 429 aane par wait mat karo — turant agle model par jump karo
+        if (r.status === 404 || r.status === 429) {
           lastErr = new Error(`${m}: ${r.status} ${errMsg}`);
-          console.warn(` -> ${m} not found (404), trying next model...`);
+          lastErr.isTemporary = r.status === 429;
+          console.warn(` -> [${elapsedStr()}] ${m} skipped (${r.status}), trying next model...`);
           break;
         }
 
@@ -112,11 +124,11 @@ async function geminiCall(body, { retries = 3, baseDelayMs = 6000 } = {}) {
           lastErr.isTemporary = true;
           if (attempt < retries) {
             const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
-            console.warn(` -> ${m} busy (${r.status}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
+            console.warn(` -> [${elapsedStr()}] ${m} busy (${r.status}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
             await sleep(waitMs);
             continue;
           } else {
-            console.warn(` -> ${m} failed after ${retries} attempts (${r.status}), trying next model...`);
+            console.warn(` -> [${elapsedStr()}] ${m} failed (${r.status}), trying next model...`);
             break;
           }
         }
@@ -130,7 +142,7 @@ async function geminiCall(body, { retries = 3, baseDelayMs = 6000 } = {}) {
         lastErr = e;
         if (attempt < retries && !/:\s*400\b/.test(e.message)) {
           const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
-          console.warn(` -> ${m} error (${e.message}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
+          console.warn(` -> [${elapsedStr()}] ${m} error (${e.message}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
           await sleep(waitMs);
           continue;
         }
@@ -195,9 +207,9 @@ ${JSON.stringify(payload)}`;
         if (c.explain) target.explain = c.explain;
       }
     }
-    console.log(` -> Blind fact-check done on ${items.length} Qs (fixed ${fixedCount} answers)`);
+    console.log(` -> [${elapsedStr()}] Blind fact-check done on ${items.length} Qs (fixed ${fixedCount} answers)`);
   } catch (e) {
-    console.warn(` -> Blind fact-check skipped (${e.message}), keeping extracted answers.`);
+    console.warn(` -> [${elapsedStr()}] Blind fact-check skipped (${e.message}), keeping extracted answers.`);
   }
   return items;
 }
@@ -242,7 +254,10 @@ async function main() {
   };
 
   for (const f of pdfs) {
-    if (batchesThisRun >= MAX_BATCHES_PER_RUN) break;
+    if (batchesThisRun >= MAX_BATCHES_PER_RUN || isTimeUp()) {
+      console.log(`[${elapsedStr()}] Stopping safely (batches: ${batchesThisRun}/${MAX_BATCHES_PER_RUN}, timeUp: ${isTimeUp()})`);
+      break;
+    }
     if (+f.size > 20_000_000) continue;
 
     const blob = await (await driveApi(`${API}/${f.id}?alt=media`, token)).arrayBuffer();
@@ -273,9 +288,8 @@ async function main() {
     const b64 = Buffer.from(blob).toString('base64');
     const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
 
-    // Full paper / single PDF ko tab tak lagatar scan karein jab tak done=true na ho jaye
-    while (!rec.done && batchesThisRun < MAX_BATCHES_PER_RUN) {
-      console.log(`Scanning: ${rec.n} (skip: ${rec.skip}, full: ${rec.full}, savedSoFar: ${rec.q.length})`);
+    while (!rec.done && batchesThisRun < MAX_BATCHES_PER_RUN && !isTimeUp()) {
+      console.log(`[${elapsedStr()}] Scanning: ${rec.n} (skip: ${rec.skip}, full: ${rec.full}, savedSoFar: ${rec.q.length})`);
 
       try {
         const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 40. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
@@ -288,7 +302,6 @@ async function main() {
         const part = JSON.parse(j.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join(''));
         const validRaw = part.filter(x => x.question && Array.isArray(x.options) && x.options.length >= 2 && x.answer >= 0 && x.answer < x.options.length);
 
-        // Quota bachane ke liye sirf un sawalon ka blind fact-check hoga jinmein PDF key nahi mili (fromKey === false)
         const toVerify = validRaw.filter(x => !x.fromKey);
         if (toVerify.length > 0) {
           await verifyQuestions(toVerify);
@@ -304,18 +317,15 @@ async function main() {
         }
 
         rec.skip += part.length;
-        // Agar 0 sawal aaye ya max limit paar hui, ya chhota batch aaya (< 5 fresh Qs), to PDF complete maan lein
         rec.done = part.length === 0 || (fresh === 0 && part.length < 40) || rec.skip >= 500;
         rec.tries = 0;
         rec.u = Date.now();
         batchesThisRun++;
         anyUpdated = true;
 
-        // Har batch ke turant baad Google Drive par save karein
         quizFileId = await saveQuizToDrive(token, quizFileId, byId);
-        console.log(` -> Added ${fresh} Qs (Total: ${rec.q.length}), done=${rec.done} [Saved to Drive]`);
+        console.log(` -> [${elapsedStr()}] Added ${fresh} Qs (Total: ${rec.q.length}), done=${rec.done} [Saved to Drive]`);
 
-        // Agar full test paper nahi hai (normal chapter PDF), to ek hi PDF ke andar zyada stuck na hon agar 5 se kam sawal mile
         if (!rec.full && fresh < 5) {
           rec.done = true;
           break;
@@ -327,16 +337,16 @@ async function main() {
         rec.u = Date.now();
         anyUpdated = true;
         quizFileId = await saveQuizToDrive(token, quizFileId, byId);
-        console.error(` -> Error on ${rec.n}: ${e.message} [Progress saved]`);
-        break; // Error aane par is PDF ko chhod kar agli PDF par jayein
+        console.error(` -> [${elapsedStr()}] Error on ${rec.n}: ${e.message} [Progress saved]`);
+        break;
       }
     }
   }
 
   if (!anyUpdated) {
-    console.log('No new PDFs needed scanning.');
+    console.log(`[${elapsedStr()}] No new PDFs needed scanning.`);
   } else {
-    console.log(`Finished run! Total batches processed: ${batchesThisRun}`);
+    console.log(`[${elapsedStr()}] Finished run cleanly! Total batches processed: ${batchesThisRun}`);
   }
 }
 
