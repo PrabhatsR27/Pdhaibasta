@@ -50,18 +50,67 @@ function getLinks(html) {
 function parseMcqs(html) {
   const $ = cheerio.load(html);
   const questions = [];
-  const container = $('.entry-content, article, main').first();
-  const root = container.length ? container : $('body');
 
-  // Sirf ek baar HTML sample dekhne ke liye (global flag)
-  if (!globalThis.__debugPrinted) {
-    globalThis.__debugPrinted = true;
-    const sampleText = root.text().replace(/\s+/g, ' ').trim().slice(0, 800);
-    const hasScriptQuiz = /"question"|quiz|wpProQuiz|mlw_quiz|var\s+\w+\s*=\s*\[/i.test(html);
-    console.log('\n=== DEBUG SAMPLE TEXT ===\n', sampleText);
-    console.log('=== HAS SCRIPT/PLUGIN QUIZ? ===', hasScriptQuiz, '\n');
+  // Debug: Sirf pehle WatuPRO quiz page ke form fields print karega
+  if (!globalThis.__watuFormDebug) {
+    const form = $('form.quiz-form, form[id^="quiz-"]').first();
+    if (form.length > 0) {
+      globalThis.__watuFormDebug = true;
+      console.log('\n=== WATUPRO FORM FIELDS ===');
+      form.find('input[type="hidden"]').each((_, el) => {
+        console.log($(el).attr('name'), '=', $(el).attr('value'));
+      });
+      console.log('Form action:', form.attr('action'));
+      console.log('===========================\n');
+    }
   }
 
+  // 1) WatuPRO Plugin Parser (eVidyarthi CBSE Hindi Medium)
+  const watuBlocks = $('.watu-question, .watupro-question-area, div[id^="question-"]');
+  if (watuBlocks.length > 0) {
+    watuBlocks.each((_, el) => {
+      const block = $(el);
+      const qEl = block.find('.show-question-content, .question-content, .watupro-question-content').first();
+      let qText = (qEl.length ? qEl.text() : block.find('p').first().text())
+        .replace(/\s+/g, ' ')
+        .replace(/^(?:प्र\.?\s*\d+|q\.?\s*\d+|\d+)[\.\)\-:]\s*/i, '')
+        .trim();
+
+      const opts = [];
+      block.find('.question-choices label, .watupro-answer-option label, .show-question-choices label, ul li label').each((_, lbl) => {
+        const t = $(lbl).text().replace(/\s+/g, ' ').trim();
+        if (t && !opts.includes(t)) opts.push(t);
+      });
+
+      if (opts.length < 4) {
+        block.find('input[type="radio"]').each((_, inp) => {
+          const id = $(inp).attr('id');
+          let txt = '';
+          if (id) txt = block.find(`label[for="${id}"]`).text();
+          if (!txt) txt = $(inp).parent().text();
+          txt = txt.replace(/\s+/g, ' ').trim();
+          if (txt && !opts.includes(txt)) opts.push(txt);
+        });
+      }
+
+      if (qText && qText.length >= 6 && opts.length >= 4) {
+        questions.push({
+          v: 1,
+          t: qText,
+          o: opts.slice(0, 4),
+          a: 0,
+          k: false,
+          e: ''
+        });
+      }
+    });
+  }
+
+  if (questions.length > 0) return questions;
+
+  // 2) Fallback: Normal <p>/<li> static HTML parser
+  const container = $('.entry-content, article, main').first();
+  const root = container.length ? container : $('body');
   const lines = [];
   root.find('p, li, h4, h3').each((_, el) => {
     const t = $(el).text().replace(/\s+/g, ' ').trim();
@@ -218,7 +267,9 @@ async function main() {
           }
 
           totalAdded += added;
-          console.log(`    -> ${tUrl.split('/').pop()}: parsed=${parsed.length}, new=${added}, dup=${dup}`);
+          if (parsed.length > 0 || added > 0) {
+            console.log(`    -> ${tUrl.split('/').pop()}: parsed=${parsed.length}, new=${added}, dup=${dup}`);
+          }
           await sleep(600);
         }
       } catch (e) {
