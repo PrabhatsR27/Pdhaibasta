@@ -1,373 +1,298 @@
-import fs from 'fs';
-import * as cheerio from 'cheerio';
+import crypto from 'crypto';
 
-const FILE = 'basta-quiz.json';
+const {
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GOOGLE_REFRESH_TOKEN
+} = process.env;
 
-// Real CBSE Hindi Medium index URLs (Class 6 to 10)
-const CLASS_INDEX_PAGES = [
-  { url: 'https://www.evidyarthi.in/cbse/class-6-hindi-medium', cls: '6' },
-  { url: 'https://www.evidyarthi.in/cbse/class-7-hindi-medium', cls: '7' },
-  { url: 'https://www.evidyarthi.in/cbse/class-8-hindi-medium', cls: '8' },
-  { url: 'https://www.evidyarthi.in/cbse/class-9-hindi-medium', cls: '9' },
-  { url: 'https://www.evidyarthi.in/cbse/class-10-hindi-medium', cls: '10' }
+const API = 'https://www.googleapis.com/drive/v3/files';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 1. Parent category pages jahan se baaki saare Hindi Medium subjects auto-discover honge
+const CATEGORY_ROOTS = [
+  'https://www.evidyarthi.in/cbse/class-7-hindi-state-board',
+  'https://www.evidyarthi.in/cbse/class9/class-9-hindi-state-board'
 ];
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 2. Direct seed URLs
+const SEED_URLS = [
+  {
+    name: 'Class 7 Science (Vigyan Jigyasa) Hindi',
+    subject: 'sci',
+    url: 'https://www.evidyarthi.in/cbse/class-7-hindi-state-board/science-class-7-hindi/mcq-class-7-vigyan-jigyasa-cbse-board'
+  },
+  {
+    name: 'Class 9 Science (Hindi Medium)',
+    subject: 'sci',
+    url: 'https://www.evidyarthi.in/cbse/class9/class-9-hindi-state-board/science-class-9-hindi/%e0%a4%b5%e0%a4%bf%e0%a4%9c%e0%a5%8d%e0%a4%9e%e0%a4%be%e0%a4%a8-class-9-science-hindi-medium-mcqs'
+  }
+];
 
-function normText(s) {
-  return (s || '')
-    .toLowerCase()
-    .replace(/^(?:प्र\.?\s*\d+|q\.?\s*\d+|\d+)[\.\)\-:]\s*/i, '')
-    .replace(/[^\u0900-\u097Fa-z0-9]/g, '')
+function detectSubject(url = '', title = '') {
+  const s = (url + ' ' + title).toLowerCase();
+  // Class 6 aur Maths ko skip karein
+  if (/class[-_ ]?6\b/.test(s)) return null;
+  if (/math|ganit/.test(s)) return null;
+
+  if (/science|vigyan|jigyasa/.test(s)) return 'sci';
+  if (/history|itihas|hamare[-_ ]?ateet/.test(s)) return 'history';
+  if (/geography|bhugol|hamara[-_ ]?paryavaran/.test(s)) return 'geo';
+  if (/polity|civics|nagrik|samajik[-_ ]?rajneetik|loktantrik/.test(s)) return 'polity';
+  if (/economic|arthshastra/.test(s)) return 'eco';
+  if (/environment|paryavaran/.test(s)) return 'env';
+  if (/social|sst|samajik/.test(s)) return 'sst';
+  return null;
+}
+
+const decodeHtml = (str = '') =>
+  str
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#039;|&#39;/gi, "'")
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
-}
 
-function detectSubject(url) {
-  const u = (url || '').toLowerCase();
-  if (/evs|environment|paryavaran/.test(u)) return 'Environment';
-  if (/history|itihas/.test(u)) return 'History';
-  if (/geography|bhugol/.test(u)) return 'Geography';
-  if (/polity|civics|political|rajniti|nagrik/.test(u)) return 'Polity';
-  if (/economics|arthshastra/.test(u)) return 'Economics';
-  if (/social|sst|samajik/.test(u)) return 'SST';
-  if (/science|vigyan/.test(u)) return 'Science';
-  if (/math|ganit/.test(u)) return 'Maths';
-  return 'General';
-}
+const norm = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
 async function fetchHtml(url) {
-  const res = await fetch(url, {
-    headers: { 'User-Agent': UA, 'Accept-Language': 'hi-IN,hi;q=0.9,en;q=0.8' }
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return await res.text();
-}
-
-function getLinks(html) {
-  const $ = cheerio.load(html);
-  const links = new Set();
-  $('a[href]').each((_, el) => {
-    let href = $(el).attr('href');
-    if (!href) return;
-    if (href.startsWith('/')) href = 'https://www.evidyarthi.in' + href;
-    if (!href.startsWith('https://www.evidyarthi.in')) return;
-    href = href.split('#')[0].split('?')[0];
-    links.add(href);
-  });
-  return [...links];
-}
-
-// WatuPRO quiz ko auto-submit karke sahi answer indices ka Map nikalta hai
-async function submitWatuQuiz(html, refererUrl) {
-  const $ = cheerio.load(html);
-  const form = $('form.quiz-form, form[id^="quiz-"]').first();
-  if (!form.length) return new Map();
-
-  const quizId = form.find('input[name="quiz_id"]').val();
-  const startTime = form.find('input[name="start_time"]').val() || '';
-  const startTimestamp = form.find('input[name="start_timestamp"]').val() || '';
-  const watuQuestions = form.find('input[name="watupro_questions"]').val() || '';
-  if (!quizId || !watuQuestions) return new Map();
-
-  const params = new URLSearchParams();
-  params.append('action', 'watupro_submit');
-  params.append('quiz_id', quizId);
-  params.append('start_time', startTime);
-  params.append('start_timestamp', startTimestamp);
-  params.append('watupro_questions', watuQuestions);
-  params.append('no_ajax', '0');
-  params.append('question_ids', '');
-
-  form.find('input[name="question_id[]"]').each((_, el) => {
-    const qid = $(el).val();
-    if (qid) params.append('question_id[]', qid);
-  });
-
-  // Har sawal ke liye dummy pehla option select karke submit karein
-  form.find('input[type="radio"]').each((_, el) => {
-    const name = $(el).attr('name');
-    const val = $(el).val();
-    if (name && val && !params.has(name)) {
-      params.append(name, val);
+  const r = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
     }
   });
-
-  try {
-    const res = await fetch('https://www.evidyarthi.in/wp-admin/admin-ajax.php', {
-      method: 'POST',
-      headers: {
-        'User-Agent': UA,
-        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        'X-Requested-With': 'XMLHttpRequest',
-        'Referer': refererUrl,
-        'Origin': 'https://www.evidyarthi.in'
-      },
-      body: params.toString()
-    });
-    if (!res.ok) return new Map();
-    const resHtml = await res.text();
-    const $r = cheerio.load(resHtml);
-    const ansMap = new Map(); // normalized question text -> correct option text
-
-    $r('.show-question, .watu-question, li, div[class*="question"]').each((_, el) => {
-      const block = $r(el);
-      const qTxt = block.find('.show-question-content, .question-content').first().text();
-      const key = normText(qTxt);
-      if (!key) return;
-
-      const correctEl = block.find('.correct-answer, .watupro-correct-answer, li.correct, span.correct').first();
-      if (correctEl.length) {
-        const ansTxt = normText(correctEl.text());
-        if (ansTxt) ansMap.set(key, ansTxt);
-      }
-    });
-
-    return ansMap;
-  } catch {
-    return new Map();
-  }
+  if (!r.ok) throw new Error(`HTTP ${r.status} on ${url}`);
+  return r.text();
 }
 
-async function parseMcqs(html, pageUrl) {
-  const $ = cheerio.load(html);
-  const questions = [];
+async function getAccessToken() {
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: GOOGLE_CLIENT_ID,
+      client_secret: GOOGLE_CLIENT_SECRET,
+      refresh_token: GOOGLE_REFRESH_TOKEN,
+      grant_type: 'refresh_token'
+    })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error('Token error: ' + JSON.stringify(j));
+  return j.access_token;
+}
 
-  // 1) WatuPRO Plugin Parser
-  const watuBlocks = $('.watu-question, .watupro-question-area, div[id^="question-"]');
-  if (watuBlocks.length > 0) {
-    const ansMap = await submitWatuQuiz(html, pageUrl);
+async function driveApi(url, token, opt = {}) {
+  const r = await fetch(url, {
+    ...opt,
+    headers: { ...opt.headers, Authorization: 'Bearer ' + token }
+  });
+  if (!r.ok) throw new Error(`Drive ${r.status}: ${await r.text()}`);
+  return r;
+}
 
-    watuBlocks.each((_, el) => {
-      const block = $(el);
-      const qEl = block.find('.show-question-content, .question-content, .watupro-question-content').first();
-      let qText = (qEl.length ? qEl.text() : block.find('p').first().text())
-        .replace(/\s+/g, ' ')
-        .replace(/^(?:प्र\.?\s*\d+|q\.?\s*\d+|\d+)[\.\)\-:]\s*/i, '')
-        .trim();
+async function listDrive(token, q) {
+  let out = [], page = '';
+  do {
+    const url = `${API}?pageSize=1000&fields=nextPageToken,files(id,name)&q=${encodeURIComponent(q)}${page ? '&pageToken=' + page : ''}`;
+    const j = await (await driveApi(url, token)).json();
+    out.push(...(j.files || []));
+    page = j.nextPageToken || '';
+  } while (page);
+  return out;
+}
 
-      const opts = [];
-      block.find('.question-choices label, .watupro-answer-option label, .show-question-choices label, ul li label').each((_, lbl) => {
-        const t = $(lbl).text().replace(/\s+/g, ' ').trim();
-        if (t && !opts.includes(t)) opts.push(t);
-      });
+async function saveQuizToDrive(token, quizFileId, byId) {
+  const body = JSON.stringify({ v: 1, src: [...byId.values()] });
+  if (!quizFileId) {
+    const dirs = await listDrive(token, "trashed=false and appProperties has { key='bastaDir' and value='1' }");
+    const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs[0].id] : [], appProperties: { bastaQuiz: '1' } };
+    quizFileId = (await (await driveApi(API, token, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify(meta)
+    })).json()).id;
+  }
+  await driveApi(`https://www.googleapis.com/upload/drive/v3/files/${quizFileId}?uploadType=media`, token, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    body
+  });
+  return quizFileId;
+}
 
-      if (opts.length < 4) {
-        block.find('input[type="radio"]').each((_, inp) => {
-          const id = $(inp).attr('id');
-          let txt = '';
-          if (id) txt = block.find(`label[for="${id}"]`).text();
-          if (!txt) txt = $(inp).parent().text();
-          txt = txt.replace(/\s+/g, ' ').trim();
-          if (txt && !opts.includes(txt)) opts.push(txt);
-        });
-      }
+// Category / Index pages se saare chapter MCQ links collect karta hai
+async function discoverLinks(rootUrl, forcedSubject = null) {
+  const html = await fetchHtml(rootUrl);
+  const regex = /href="(https:\/\/www\.evidyarthi\.in\/[^"]+)"/gi;
+  const links = new Map();
+  let m;
+  while ((m = regex.exec(html)) !== null) {
+    const u = m[1].split('#')[0];
+    if (!/mcq|quiz|chapter/i.test(u)) continue;
+    const subj = forcedSubject || detectSubject(u);
+    if (!subj) continue;
+    links.set(u, subj);
+  }
+  return links;
+}
 
-      if (qText && qText.length >= 6 && opts.length >= 4) {
-        const finalOpts = opts.slice(0, 4);
-        const qKey = normText(qText);
-        const correctNorm = ansMap.get(qKey);
-        let ansIdx = -1;
+// WatuPRO quiz page ko auto-submit karke withKey (k: true) questions extract karta hai
+async function scrapeWatuProQuiz(pageUrl, subject) {
+  const html = await fetchHtml(pageUrl);
+  const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+  const pageTitle = decodeHtml(titleMatch ? titleMatch[1] : pageUrl.split('/').pop()).replace(/\s*[-|].*$/, '');
 
-        if (correctNorm) {
-          ansIdx = finalOpts.findIndex(o => {
-            const on = normText(o);
-            return on === correctNorm || on.includes(correctNorm) || correctNorm.includes(on);
-          });
-        }
+  // WatuPRO form quiz_id aur question_ids nikalna
+  const quizIdMatch = html.match(/name="quiz_id"\s+value="(\d+)"/i) || html.match(/watupro-quiz-(\d+)/i);
+  if (!quizIdMatch) return { pageTitle, questions: [] };
+  const quizId = quizIdMatch[1];
 
-        const hasKey = ansIdx >= 0 && ansIdx < 4;
-        questions.push({
-          v: 1,
-          t: qText,
-          o: finalOpts,
-          a: hasKey ? ansIdx : 0,
-          k: hasKey,
-          e: ''
-        });
-      }
-    });
+  const qIds = [...new Set([...html.matchAll(/name="question_id\[\]"\s+value="(\d+)"/gi)].map(m => m[1]))];
+  if (!qIds.length) return { pageTitle, questions: [] };
+
+  const form = new URLSearchParams();
+  form.append('action', 'watupro_submit');
+  form.append('quiz_id', quizId);
+  form.append('watupro_questions', qIds.join(','));
+  for (const qid of qIds) {
+    form.append('question_id[]', qid);
+    // Har question ke liye pehla option submit karke correct answer key reveal karwayein
+    const optMatch = html.match(new RegExp(`name="answer-${qid}\\[\\]"\\s+value="(\\d+)"`, 'i'));
+    if (optMatch) form.append(`answer-${qid}[]`, optMatch[1]);
   }
 
-  if (questions.length > 0) return questions;
-
-  // 2) Fallback: Normal <p>/<li> static HTML parser
-  const container = $('.entry-content, article, main').first();
-  const root = container.length ? container : $('body');
-  const lines = [];
-  root.find('p, li, h4, h3').each((_, el) => {
-    const t = $(el).text().replace(/\s+/g, ' ').trim();
-    if (t) lines.push(t);
+  const res = await fetch('https://www.evidyarthi.in/wp-admin/admin-ajax.php', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': 'Mozilla/5.0',
+      'Referer': pageUrl
+    },
+    body: form
   });
+  if (!res.ok) return { pageTitle, questions: [] };
+  const resultHtml = await res.text();
 
-  let curQ = null;
-  let opts = [];
+  // Graded HTML blocks se sawal, options aur correct answer nikalna
+  const questions = [];
+  const blocks = resultHtml.split(/class="[^"]*show-question[^"]*"/i).slice(1);
+  for (const b of blocks) {
+    const qMatch = b.match(/class="[^"]*show-question-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+    if (!qMatch) continue;
+    const qText = decodeHtml(qMatch[1]);
+    if (!qText) continue;
 
-  const pushCurrent = (ansIdx = -1, exp = '') => {
-    if (curQ && opts.length >= 4) {
-      const valid = ansIdx >= 0 && ansIdx < 4;
+    const options = [];
+    let answer = -1;
+    const liMatches = [...b.matchAll(/<li[^>]*class="([^"]*)"[^>]*>([\s\S]*?)<\/li>/gi)];
+    for (let i = 0; i < liMatches.length; i++) {
+      const cls = liMatches[i][1];
+      const txt = decodeHtml(liMatches[i][2]);
+      if (!txt) continue;
+      if (/correct-answer/i.test(cls)) answer = options.length;
+      options.push(txt);
+    }
+
+    if (options.length >= 2 && answer >= 0) {
       questions.push({
         v: 1,
-        t: curQ.replace(/^(?:प्र\.?\s*\d+|q\.?\s*\d+|\d+)[\.\)\-:]\s*/i, '').trim(),
-        o: opts.slice(0, 4),
-        a: valid ? ansIdx : 0,
-        k: valid,
-        e: exp
+        t: qText,
+        o: options,
+        a: answer,
+        k: true, // Official WatuPRO answer key
+        e: '',
+        s: subject,
+        c: pageTitle
       });
     }
-    curQ = null;
-    opts = [];
-  };
-
-  for (const line of lines) {
-    if (/^(?:प्रश्न|प्र\.?|Q\.?)\s*\d+[\.\):]|\d+[\.\)]\s+.{10,}/.test(line) && !/^[(\[]?[a-dक-घअ-घ][)\].]/.test(line)) {
-      if (curQ && opts.length >= 4) pushCurrent(-1, '');
-      curQ = line;
-      opts = [];
-      continue;
-    }
-
-    const optMatch = line.match(/^(?:[\(\[]?([a-dA-Dकखगघअआइई])[)\].]\s*)(.+)/);
-    if (curQ && optMatch && opts.length < 4) {
-      opts.push(optMatch[2].trim());
-      continue;
-    }
-
-    const ansMatch = line.match(/^(?:सही\s*)?(?:उत्तर|Ans(?:wer)?)\s*[:\-–]\s*[\(\[]?([a-dA-Dकखगघ])/i);
-    if (curQ && ansMatch && opts.length >= 4) {
-      const map = { a: 0, b: 1, c: 2, d: 3, 'क': 0, 'ख': 1, 'ग': 2, 'घ': 3 };
-      const idx = map[ansMatch[1].toLowerCase()] ?? -1;
-      pushCurrent(idx, '');
-      continue;
-    }
   }
-  if (curQ && opts.length >= 4) pushCurrent(-1, '');
-
-  return questions;
+  return { pageTitle, questions };
 }
 
 async function main() {
-  const data = fs.existsSync(FILE)
-    ? JSON.parse(fs.readFileSync(FILE, 'utf8'))
-    : { src: [] };
-
-  // Duplicate check sirf CBSE / NCERT Hindi Medium sawalon ke beech hoga
-  const globalSeen = new Set();
-  for (const s of data.src || []) {
-    const b = (s.board || '').toLowerCase();
-    const u = (s.url || '').toLowerCase();
-    const isNcert = b.includes('cbse') || b.includes('ncert') || u.includes('cbse');
-    if (!isNcert) continue;
-
-    for (const q of s.q || []) {
-      const key = normText(q.t);
-      if (key) globalSeen.add(key);
-    }
+  const token = await getAccessToken();
+  const found = await listDrive(token, "trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
+  let quizFileId = found[0]?.id || null;
+  let data = { v: 1, src: [] };
+  if (quizFileId) {
+    data = await (await driveApi(`${API}/${quizFileId}?alt=media`, token)).json().catch(() => ({ v: 1, src: [] }));
   }
-  console.log(`Loaded ${globalSeen.size} unique existing NCERT/CBSE questions (UP/Bihar excluded from dup check).`);
+  const byId = new Map((data.src || []).map(r => [r.id, r]));
 
-  const visitedMcqPages = new Set();
-  let totalAdded = 0;
-
-  for (const item of CLASS_INDEX_PAGES) {
-    console.log(`\nScanning Class ${item.cls}: ${item.url}`);
-    let subjectLinks = [];
+  // Saare target MCQ URLs collect karein
+  const targetUrls = new Map();
+  for (const seed of SEED_URLS) {
+    console.log(`Discovering seed: ${seed.name}`);
     try {
-      const classHtml = await fetchHtml(item.url);
-      subjectLinks = getLinks(classHtml).filter(l =>
-        /hindi/i.test(l) &&
-        /math|maths|ganit|evs|environment|paryavaran|science|social|sst|samajik|vigyan|history|itihas|geography|bhugol|polity|civics|political|rajniti|nagrik|economics|arthshastra/i.test(l) &&
-        l !== item.url
-      );
-      console.log(`  Found ${subjectLinks.length} subject pages`);
+      const subLinks = await discoverLinks(seed.url, seed.subject);
+      for (const [u, s] of subLinks) targetUrls.set(u, s);
+      targetUrls.set(seed.url, seed.subject);
     } catch (e) {
-      console.warn(`  Class page failed (${e.message})`);
-      continue;
-    }
-
-    const mcqLinks = new Set();
-    for (const subUrl of subjectLinks) {
-      try {
-        const subHtml = await fetchHtml(subUrl);
-        for (const l of getLinks(subHtml)) {
-          if (/mcq/i.test(l) && !/english-medium/i.test(l)) {
-            mcqLinks.add(l);
-          }
-        }
-        await sleep(500);
-      } catch (e) {
-        console.warn(`  Subject failed ${subUrl}: ${e.message}`);
-      }
-    }
-
-    console.log(`  Found ${mcqLinks.size} MCQ links for Class ${item.cls}`);
-
-    for (const mcqUrl of mcqLinks) {
-      if (visitedMcqPages.has(mcqUrl)) continue;
-      visitedMcqPages.add(mcqUrl);
-
-      try {
-        const html = await fetchHtml(mcqUrl);
-        const allInner = getLinks(html).filter(l =>
-          l !== mcqUrl &&
-          (/mcq/i.test(l) || /chapter/i.test(l) || /part-/i.test(l)) &&
-          !/english-medium|class-\d+-english/i.test(l)
-        );
-        const targets = allInner.length > 0 ? allInner : [mcqUrl];
-        console.log(`  [INDEX] ${mcqUrl.split('/').pop()} -> found ${allInner.length} chapter links`);
-
-        for (const tUrl of targets) {
-          if (visitedMcqPages.has(tUrl) && tUrl !== mcqUrl) continue;
-          visitedMcqPages.add(tUrl);
-
-          const tHtml = tUrl === mcqUrl ? html : await fetchHtml(tUrl);
-          const parsed = await parseMcqs(tHtml, tUrl);
-          let added = 0;
-          let withKey = 0;
-          let dup = 0;
-
-          if (parsed.length > 0) {
-            const subjectTag = detectSubject(tUrl);
-            let srcObj = (data.src || []).find(s => s.url === tUrl);
-            if (!srcObj) {
-              srcObj = {
-                board: 'CBSE',
-                medium: 'Hindi',
-                cls: item.cls,
-                subject: subjectTag,
-                chapter: tUrl.split('/').pop() || 'chapter',
-                url: tUrl,
-                q: []
-              };
-              data.src.push(srcObj);
-            } else {
-              srcObj.subject = subjectTag;
-            }
-
-            for (const q of parsed) {
-              const key = normText(q.t);
-              if (!key || globalSeen.has(key)) { dup++; continue; }
-              globalSeen.add(key);
-              srcObj.q.push(q);
-              added++;
-              if (q.k) withKey++;
-            }
-          }
-
-          totalAdded += added;
-          if (parsed.length > 0 || added > 0) {
-            console.log(`    -> [${detectSubject(tUrl)}] ${tUrl.split('/').pop()}: parsed=${parsed.length}, new=${added}, withKey=${withKey}, dup=${dup}`);
-          }
-          await sleep(600);
-        }
-      } catch (e) {
-        console.warn(`  -> Failed ${mcqUrl}: ${e.message}`);
-      }
+      console.warn(` -> Seed error (${seed.url}): ${e.message}`);
     }
   }
 
-  fs.writeFileSync(FILE, JSON.stringify(data, null, 2));
-  console.log(`\nDone! Total brand new CBSE Hindi Medium Qs added: ${totalAdded}`);
+  for (const root of CATEGORY_ROOTS) {
+    console.log(`Discovering category root: ${root}`);
+    try {
+      const subLinks = await discoverLinks(root, null);
+      for (const [u, s] of subLinks) targetUrls.set(u, s);
+    } catch (e) {
+      console.warn(` -> Root error (${root}): ${e.message}`);
+    }
+  }
+
+  console.log(`Total unique MCQ/Quiz URLs to scan: ${targetUrls.size}`);
+
+  let totalAdded = 0;
+  for (const [url, subject] of targetUrls) {
+    const id = 'ev_' + crypto.createHash('sha256').update(url).digest('hex').slice(0, 24);
+    if (byId.has(id) && byId.get(id).done) continue;
+
+    console.log(`Scraping [${subject}]: ${url}`);
+    try {
+      const { pageTitle, questions } = await scrapeWatuProQuiz(url, subject);
+      if (!questions.length) {
+        console.log(' -> No WatuPRO quiz found, skipping.');
+        continue;
+      }
+
+      const have = new Set();
+      const uniqueQs = [];
+      for (const q of questions) {
+        const k = norm(q.t + q.o.join(''));
+        if (have.has(k)) continue;
+        have.add(k);
+        uniqueQs.push(q);
+      }
+
+      byId.set(id, {
+        id,
+        n: pageTitle,
+        s: subject,
+        ch: pageTitle,
+        full: false,
+        done: true,
+        skip: uniqueQs.length,
+        tries: 0,
+        q: uniqueQs,
+        u: Date.now()
+      });
+
+      totalAdded += uniqueQs.length;
+      quizFileId = await saveQuizToDrive(token, quizFileId, byId);
+      console.log(` -> Added ${uniqueQs.length} Qs (k:true) from "${pageTitle}" [Saved to Drive]`);
+      await sleep(1500); // Rate-limit safe delay
+    } catch (e) {
+      console.warn(` -> Error on ${url}: ${e.message}`);
+    }
+  }
+
+  console.log(`Done! Total new eVidyarthi questions added: ${totalAdded}`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
