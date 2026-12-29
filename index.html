@@ -612,6 +612,7 @@ async function read(f,from){
       }
       say(n+' / '+doc.numPages+' pages');
       if(n<doc.numPages)$('list').append(more);
+      else if(chapter){const c=chapter;$('list').append(el('button','Test yourself','testself',()=>testSelf(c)))}
     }
     more.onclick=()=>batch().catch(()=>{$('list').append(more);say('Next pages did not open. Try again.')});
     if(me===view)await batch();
@@ -1081,7 +1082,7 @@ async function rankTiles(me){
     const pin=el('span','📌','pin'+(on?' on':''));pin.tabIndex=0;pin.setAttribute('aria-label',on?'Unpin':'Pin');pin.setAttribute('role','button');pin.setAttribute('aria-pressed',on);
     pin.onclick=e=>{e.stopPropagation();set('pins',JSON.stringify(on?J('pins',[]).filter(x=>x!==k):[...J('pins',[]),k]));rankTiles(view)};
     pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pin.click()}};
-    t.append(el('small',(count[k]||0)+' PDF','count'),pin);
+    t.append(el('small',String(count[k]||0),'count'),pin);
   }
   const order=S.map(x=>x[0]);
   tiles.sort((a,b)=>{const x=a.dataset.k,y=b.dataset.k;return pins.includes(y)-pins.includes(x)||(count[y]||0)-(count[x]||0)||order.indexOf(x)-order.indexOf(y)});
@@ -1786,10 +1787,10 @@ function home(){
 }
 const shown=()=>chapters().filter(c=>c.s===sub&&(tab==='pdf'||cls==='All'||c.cls==cls));
 function list(){
-  const l=shown().filter(c=>c.name.toLowerCase().includes(find.toLowerCase()));
-  box.querySelector('#bql').innerHTML=l.map((c,i)=>{const n=c.qs.filter(q=>q.id in P).length,st=!n?'Not Started':n<c.qs.length?'In Progress':'Completed';
-    const pc=Math.round(n/c.qs.length*100);
-    return`<button class="ch chrow" data-a="open" data-v="${esc(c.key)}"><span class="grow"><small>${c.cls?'Class '+c.cls+', ':''}Chapter ${c.name.match(/\d+/)?.[0]||i+1}</small><b>${esc(c.name.replace(/^अध्याय\s*\d+\s*[–:-]\s*/,''))}</b><small>${c.qs.length} Qs, ${st}</small>${R[c.key]?`<span class="chip" data-a="res" data-v="${esc(c.key)}">▶ Resume</span>`:''}</span><span class="rg" style="--p:${pc}%"><i>${pc}%</i></span></button>`}).join('')||'<div class="dash">No chapter found.</div>';
+  const l=shown().filter(c=>c.name.toLowerCase().includes(find.toLowerCase())),g=new Map();
+  for(const c of l){if(!g.has(c.cls))g.set(c.cls,[]);g.get(c.cls).push(c)}
+  box.querySelector('#bql').innerHTML=[...g].map(([k,cs])=>`<h3 class="clh">${k?'Class '+k:'Chapters'}<span>${cs.length} chapters</span></h3><div class="grp">${cs.map((c,i)=>{const pc=Math.round(c.qs.filter(q=>q.id in P).length/c.qs.length*100),sets=Math.ceil(c.qs.length/30);
+    return`<button class="ln" data-a="open" data-v="${esc(c.key)}"><i class="no">${c.name.match(/\d+/)?.[0]||i+1}</i><span class="grow"><b>${esc(c.name.replace(/^अध्याय\s*\d+\s*[–:-]\s*/,''))}</b><small>${[sets>1?sets+' tests':'',bestTag(c.key)].filter(Boolean).join(' · ')}</small></span><small class="qn">${c.qs.length} Qs</small><span class="rg" style="--p:${pc}%"><i>${pc}%</i></span></button>`}).join('')}</div>`).join('')||'<div class="dash">No chapter found.</div>';
 }
 /* ---- dashboard: har test ka record ---- */
 const wrongAll=()=>[...new Map(read('bq:h',[]).flatMap(h=>h.qs).filter(q=>P[q.id]===0).map(q=>[q.id,q])).values()];
@@ -1806,12 +1807,26 @@ function sheet(html){closeSheet();box.insertAdjacentHTML('beforeend',`<div class
 const closeSheet=()=>box.querySelector('.shade')?.remove();
 let pick=null,mode='all',mix=false;
 const MODES={all:['All Questions',()=>true],new:['Only Unattempted',q=>!(q.id in P)],wrong:['Wrong Answers Only',q=>P[q.id]===0],mark:['Bookmarked',q=>B[q.id]]};
+let setNo=0,from=null;
+const BEST=read('bq:best',{});
+const best=k=>{const v=Object.entries(BEST).filter(([x])=>x===k||x.startsWith(k+'#')).map(x=>x[1]);return v.length?Math.max(...v):null};
+const bestTag=k=>best(k)==null?'':'Best '+best(k)+'%';
+const pool=()=>pick.qs.filter(MODES[mode][1]);
 function quick(){
-  const n=pick.qs.filter(MODES[mode][1]).length;
+  const n=pool().length,sets=Math.ceil(n/30);if(setNo>=sets)setNo=0;
   sheet(`<b>${esc(pick.name)}</b><div class="grid" style="margin:12px 0">${Object.entries(MODES).map(([k,v])=>`<button data-a="mode" data-v="${k}" class="${k===mode?'on':''}">${v[0]}<small>${pick.qs.filter(v[1]).length} Qs</small></button>`).join('')}</div>
+  ${sets>1?`<div class="sets">${Array.from({length:sets},(_,i)=>`<button class="${i===setNo?'on':'plain'}" data-a="set" data-v="${i}">Test ${i+1}<small>${mode==='all'&&BEST[n>30?pick.key+'#'+i:pick.key]!=null?'Best '+BEST[pick.key+'#'+i]+'%':'Q '+(i*30+1)+'-'+Math.min(n,i*30+30)}</small></button>`).join('')}</div>`:''}
   <button class="wide plain" data-a="mix">Shuffle questions: ${mix?'On':'Off'}</button>
-  ${R[pick.key]?'<button data-a="resume" style="width:100%;margin-top:10px">Resume</button>':''}<button class="pri" data-a="start" style="width:100%;margin-top:10px" ${n?'':'disabled'}>Start Quiz</button>`);
+  <div class="row" style="margin-top:10px"><button class="pri grow" data-a="start" ${n?'':'disabled'}>Start as quiz</button><button class="plain grow" data-a="astest" ${n?'':'disabled'}>Start as test</button></div>`);
 }
+function startSet(test){
+  let qs=pool().slice(setNo*30,setNo*30+30);if(!qs.length)return;
+  if(mix)for(let i=qs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[qs[i],qs[j]]=[qs[j],qs[i]]}
+  const many=pool().length>30,ch={...pick,full:mode==='all',qs,key:many?pick.key+'#'+setNo:pick.key,name:pick.name+(many?' · Test '+(setNo+1):'')};
+  if(from){screen('Quiz');$('list').append(box)}
+  begin(ch,qs);if(test)timed();
+}
+function timed(){Z.mock=1;Z.end=Date.now()+Z.qs.length*40000;quiz();clearInterval(tick);tick=setInterval(()=>{if(!Z?.mock||!box.isConnected)return clearInterval(tick);const t=box.querySelector('#bqt');if(t)t.textContent=left();if(Date.now()>=Z.end)result()},1000)}
 /* ---- quiz ---- */
 function begin(ch,qs,ans={},i=0){Z={ch,qs,ans,i};quiz()}
 const keep=()=>{if(Z.mock)return;R[Z.ch.key]={ids:Z.qs.map(q=>q.id),ans:Z.ans,i:Z.i};save('bq:r',R);save('bq:last',{ch:{...Z.ch,qs:undefined},qs:Z.qs,ans:Z.ans,i:Z.i})};
@@ -1829,12 +1844,14 @@ function quiz(shake){
 }
 function go(n){if(n<0)return;if(n>=Z.qs.length)return result();Z.i=n;keep();quiz()}
 function result(){
-  const{qs,ans}=Z,c=qs.filter((q,n)=>ans[n]===q.a).length,w=qs.filter((q,n)=>ans[n]>=0&&ans[n]!==q.a).length,pct=Math.round(c/qs.length*100);
+  const{qs,ans}=Z,c=qs.filter((q,n)=>ans[n]===q.a).length,w=qs.filter((q,n)=>ans[n]>=0&&ans[n]!==q.a).length,neg=Z.neg||!!Z.mock,sc=neg?c-w/3:c,pct=Math.max(0,Math.round(sc/qs.length*100));
+  Z.neg=neg;if(Z.ch.full&&qs.length===Z.ch.qs.length){BEST[Z.ch.key]=Math.max(pct,BEST[Z.ch.key]||0);save('bq:best',BEST)}
   delete R[Z.ch.key];save('bq:r',R);
   localStorage.removeItem('bq:last');
   if(Z.mock){qs.forEach((q,n)=>{if(ans[n]>=0)P[q.id]=ans[n]===q.a?1:0});save('bq:p',P);Z.mock=0}
-  if(!Z.saved){Z.saved=1;save('bq:h',[{t:Date.now(),src:Z.ch.src,key:Z.ch.key,name:Z.ch.name,sk:Z.ch.s,cls:Z.ch.cls,c,w,s:qs.length-c-w,n:qs.length,qs,ans},...read('bq:h',[])].slice(0,40))}
+  if(!Z.saved){Z.saved=1;save('bq:h',[{t:Date.now(),src:Z.ch.src,key:Z.ch.key,name:Z.ch.name,sk:Z.ch.s,cls:Z.ch.cls,c,w,s:qs.length-c-w,n:qs.length,qs,ans,pct},...read('bq:h',[])].slice(0,40))}
   box.innerHTML=`<div class="qz-end"><h2>Score Card</h2><small>${esc(Z.ch.name)}</small><div class="ring" style="background:conic-gradient(#34D399 ${pct}%,#1E293B 0)"><span>${pct}%</span></div>
+  <small style="text-align:center">Score ${+sc.toFixed(2)} / ${qs.length}${neg?' (1/3 negative marking)':''}${BEST[Z.ch.key]!=null?' · Best '+BEST[Z.ch.key]+'%':''}</small>
   <div class="row">${[['Correct',c,'g'],['Wrong',w,'r'],['Skipped',qs.length-c-w,'y']].map(x=>`<div class="stat ${x[2]}"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
   ${[['review','Review Wrong Answers',w],['retake','Retake Chapter',1],['nextch','Next Chapter →',nextCh()]].map(x=>`<button class="${x[0]==='nextch'?'':'plain'}" data-a="${x[0]}" style="width:100%;margin:5px 0" ${x[2]?'':'disabled'}>${x[1]}</button>`).join('')}<button class="plain" data-a="home" style="width:100%">Back to list</button></div>`;
   scrollTo(0,0);backup();
@@ -1862,14 +1879,17 @@ box.onclick=e=>{
   else if(a==='mock'){picked.clear();mockSheet()}
   else if(a==='mpick'){picked.has(v)?picked.delete(v):picked.add(v);el.classList.toggle('on')}
   else if(a==='mn'){mn=+v;box.querySelectorAll('[data-a="mn"]').forEach(b=>b.classList.toggle('on',b===el))}
-  else if(a==='mgo'){const qs=every().filter(c=>picked.has(c.key)).flatMap(c=>c.qs).sort(()=>Math.random()-.5).slice(0,mn);if(!qs.length)return;begin({key:'mock',src:'Mock',name:'Mock test',qs},qs);Z.mock=1;Z.end=Date.now()+qs.length*60000;quiz();clearInterval(tick);tick=setInterval(()=>{if(!Z?.mock||!box.isConnected)return clearInterval(tick);const t=box.querySelector('#bqt');if(t)t.textContent=left();if(Date.now()>=Z.end)result()},1000)}
+  else if(a==='mgo'){const qs=every().filter(c=>picked.has(c.key)).flatMap(c=>c.qs).sort(()=>Math.random()-.5).slice(0,mn);if(!qs.length)return;begin({key:'mock',src:'Mock',name:'Mock test',qs},qs);Z.mock=1;Z.end=Date.now()+qs.length*40000;quiz();clearInterval(tick);tick=setInterval(()=>{if(!Z?.mock||!box.isConnected)return clearInterval(tick);const t=box.querySelector('#bqt');if(t)t.textContent=left();if(Date.now()>=Z.end)result()},1000)}
   else if(a==='wrongs')begin({key:'wrongs',src:'Revision',name:'Wrong answers',qs:wrongAll()},wrongAll());
   else if(a==='again'||a==='bad'){const x=read('bq:h',[])[+v],qs=a==='bad'?x.qs.filter((q,n)=>x.ans[n]>=0&&x.ans[n]!==q.a):x.qs;begin({key:x.key,src:x.src,name:x.name,s:x.sk,cls:x.cls,qs},qs)}
   else if(a==='cls'){cls=v;home()}
-  else if(a==='open'){pick=shown().find(c=>c.key===v);mode='all';quick()}
+  else if(a==='open'){pick=shown().find(c=>c.key===v);mode='all';setNo=0;from=null;quick()}
+  else if(a==='pdft'){pick=found[+v];mode='all';setNo=0;quick()}
   else if(a==='mode'){mode=v;quick()}
-  else if(a==='start'){const qs=pick.qs.filter(MODES[mode][1]);if(mix)for(let i=qs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[qs[i],qs[j]]=[qs[j],qs[i]]}begin(pick,qs)}
-  else if(a==='resume'){const s=R[pick.key],m=new Map(pick.qs.map(q=>[q.id,q])),qs=[],ans={};s.ids.forEach((id,n)=>{if(m.has(id)){if(n in s.ans)ans[qs.length]=s.ans[n];qs.push(m.get(id))}});qs.length?begin(pick,qs,ans,Math.min(s.i,qs.length-1)):(delete R[pick.key],quick())}
+  else if(a==='start')startSet(false);
+  else if(a==='astest')startSet(true);
+  else if(a==='set'){setNo=+v;quick()}
+  else if(a==='resume'){if(pool().length>30)pick={...pick,key:pick.key+'#'+setNo};if(from){screen('Quiz');$('list').append(box)}const s=R[pick.key],m=new Map(pick.qs.map(q=>[q.id,q])),qs=[],ans={};s.ids.forEach((id,n)=>{if(m.has(id)){if(n in s.ans)ans[qs.length]=s.ans[n];qs.push(m.get(id))}});qs.length?begin(pick,qs,ans,Math.min(s.i,qs.length-1)):(delete R[pick.key],quick())}
   else if(a==='ans'){const q=Z.qs[Z.i];Z.ans[Z.i]=+v;if(!Z.mock){P[q.id]=+v===q.a?1:0;save('bq:p',P)}keep();quiz(true)}
   else if(a==='star'){const id=Z.qs[Z.i].id;B[id]?delete B[id]:B[id]=1;save('bq:b',B);backup();quiz()}
   else if(a==='pal')sheet(`<b>Question Palette</b><small>Green correct, red wrong, amber skipped</small><div class="pal">${Z.qs.map((q,n)=>`<button class="${state(n)}" data-a="jump" data-v="${n}">${n+1}</button>`).join('')}</div>`);
@@ -1877,7 +1897,7 @@ box.onclick=e=>{
   else if(a==='prev')go(Z.i-1);
   else if(a==='next')go(Z.i+1);
   else if(a==='skip'){if(!(Z.i in Z.ans))Z.ans[Z.i]=-1;go(Z.i+1)}
-  else if(a==='home')home();
+  else if(a==='home'){if(from){box.remove();openCh(from)}else home()}
   else if(a==='review')begin(Z.ch,Z.qs.filter((q,n)=>Z.ans[n]>=0&&Z.ans[n]!==q.a));
   else if(a==='retake')begin(Z.ch,Z.ch.qs);
   else if(a==='nextch'){const c=nextCh();begin(c,c.qs)}
@@ -1890,7 +1910,7 @@ box.ontouchend=e=>{if(!Z||!box.querySelector('.qz-foot')||box.querySelector('.sh
 const X=read('bq:x',{}),picked=new Set();let mn=25,tick;
 const left=()=>{const t=Math.max(0,Math.ceil((Z.end-Date.now())/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const every=()=>[...chapters('NCERT'),...chapters('PDF')];
-function mockSheet(){sheet(`<b>Mock test</b><small>Pick chapters. 1 minute per question.</small><div class="row" style="margin-top:10px">${[10,25,50].map(n=>`<button class="grow ${n===mn?'on pri':'plain'}" data-a="mn" data-v="${n}">${n} Qs</button>`).join('')}</div>${every().map(c=>`<button class="ch" data-a="mpick" data-v="${esc(c.key)}"><b>${esc(c.name)}</b><small>${c.cls?'Class '+c.cls+', ':''}${esc(nameOf(c.s))}, ${c.qs.length} Qs</small></button>`).join('')}<button class="pri wide mgo" data-a="mgo">Start test</button>`)}
+function mockSheet(){sheet(`<b>Mock test</b><small>Pick chapters. 40 seconds per question, 1/3 negative marking.</small><div class="row" style="margin-top:10px">${[10,25,50].map(n=>`<button class="grow ${n===mn?'on pri':'plain'}" data-a="mn" data-v="${n}">${n} Qs</button>`).join('')}</div>${every().map(c=>`<button class="ch" data-a="mpick" data-v="${esc(c.key)}"><b>${esc(c.name)}</b><small>${c.cls?'Class '+c.cls+', ':''}${esc(nameOf(c.s))}, ${c.qs.length} Qs</small></button>`).join('')}<button class="pri wide mgo" data-a="mgo">Start test</button>`)}
 function daily(){
   const day=new Date().toDateString(),m=new Map([...read('bq:h',[]).flatMap(h=>h.qs),...every().flatMap(c=>c.qs)].filter(q=>P[q.id]===0||B[q.id]).map(q=>[q.id,q]));
   const qs=[...m.values()].sort((a,b)=>hash(day+a.id)-hash(day+b.id)).slice(0,10);
@@ -1914,18 +1934,39 @@ document.addEventListener('click',()=>setTimeout(guard));
 addEventListener('popstate',()=>{if(!deep())return;if(box.querySelector('.shade'))closeSheet();else if(Z)home();else{sub='';home()}guard()});
 /* ---- Home, Exam, Important par bhi wahi header card ---- */
 const card=(title,line)=>{const d=el('div','','hero2');d.innerHTML=`<div><strong>${title}</strong><small>${line}</small></div>`;return d};
+const due=()=>{const seen=new Set(),out=[];read('bq:h',[]).forEach((x,i)=>{if(seen.has(x.key)||x.src==='Mock'||x.src==='Revision')return;seen.add(x.key);if(x.pct<60&&Date.now()-x.t>=3*864e5)out.push({x,i})});return out};
+window.testSelf=async c=>{await openCh(c);box.scrollIntoView({behavior:'smooth'})};
 async function today(){
   await load();if(!data.length)sync();if($('title').textContent!=='Padhai Basta'||$('bqtoday'))return;
   const d=card("Today's study",'Continue where you left off'),l=read('bq:last',null);d.id='bqtoday';
   if(l)d.append(el('button','Resume','',()=>{mount();begin({...l.ch,qs:l.qs.slice()},l.qs,l.ans,l.i)}));
-  d.append(el('button','Daily 10','',daily));$('top').prepend(d);
+  d.append(el('button','Daily 10','',daily));
+  const r=due();if(r.length)d.append(el('button','Revise today ('+r.length+')','',()=>{mount();box.innerHTML='';sheet('<b>Revise today</b><small>Scored below 60% three or more days ago</small>'+r.map(({x,i})=>`<button class="wide plain" data-a="again" data-v="${i}">${esc(x.name)} · ${x.pct}%</button>`).join(''))}));$('top').prepend(d);
 }
 const oldShelf=shelf;shelf=function(){const r=oldShelf.apply(this,arguments);today();return r};today();
+/* PDF chapter page: usi class/subject/chapter ke test */
+let found=[];
+const words=t=>new Set(t.toLowerCase().replace(/class\s*\d+|अध्याय|chapter|history|polity|geography|science|ncert|bihar|[\d.,:?–_()-]+/g,' ').split(/\s+/).filter(w=>w.length>1));
+async function addTests(c){
+  await load();if(!data.length){await sync()}
+  const cls=+(c.c||c.name.match(/class\s*(\d+)/i)?.[1]||0),no=+(c.name.replace(/class\s*\d+/i,'').match(/\d+/)?.[0]||0),sk=subKey(c.s||''),w=words(c.name);
+  if(!cls)return;const keep=board;found=[];
+  for(const b of ['NCERT','Bihar','UP']){board=b;
+    const l=chapters('NCERT').filter(x=>x.cls===cls&&(x.s===sk||x.s==='sst'));
+    const score=x=>{const y=words(x.name);return [...w].filter(t=>y.has(t)).length/(Math.min(w.size,y.size)||1)};
+    let m=l.filter(x=>score(x)>=.6).sort((a,z)=>score(z)-score(a))[0],how='Name match';
+    if(!m){m=l.find(x=>x.s===sk&&+(x.name.match(/\d+/)?.[0]||0)===no);how='Same chapter no., check the name'}
+    if(m)found.push({...m,board:b,how});
+  }
+  board=keep;from=c;Z=null;$('list').append(box);
+  box.innerHTML=`<h3 class="clh">Tests for this chapter</h3>`+(found.length?`<div class="grp">${found.map((m,i)=>`<button class="ln" data-a="pdft" data-v="${i}"><i class="no">${m.board[0]}</i><span class="grow"><b>${esc(m.name)}</b><small>${m.board==='Bihar'?'Bihar SCERT':m.board}, ${[m.how,bestTag(m.key)].filter(Boolean).join(' · ')}</small></span><small class="qn">${m.qs.length} Qs</small></button>`).join('')}</div>`:'<div class="dash">No matching test yet. Sync in the Quiz tab.</div>');
+}
+const oldOpenCh=openCh;openCh=async function(c){await oldOpenCh.apply(this,arguments);await addTests(c)};
 /* menu icons, khali screens, emoji saaf */
 document.querySelectorAll('nav button').forEach((b,n)=>{const i=b.querySelector('.ico');if(i)i.innerHTML=ic(['home','exam','quiz','star','chart'][n])});
 const tidy=()=>{const g=$('msg'),e=/No exam|mark a page/.test(g.textContent);if(g.classList.contains('empty')!==e)g.classList.toggle('empty',e);
   if(/mark a page/.test(g.textContent)&&!g.querySelector('button'))g.append(el('button','Browse books','',()=>shelf()));
-  document.querySelectorAll('.tile .count').forEach(c=>{if(/^0 /.test(c.textContent)){c.textContent='Coming soon';c.closest('.tile').classList.add('soon')}});
+  document.querySelectorAll('.tile .count').forEach(c=>{if(c.textContent.trim()==='0'){c.textContent='Coming soon';c.closest('.tile').classList.add('soon')}});
   document.querySelectorAll('#top .dash small').forEach(x=>{const t=x.textContent.replace(/^[^A-Za-z]+/,'');if(t!==x.textContent)x.textContent=t})};
 new MutationObserver(tidy).observe(document.querySelector('main'),{childList:true,subtree:true,characterData:true});tidy();
 /* Progress tab = Dashboard */
@@ -1959,7 +2000,7 @@ main button.plain{border:1px solid var(--line)!important}
 #list #bq .hero2{height:100px!important;flex-wrap:nowrap}
 #list #bq .hero2>div{min-width:0}#list #bq .hero2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #list #bq .hero2>button{flex:0 0 120px!important;width:120px!important}
-.head{gap:8px!important}.head h1{font-size:1.3rem!important;white-space:nowrap}
+.head{gap:8px!important}.head h1{font-size:1.3rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .hacts{gap:4px!important}.hacts button{box-sizing:border-box!important;height:36px!important;min-height:36px!important;min-width:36px!important;width:auto;padding:0 8px!important;border-radius:12px!important;font-size:.85rem!important}
 #top>label.btn:only-child,#top>button:only-child:not(.fab){display:flex!important;width:100%}
 #list #bq .grid button:not(.sub){flex-direction:column!important;gap:2px!important}
@@ -2016,6 +2057,45 @@ main .grid>.tile{width:auto;min-width:0;margin:0!important;padding:10px!importan
 :root[data-theme="light"] #list .hero2 button,:root[data-theme="light"] #top .hero2>button{background:#eceaff!important}:root[data-theme="light"] #list #bq .sheet,:root[data-theme="light"] #list #bq .qz-opt b{background:#f1f0ff}
 @media(prefers-color-scheme:light){:root:not([data-theme]) #list .hero2 button,:root:not([data-theme]) #top .hero2>button{background:#eceaff!important}:root:not([data-theme]) #list #bq .sheet,:root:not([data-theme]) #list #bq .qz-opt b{background:#f1f0ff}}
 </style>
+<style>
+/* saaf card: halka naam, sirf number, pin zaroorat par */
+.tile[data-k]>b{display:none!important}
+.tile[data-k]::after{opacity:.35!important}
+.tile[data-k]>span:not(.pin){position:absolute!important;z-index:1;left:12px;bottom:12px;right:auto;max-width:calc(100% - 56px)!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;color:#fff!important;text-align:left;line-height:1.2!important;font-size:.95rem!important;text-shadow:0 1px 4px #000a}
+.tile[data-k] .count{z-index:1;top:auto!important;bottom:12px!important;right:12px!important;background:none!important;padding:0!important;color:#fffc;font-size:.9rem!important;line-height:1.2}
+.tile.soon[data-k] .count{top:10px!important;bottom:auto!important;left:12px;right:auto!important;font-size:.7rem!important}
+.tile[data-k] .pin{z-index:2;display:none!important}
+.tile[data-k] .pin.on,.tile[data-k].showpin .pin{display:grid!important}
+.tile[data-k]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#top>div:has(>.two){display:flex!important;flex-wrap:wrap}#top>div:has(>.two) .dash{flex:1 1 44%}
+</style>
+<script>
+/* card ko der tak dabane par pin ka option */
+(()=>{let t,held=false,x=0,y=0;
+const hide=()=>document.querySelectorAll('.tile.showpin').forEach(e=>e.classList.remove('showpin'));
+const show=c=>{hide();c.classList.add('showpin');held=true};
+const stop=()=>clearTimeout(t);
+addEventListener('pointerdown',e=>{held=false;const c=e.target.closest('.tile[data-k]');if(!e.target.closest('.pin'))hide();if(!c||e.target.closest('.pin'))return;x=e.clientX;y=e.clientY;t=setTimeout(()=>show(c),500)},true);
+addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop()},true);
+addEventListener('pointerup',stop,true);addEventListener('pointercancel',stop,true);
+addEventListener('contextmenu',e=>{const c=e.target.closest('.tile[data-k]');if(c){e.preventDefault();stop();show(c)}},true);
+addEventListener('click',e=>{if(held&&e.target.closest('.tile')&&!e.target.closest('.pin')){e.preventDefault();e.stopPropagation()}held=false},true);
+})();
+</script>
+<style>
+#bq .clh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px;font-size:1rem}#bq .clh span{font-size:.8rem;font-weight:400;color:var(--soft)}
+#bq .grp{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#list #bq .ln{display:flex!important;align-items:center;gap:12px;width:100%;height:auto!important;min-height:68px!important;padding:10px 12px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent;color:var(--ink);text-align:left}
+#list #bq .ln+.ln{border-top:1px solid var(--line)!important}
+#bq .ln .no{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--main);background:color-mix(in srgb,var(--main) 15%,transparent)}
+#bq .ln b{display:block;font-weight:600;line-height:1.45}#bq .ln .qn{flex:none;white-space:nowrap}#bq .ln .rg{width:42px;height:42px}#bq .ln .rg i{width:34px;height:34px}
+#bq .sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#list #bq .sets button{flex-direction:column;height:52px!important}
+/* dark mode: saaf slate, light jaisa indigo */
+:root[data-theme="dark"]{--bg:#0d1220;--card:#171e30;--ink:#eef0fa;--soft:#9aa3bd;--main:#8b92f8;--on:#0d1220;--line:#27304a}
+:root[data-theme="dark"] body{background:var(--bg)}:root[data-theme="dark"] .hero2,:root[data-theme="dark"] .hacts #reload{background:linear-gradient(135deg,#4f46e5,#3730a3)!important;color:#fff}
+:root[data-theme="dark"] #list .hero2 button,:root[data-theme="dark"] #top .hero2>button{color:#3730a3!important}
+</style>
+<style>main button.testself{width:100%!important;margin:16px 0!important;background:var(--main)!important;color:var(--on)!important}</style>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>
 // ---- header: theme, login/sync, logout ----
