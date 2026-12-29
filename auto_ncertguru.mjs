@@ -57,18 +57,28 @@ function getLinks(html, base = 'https://www.ncertbooks.guru') {
   return [...out];
 }
 
-// Flexible Static HTML MCQ Parser
+// Universal Line-Splitting MCQ Parser (<p>, <li>, <br>, aur inline options sab handle karta hai)
 function parseGuruMcqs(html) {
   const $ = cheerio.load(html);
   const title = $('h1').first().text().replace(/\s+/g, ' ').trim();
   const root = $('.entry-content, article, main').first();
   const container = root.length ? root : $('body');
 
-  const lines = [];
-  container.find('p, li, details, summary, div.answer, div.su-spoiler-content').each((_, el) => {
-    const t = $(el).text().replace(/\s+/g, ' ').trim();
-    if (t) lines.push(t);
-  });
+  // Script/style hatayein taaki garbage text na aaye
+  container.find('script, style, nav, .sharedaddy, .jp-relatedposts').remove();
+
+  // <br> aur block closing tags ko newline (\n) mein convert karein
+  const rawHtml = container.html() || '';
+  const textWithLines = cheerio.load(
+    rawHtml
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|tr|h[1-6]|details|summary)>/gi, '\n')
+  ).root().text();
+
+  const lines = textWithLines
+    .split('\n')
+    .map(l => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
 
   const questions = [];
   let curQ = null;
@@ -91,10 +101,9 @@ function parseGuruMcqs(html) {
   };
 
   for (const line of lines) {
-    // Question start: "Question 1.", "Q.1", ya "1. What is..."
+    const isAnswer = /^(?:Show\s*|Correct\s*|View\s*)?(?:Answer|Ans)\s*[:\-–]/i.test(line);
     const isOption = /^[\(\[]?[a-dA-D][)\].]\s*/.test(line);
-    const isAnswer = /^(?:Show\s*|Correct\s*)?(?:Answer|Ans)\s*[:\-–]/i.test(line);
-    const isQuestion = /^(?:Question|Q\.?)\s*\d+[\.\):]|\d+[\.\)]\s+.{10,}/i.test(line);
+    const isQuestion = /^(?:Question|Q\.?)\s*\d+[\.\):]|\d+[\.\)]\s+.{8,}/i.test(line);
 
     if (isQuestion && !isOption && !isAnswer) {
       if (curQ && opts.length >= 4) pushCurrent(-1);
@@ -103,15 +112,27 @@ function parseGuruMcqs(html) {
       continue;
     }
 
-    // Options: (a) ... / a) ... / A. ...
+    // Ek hi line mein saare options? e.g. "(a) ... (b) ... (c) ... (d) ..."
+    if (curQ && !isAnswer && /\(a\).*\(b\).*\(c\).*\(d\)/i.test(line)) {
+      const parts = line
+        .split(/(?=\([a-dA-D]\))/i)
+        .map(p => p.replace(/^\([a-dA-D]\)\s*/i, '').trim())
+        .filter(Boolean);
+      if (parts.length >= 4) {
+        opts = parts.slice(0, 4);
+        continue;
+      }
+    }
+
+    // Normal single option line: (a) ..., a) ..., A. ...
     const optMatch = line.match(/^[\(\[]?([a-dA-D])[)\].]\s*(.+)/);
     if (curQ && optMatch && opts.length < 4 && !isAnswer) {
       opts.push(optMatch[2].trim());
       continue;
     }
 
-    // Answer line: "Answer: (b)", "Ans: b", "Correct Answer: c"
-    const ansMatch = line.match(/^(?:Show\s*|Correct\s*)?(?:Answer|Ans)\s*[:\-–]\s*[\(\[]?([a-dA-D])/i);
+    // Answer line: "Answer: (b)", "Ans: b", "Correct Answer: (c)"
+    const ansMatch = line.match(/^(?:Show\s*|Correct\s*|View\s*)?(?:Answer|Ans)\s*[:\-–]\s*[\(\[]?([a-dA-D])/i);
     if (curQ && ansMatch && opts.length >= 4) {
       const map = { a: 0, b: 1, c: 2, d: 3 };
       pushCurrent(map[ansMatch[1].toLowerCase()] ?? -1);
@@ -120,7 +141,9 @@ function parseGuruMcqs(html) {
   }
   if (curQ && opts.length >= 4) pushCurrent(-1);
 
-  return { title, questions };
+  // Agar phir bhi 0 aaye to pehli sample lines debug ke liye wapas bhejein
+  const sample = questions.length ? '' : lines.slice(0, 8).join(' | ').slice(0, 220);
+  return { title, questions, sample };
 }
 
 async function main() {
@@ -165,10 +188,10 @@ async function main() {
 
         try {
           const chHtml = chUrl === idxUrl ? idxHtml : await fetchHtml(chUrl);
-          const { title, questions } = parseGuruMcqs(chHtml);
+          const { title, questions, sample } = parseGuruMcqs(chHtml);
           if (!questions.length) {
             zeroParsedCount++;
-            console.log(`  -> [0 parsed] ${chUrl}`);
+            console.log(`  -> [0 parsed] ${chUrl} | sample: ${sample}`);
             continue;
           }
 
