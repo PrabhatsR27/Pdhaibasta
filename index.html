@@ -663,8 +663,8 @@ shelf=async function(){
   box.append(two,driveBox());$('top').prepend(box);
   await rankTiles(me);
 };
-async function stats(){
-  const me=screen('My progress');
+async function stats(host){
+  const inline=host instanceof Element,me=inline?view:screen('My progress');
   const st=J('stat',{}),days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d,st[day(d)]||{s:0,p:{}}]});
   const pdf=await req(store('pdf').getAll()),chs=await req(store('ch').getAll());
   if(me!==view)return;
@@ -678,14 +678,14 @@ async function stats(){
   const three=box('pg-three',tile('🔥',streak,'day streak'),tile('⏱',mins(days.reduce((t,x)=>t+x[1].s,0)),'min this week'),tile('📄',days.reduce((t,x)=>t+Object.keys(x[1].p).length,0),'pages this week'));
   const bars=box('pg-bars');
   for(const [d,x] of days){const bar=el('i');bar.style.height=Math.max(4,Math.round(x.s/max*110))+'px';bars.append(box(day(d)===day()?'today':'',el('b',String(mins(x.s))),bar,el('span',d.toLocaleDateString('en-IN',{weekday:'short'}))))}
-  $('list').append(hero,three,box('pg-panel',el('h2','Minutes in the last 7 days'),bars));
+  (inline?host:$('list')).append(hero,three,box('pg-panel',el('h2','Minutes in the last 7 days'),bars));
   const by={};
   for(const f of pdf){const k=chs.find(c=>c.id===f.ch)?.s||'old',g=by[k]||(by[k]=[0,0]);g[1]++;if(isDone(f))g[0]++}
   const rows=Object.entries(by).map(([k,[n,total]])=>{
     const sub=S.find(x=>x[0]===k),track=box('pg-track',el('i'));track.firstChild.style.width=n/total*100+'%';
     return box('pg-row',el('span',NAMES[k]?.[1]||sub?.[1]||'Old chapters'),el('small',n+' / '+total),track);
   });
-  if(rows.length)$('list').append(box('pg-panel',el('h2','Subject progress'),...rows));
+  if(rows.length)(inline?host:$('list')).append(box('pg-panel',el('h2','Subject progress'),...rows));
 }
 function marks(){
   screen('Important pages');const all=J('marks',[]);
@@ -1680,8 +1680,8 @@ qzLater(5000);
 /* NCERT MCQ: sirf app ke variables, light aur dark dono */
 #list #bq button:not(.qz-opt){min-height:44px;padding:8px 14px}
 #list #bq .row{margin:0 0 10px;flex-wrap:nowrap}#bq .grow{flex:1;min-width:0}#bq small{display:block;opacity:.75;font-weight:400}
-#list #bq .seg{display:flex;gap:6px;margin:0 0 12px;padding:4px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:999px}
-#list #bq .seg button{flex:1;white-space:nowrap;background:transparent;color:var(--ink);box-shadow:none;border:0;border-radius:999px}
+#list #bq .seg{display:flex;gap:2px;margin:0 0 12px;padding:4px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:999px}
+#list #bq .seg button{flex:1;min-width:0;padding:0 8px!important;white-space:nowrap;background:transparent;color:var(--ink);box-shadow:none;border:0;border-radius:999px}
 #list #bq .seg button.on,#list #bq .pri,#list #bq .grid button.on:not(.sub){background:var(--main);color:var(--on)}
 #bq .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 #list #bq .grid button{display:block;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
@@ -1701,6 +1701,14 @@ qzLater(5000);
 #bq .ring{width:150px;height:150px;border-radius:50%;margin:20px auto;display:grid;place-items:center;font-size:1.8rem;font-weight:700}
 #bq .ring span{width:120px;height:120px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
 @media(prefers-reduced-motion:reduce){#bq *{animation:none!important}}
+.hero2{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:18px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#1aa37f,#0f6b55);box-shadow:var(--shadow)}
+.hero2 strong{display:block;font:700 1.7rem 'Baloo 2',system-ui,sans-serif}
+#list .hero2 button{background:#fff;color:#0f6b55}
+#list #bq .wide{width:100%;margin-bottom:10px}#bq h3{margin:8px 0 10px}
+.hero2{flex-wrap:wrap}.hero2>div{flex:1;min-width:60%}.hero2 small{display:block}
+#list .hero2 button{background:#fff;color:#0f6b55}
+#list #bq .pal button.on,#list #bq .grow.on{background:var(--main);color:var(--on)}
+#list #bq .wide{margin-top:8px}
 </style>
 <script>
 /* NCERT MCQ: GitHub ka basta-quiz.json. Sirf k===true sawal. Purana PDF quiz "My PDFs" tab mein. */
@@ -1708,16 +1716,16 @@ qzLater(5000);
 const URL_='https://raw.githubusercontent.com/PrabhatsR27/Pdhaibasta/main/basta-quiz.json';
 const oldHome=quizHome;
 const box=document.createElement('div');box.id='bq';
-const mount=()=>{if(!box.isConnected){screen('Quiz');$('list').append(box)}};
+const mount=()=>{if(!box.isConnected){screen(tab==='dash'?'Progress':'Quiz');$('list').append(box)}};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const P=read('bq:p',{}),B=read('bq:b',{}),R=read('bq:r',{});   // progress, bookmarks, resume
-let data=[],board='NCERT',sub='',cls='All',find='',busy=false,note='',Z=null;
+let pdf=[],tab='ncert',kind='pdf',data=[],board='NCERT',sub='',cls='All',find='',busy=false,note='',Z=null;
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ---- storage: IndexedDB, fallback localStorage ---- */
 const db=()=>new Promise((ok,no)=>{const o=indexedDB.open('basta-gh',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onsuccess=()=>ok(o.result);o.onerror=()=>no(o.error)});
 async function idb(val){const t=(await db()).transaction('kv',val?'readwrite':'readonly'),s=t.objectStore('kv'),r=val?s.put(val,'src'):s.get('src');return new Promise((ok,no)=>{t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
-const load=async()=>{try{data=await idb()||read('bq:d',[])}catch(e){data=read('bq:d',[])}};
+const load=async()=>{await restore();pdf=(await qzAll().catch(()=>[])).filter(r=>!r.board);try{data=await idb()||read('bq:d',[])}catch(e){data=read('bq:d',[])}};
 async function sync(){
   if(busy)return;busy=true;note='';if(!Z&&box.isConnected)home();
   try{
@@ -1725,44 +1733,74 @@ async function sync(){
     const src=(await res.json()).src;if(!Array.isArray(src))throw Error('format');
     data=src.filter(r=>r.board&&r.cls);
     let kept=true;try{await idb(data)}catch(e){kept=save('bq:d',data)}
-    if(kept)save('bq:t',Date.now());else note='Data phone mein save nahi hua, offline nahi chalega.';
-  }catch(e){note='Sync nahi hua. Internet check karke dobara dabayein.'}
+    if(kept)save('bq:t',Date.now());else note='Could not save on this phone; offline mode is unavailable.';
+  }catch(e){note='Sync failed'}
   busy=false;if(!Z&&box.isConnected)home();
 }
 /* ---- grouping ---- */
-const SUBS={sci:['Science (विज्ञान)','M9 3h6M10 3v6l-6 11h16L14 9V3'],his:['History (इतिहास)','M4 21h16M5 10h14L12 4zM7 10v8M12 10v8M17 10v8'],geo:['Geography (भूगोल)','M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18'],pol:['Polity (राजनीति)','M12 4v16M6 20h12M4 8h16M4 8l-2 6h6zM20 8l-2 6h6z'],sst:['Social Science (SST)','M8 8a3 3 0 100 .1M16 8a3 3 0 100 .1M2 20c1-7 11-7 12 0M14 14c4-1 7 1 8 6']};
+const SUBS={sci:['Science','M9 3h6M10 3v6l-6 11h16L14 9V3'],his:['History','M4 21h16M5 10h14L12 4zM7 10v8M12 10v8M17 10v8'],geo:['Geography','M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18'],pol:['Polity','M12 4v16M6 20h12M4 8h16M4 8l-2 6h6zM20 8l-2 6h6z'],sst:['Social Science','M8 8a3 3 0 100 .1M16 8a3 3 0 100 .1M2 20c1-7 11-7 12 0M14 14c4-1 7 1 8 6']};
 const subKey=s=>/^sci|विज्ञान$/i.test(s)&&!/soc|सामाजिक/i.test(s)?'sci':/^his|इतिहास/i.test(s)?'his':/^geo|भूगोल/i.test(s)?'geo':/^(pol|civ)|राजनीति/i.test(s)?'pol':/^(sst|soc)|सामाजिक/i.test(s)?'sst':s;
 const TINT={sci:['#1aa37f','#0f6b55'],his:['#d9822b','#8a4b12'],geo:['#2b8fd9','#14507e'],pol:['#8b5cc7','#4f2d80'],sst:['#d1556b','#86263b']};
 const tint=k=>TINT[k]||TINT.sci;
+const IC={sync:'M20 11a8 8 0 00-15-3M4 4v4h4M4 13a8 8 0 0015 3M20 20v-4h-4',x:'M6 6l12 12M18 6L6 18',cal:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',clock:'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2',flag:'M5 21V4h13l-3 4 3 4H5',home:'M3 11l9-8 9 8M5 10v10h14V10',exam:'M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9',quiz:'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8',star:'M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
 const subName=k=>SUBS[k]?SUBS[k][0]:k;
 const boardOf=b=>/bihar|bseb/i.test(b)?'Bihar':/^up\b|uttar|\bup$/i.test(b)?'UP':'NCERT';
 const hash=s=>{let h=0;for(const c of s)h=h*31+c.codePointAt(0)|0;return h};
-function chapters(){
-  const m=new Map();
-  for(const r of data){if(boardOf(r.board)!==board)continue;
-    for(const q of r.q||[]){if(q.k!==true||!q.o?.[q.a])continue;
-      const s=subKey(r.s||q.s||'other'),name=r.ch||q.c||r.n,key=[board,r.cls,s,name].join('|');
-      if(!m.has(key))m.set(key,{key,s,cls:+r.cls,name,qs:new Map()});
-      const id=r.id+':'+hash(q.t+q.o.join('|'));m.get(key).qs.set(id,{...q,id});}}
+function chapters(src=tab==='pdf'?'PDF':'NCERT'){
+  const m=new Map(),isP=src==='PDF';
+  for(const r of isP?pdf:data){
+    if(isP?((r.kind==='theory')!==(kind==='theory')):boardOf(r.board)!==board)continue;
+    for(const q of r.q||[]){
+      if((!isP&&q.k!==true)||!q.o?.[q.a])continue;
+      const s=subKey((isP&&(r.full||!r.s||r.s==='pyq')?q.s:r.s)||q.s||'gk'),name=(isP&&r.full?q.c:r.ch||q.c)||r.n||'Other';
+      const cl=isP?0:+r.cls,key=(isP?['PDF',kind,s,name]:[board,r.cls,s,name]).join('|');
+      if(!m.has(key))m.set(key,{key,src,s,cls:cl,name,qs:new Map()});
+      const id=(isP?'p':r.id)+':'+hash(q.t+q.o.join('|'));m.get(key).qs.set(id,{id,t:q.t,o:q.o,a:q.a,e:q.e});
+    }
+  }
   return[...m.values()].map(c=>({...c,qs:[...c.qs.values()]})).sort((a,b)=>a.cls-b.cls||a.name.localeCompare(b.name,'hi',{numeric:true}));
 }
-/* ---- home ---- */
+/* ---- ek hi layout: header card, tabs, cards, subject page ---- */
+const nameOf=k=>SUBS[k]?SUBS[k][0]:qzSubName(k);
+const hero=(big,line,btn='')=>`<div class="hero2"><div class="grow"><strong>${big}</strong><small>${line}</small></div>${btn}</div>`;
+const tabs=()=>`<div class="seg">${[['ncert','NCERT MCQ'],['pdf','My PDFs']].map(x=>`<button data-a="tab" data-v="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
 function home(){
   Z=null;mount();
-  const all=chapters(),total=data.reduce((n,r)=>n+(r.q||[]).filter(q=>q.k===true).length,0),t=read('bq:t',0);
-  const keys=[...new Set([...Object.keys(SUBS),...all.map(c=>c.s)])];
-  box.innerHTML=`<div class="dash"><div class="row"><div class="grow"><strong>${total} verified Qs</strong><small>${total} verified Qs, ${t?'synced '+new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'abhi sync nahi hua'}</small></div><button class="pri" data-a="sync" ${busy?'disabled':''}>${busy?'◌ Syncing…':'⟳ Sync'}</button></div><small role="status">${esc(note)}</small></div>
-  <div class="seg"><button class="on">NCERT MCQ</button><button data-a="old">My PDFs / Saved</button></div>
-  <div class="seg">${['NCERT','Bihar','UP'].map(b=>`<button data-a="board" data-v="${b}" class="${b===board?'on':''}">${b}</button>`).join('')}</div>
-  <div class="grid">${keys.map(k=>`<button style="--c1:${tint(k)[0]};--c2:${tint(k)[1]}" class="sub ${k===sub?'on':''}" data-a="sub" data-v="${esc(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="${(SUBS[k]||SUBS.sst)[1]}"/></svg><b>${esc(subName(k))}</b><small>${all.filter(c=>c.s===k).reduce((n,c)=>n+c.qs.length,0)} Qs</small></button>`).join('')}</div>
-  ${sub?`<div class="seg">${['All',6,7,8,9,10].map(c=>`<button data-a="cls" data-v="${c}" class="${String(c)===cls?'on':''}">${c==='All'?c:'Class '+c}</button>`).join('')}</div><input id="bqf" type="search" placeholder="Chapter khojein" value="${esc(find)}" style="width:100%"><div id="bql"></div>`:''}`;
-  if(sub)list();
+  if(tab==='dash')return dash();
+  const all=chapters(),count=l=>l.reduce((n,c)=>n+c.qs.length,0);
+  if(sub){
+    box.innerHTML=`<div class="row"><button data-a="back" aria-label="Back">←</button><div class="grow"><b>${esc(nameOf(sub))}</b><small>${tab==='pdf'?'My PDFs':board}, ${count(shown())} Qs</small></div></div>
+    ${tab==='ncert'?`<div class="seg">${['All',6,7,8,9,10].map(c=>`<button data-a="cls" data-v="${c}" class="${String(c)===cls?'on':''}">${c==='All'?c:c+'th'}</button>`).join('')}</div>`:''}
+    <input id="bqf" type="search" placeholder="Search chapter" value="${esc(find)}"><div id="bql"></div>`;
+    return list();
+  }
+  const t=read('bq:t',0),keys=[...new Set([...(tab==='ncert'?Object.keys(SUBS):[]),...all.map(c=>c.s)])];
+  const top=tab==='ncert'
+    ?hero(count(all)+' Qs',note?'Sync failed, try again':t?'Synced '+new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'Not synced yet',`<button data-a="sync" ${busy?'disabled':''}>${busy?'◌ Syncing…':ic('sync')+'Sync'}</button>`)
+      +`<div class="seg">${['NCERT','Bihar','UP'].map(b=>`<button data-a="board" data-v="${b}" class="${b===board?'on':''}">${b}</button>`).join('')}</div>`
+    :hero(count(all)+' Qs',kind==='pdf'?'Extracted from PDFs':'Made from theory','<button data-a="old">Manage</button>')
+      +`<div class="seg">${[['pdf','Direct MCQ'],['theory','Theory based']].map(x=>`<button data-a="kind" data-v="${x[0]}" class="${kind===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+  box.innerHTML=tabs()+top+(keys.length?`<h3>Subjects</h3><div class="grid">${keys.map(k=>`<button style="--c1:${tint(k)[0]};--c2:${tint(k)[1]}" class="sub ${count(all.filter(c=>c.s===k))?'':'none'}" ${count(all.filter(c=>c.s===k))?'':'disabled'} data-a="sub" data-v="${esc(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="${(SUBS[k]||SUBS.sst)[1]}"/></svg><b>${esc(nameOf(k))}</b><small>${count(all.filter(c=>c.s===k))?count(all.filter(c=>c.s===k))+' Qs':'Coming soon'}</small></button>`).join('')}</div>`
+    :'<div class="dash">No questions here yet.</div>');
 }
-const shown=()=>chapters().filter(c=>c.s===sub&&(cls==='All'||c.cls==cls));
+const shown=()=>chapters().filter(c=>c.s===sub&&(tab==='pdf'||cls==='All'||c.cls==cls));
 function list(){
   const l=shown().filter(c=>c.name.toLowerCase().includes(find.toLowerCase()));
-  box.querySelector('#bql').innerHTML=l.map((c,i)=>{const n=c.qs.filter(q=>q.id in P).length,no=c.name.match(/\d+/)?.[0]||i+1,st=!n?'Not Started':n<c.qs.length?'In Progress':'Completed';
-    return`<button class="ch" data-a="open" data-v="${esc(c.key)}"><small>Class ${c.cls}, Chapter ${no}</small><b>${esc(c.name.replace(/^अध्याय\s*\d+\s*[–:-]\s*/,''))}</b><small>${c.qs.length} Qs, ${st}${R[c.key]?', Resume':''}</small><div class="bar"><i style="width:${n/c.qs.length*100}%"></i></div></button>`}).join('')||'<p>Yahan abhi koi verified sawal nahi hai. Sync karein ya doosri class chunein.</p>';
+  box.querySelector('#bql').innerHTML=l.map((c,i)=>{const n=c.qs.filter(q=>q.id in P).length,st=!n?'Not Started':n<c.qs.length?'In Progress':'Completed';
+    const pc=Math.round(n/c.qs.length*100);
+    return`<button class="ch chrow" data-a="open" data-v="${esc(c.key)}"><span class="grow"><small>${c.cls?'Class '+c.cls+', ':''}Chapter ${c.name.match(/\d+/)?.[0]||i+1}</small><b>${esc(c.name.replace(/^अध्याय\s*\d+\s*[–:-]\s*/,''))}</b><small>${c.qs.length} Qs, ${st}</small>${R[c.key]?`<span class="chip" data-a="res" data-v="${esc(c.key)}">▶ Resume</span>`:''}</span><span class="rg" style="--p:${pc}%"><i>${pc}%</i></span></button>`}).join('')||'<div class="dash">No chapter found.</div>';
+}
+/* ---- dashboard: har test ka record ---- */
+const wrongAll=()=>[...new Map(read('bq:h',[]).flatMap(h=>h.qs).filter(q=>P[q.id]===0).map(q=>[q.id,q])).values()];
+function dash(){
+  const h=read('bq:h',[]),sum=k=>h.reduce((n,x)=>n+x[k],0),c=sum('c'),w=sum('w'),bad=wrongAll().length;
+  box.innerHTML=hero((c+w?Math.round(c/(c+w)*100):0)+'% Accuracy',h.length+' tests recorded')
+  +`<div class="row">${[['Correct',c,'g'],['Wrong',w,'r'],['Skipped',sum('s'),'y']].map(x=>`<div class="stat ${x[2]}"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
+  <div class="dg"><button class="pri" data-a="wrongs" ${bad?'':'disabled'}>${ic('x')}Wrong answers (${bad})</button><button class="pri" data-a="daily">${ic('cal')}Daily 10</button><button class="plain" data-a="mock">${ic('clock')}Mock test</button><button class="plain" data-a="reports">${ic('flag')}Reported (${Object.keys(X).length})</button></div>
+  ${weak(h)}<button class="wide plain" data-a="oldhist">Old PDF quiz attempts</button><h3>Test history</h3>`
+  +(h.map((x,i)=>`<div class="dash"><strong>${esc(x.name)}</strong><small>${x.src}, ${new Date(x.t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</small><small>${x.c} correct, ${x.w} wrong, ${x.s} skip, ${x.n} total</small><div class="row"><button data-a="again" data-v="${i}">Re-attempt</button><button class="plain" data-a="bad" data-v="${i}" ${x.w?'':'disabled'}>Wrong only</button></div></div>`).join('')||'<div class="dash">Finish a quiz and it will appear here.</div>')+'<h3>Reading progress</h3><div id="bqrp"></div>';
+  stats(box.querySelector('#bqrp'));
 }
 function sheet(html){closeSheet();box.insertAdjacentHTML('beforeend',`<div class="shade" data-a="close"><div class="sheet">${html}</div></div>`)}
 const closeSheet=()=>box.querySelector('.shade')?.remove();
@@ -1771,21 +1809,21 @@ const MODES={all:['All Questions',()=>true],new:['Only Unattempted',q=>!(q.id in
 function quick(){
   const n=pick.qs.filter(MODES[mode][1]).length;
   sheet(`<b>${esc(pick.name)}</b><div class="grid" style="margin:12px 0">${Object.entries(MODES).map(([k,v])=>`<button data-a="mode" data-v="${k}" class="${k===mode?'on':''}">${v[0]}<small>${pick.qs.filter(v[1]).length} Qs</small></button>`).join('')}</div>
-  <label><input type="checkbox" id="bqm" ${mix?'checked':''}> Shuffle Questions</label>
+  <button class="wide plain" data-a="mix">Shuffle questions: ${mix?'On':'Off'}</button>
   ${R[pick.key]?'<button data-a="resume" style="width:100%;margin-top:10px">Resume</button>':''}<button class="pri" data-a="start" style="width:100%;margin-top:10px" ${n?'':'disabled'}>Start Quiz</button>`);
 }
 /* ---- quiz ---- */
 function begin(ch,qs,ans={},i=0){Z={ch,qs,ans,i};quiz()}
-const keep=()=>{R[Z.ch.key]={ids:Z.qs.map(q=>q.id),ans:Z.ans,i:Z.i};save('bq:r',R)};
-const state=n=>{const a=Z.ans[n];return a===undefined?'':a<0?'y':a===Z.qs[n].a?'g':'r'};
+const keep=()=>{if(Z.mock)return;R[Z.ch.key]={ids:Z.qs.map(q=>q.id),ans:Z.ans,i:Z.i};save('bq:r',R);save('bq:last',{ch:{...Z.ch,qs:undefined},qs:Z.qs,ans:Z.ans,i:Z.i})};
+const state=n=>{const a=Z.ans[n];if(Z.mock)return a===undefined?'':a<0?'y':'on';return a===undefined?'':a<0?'y':a===Z.qs[n].a?'g':'r'};
 function quiz(shake){
-  const{qs,i,ans}=Z,q=qs[i],a=ans[i],done=a>=0,two=n=>String(n).padStart(2,'0');
+  const{qs,i,ans}=Z,q=qs[i],a=ans[i],done=a>=0&&!Z.mock,two=n=>String(n).padStart(2,'0');
   mount();
   box.innerHTML=`<div class="qz"><div class="row"><button class="plain" data-a="home" aria-label="Back">←</button><b class="grow">${esc(Z.ch.name)}</b><button class="plain" data-a="star" aria-label="Bookmark" aria-pressed="${!!B[q.id]}">${B[q.id]?'★':'☆'}</button><button class="plain" data-a="pal">${two(i+1)} / ${two(qs.length)}</button></div>
   <div class="qz-prog"><i style="width:${(i+1)/qs.length*100}%"></i></div>
-  <div class="qz-card"><small>Question ${i+1}</small><div class="qz-q">${esc(q.t)}</div>
-  ${q.o.map((o,n)=>{const c=done?(n===q.a?'ok':n===a?'no':''):'';return`<button class="qz-opt ${c} ${shake&&c==='no'?'shake':''}" data-a="ans" data-v="${n}" ${done?'disabled':''}><b>${'ABCD'[n]||n+1}</b><span class="grow">${esc(o)}</span>${c==='ok'?'✓':c==='no'?'✗':''}</button>`}).join('')}</div>
-  ${done&&q.e?`<div class="qz-note ${a===q.a?'ok':'no'}"><strong>व्याख्या (Explanation)</strong><p>${esc(q.e)}</p></div>`:''}
+  <div class="qz-card"><small>Question ${i+1}${Z.mock?', Time <b id="bqt">'+left()+'</b>':''}</small><div class="qz-q">${esc(q.t)}</div>
+  ${q.o.map((o,n)=>{const c=done?(n===q.a?'ok':n===a?'no':''):Z.mock&&n===a?'pick':'';return`<button class="qz-opt ${c} ${shake&&c==='no'?'shake':''}" data-a="ans" data-v="${n}" ${done?'disabled':''}><b>${'ABCD'[n]||n+1}</b><span class="grow">${esc(o)}</span>${c==='ok'?'✓':c==='no'?'✗':''}</button>`}).join('')}</div>
+  ${done&&q.e?`<div class="qz-note ${a===q.a?'ok':'no'}"><strong>Explanation</strong><p>${esc(q.e)}</p></div>`:''}${done?'<button class="plain wide" data-a="report">'+(X[q.id]?'Reported':'Report wrong answer')+'</button>':''}
   <div class="qz-foot" style="bottom:${document.querySelector('nav')?.offsetHeight||0}px"><button class="plain" data-a="prev" ${i?'':'disabled'}>Previous</button><button class="plain" data-a="skip">Skip</button><button class="qz-go" data-a="next">${i<qs.length-1?'Next':'Finish'}</button></div></div>`;
   if(!shake)scrollTo(0,0);
 }
@@ -1793,50 +1831,191 @@ function go(n){if(n<0)return;if(n>=Z.qs.length)return result();Z.i=n;keep();quiz
 function result(){
   const{qs,ans}=Z,c=qs.filter((q,n)=>ans[n]===q.a).length,w=qs.filter((q,n)=>ans[n]>=0&&ans[n]!==q.a).length,pct=Math.round(c/qs.length*100);
   delete R[Z.ch.key];save('bq:r',R);
+  localStorage.removeItem('bq:last');
+  if(Z.mock){qs.forEach((q,n)=>{if(ans[n]>=0)P[q.id]=ans[n]===q.a?1:0});save('bq:p',P);Z.mock=0}
+  if(!Z.saved){Z.saved=1;save('bq:h',[{t:Date.now(),src:Z.ch.src,key:Z.ch.key,name:Z.ch.name,sk:Z.ch.s,cls:Z.ch.cls,c,w,s:qs.length-c-w,n:qs.length,qs,ans},...read('bq:h',[])].slice(0,40))}
   box.innerHTML=`<div class="qz-end"><h2>Score Card</h2><small>${esc(Z.ch.name)}</small><div class="ring" style="background:conic-gradient(#34D399 ${pct}%,#1E293B 0)"><span>${pct}%</span></div>
   <div class="row">${[['Correct',c,'g'],['Wrong',w,'r'],['Skipped',qs.length-c-w,'y']].map(x=>`<div class="stat ${x[2]}"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
-  ${[['review','Review Wrong Answers',w],['retake','Retake Chapter',1],['nextch','Next Chapter →',nextCh()]].map(x=>`<button data-a="${x[0]}" style="width:100%;margin:5px 0" ${x[2]?'':'disabled'}>${x[1]}</button>`).join('')}<button data-a="home" style="width:100%">Chapter list</button></div>`;
-  scrollTo(0,0);
+  ${[['review','Review Wrong Answers',w],['retake','Retake Chapter',1],['nextch','Next Chapter →',nextCh()]].map(x=>`<button class="${x[0]==='nextch'?'':'plain'}" data-a="${x[0]}" style="width:100%;margin:5px 0" ${x[2]?'':'disabled'}>${x[1]}</button>`).join('')}<button class="plain" data-a="home" style="width:100%">Back to list</button></div>`;
+  scrollTo(0,0);backup();
 }
-const nextCh=()=>{const l=chapters().filter(c=>c.s===Z.ch.s&&c.cls===Z.ch.cls);return l[l.findIndex(c=>c.key===Z.ch.key)+1]};
+const nextCh=()=>{const l=chapters(Z.ch.src).filter(c=>c.s===Z.ch.s&&c.cls===Z.ch.cls);return l[l.findIndex(c=>c.key===Z.ch.key)+1]};
 /* ---- events ---- */
 box.onclick=e=>{
-  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+  const el=e.target.closest('[data-a]');if(!el)return;let a=el.dataset.a;const v=el.dataset.v;
+  if(a==='res'){pick=shown().find(c=>c.key===v);a='resume'}
   if(a==='close'){if(e.target===el)closeSheet()}
   else if(a==='old'){inOld=true;quizHome()}
   else if(a==='sync')sync();
   else if(a==='board'){board=v;sub='';home()}
-  else if(a==='sub'){sub=v;cls='All';find='';home();box.querySelector('#bqf').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(a==='sub'){sub=v;cls='All';find='';home();scrollTo(0,0)}
+  else if(a==='back'){sub='';home()}
+  else if(a==='tab'){tab=v;sub='';find='';home()}
+  else if(a==='kind'){kind=v;home()}
+  else if(a==='mix'){mix=!mix;quick()}
+  else if(a==='oldhist')qzHistory();
+  else if(a==='daily')daily();
+  else if(a==='reading')stats();
+  else if(a==='report'){const q=Z.qs[Z.i];X[q.id]={q:q.t,o:q.o,marked:q.o[q.a],name:Z.ch.name};save('bq:x',X);backup();quiz(true)}
+  else if(a==='reports'){const t=Object.values(X).map((x,i)=>`${i+1}. [${x.name}] ${x.q}\nOptions: ${x.o.join(' | ')}\nMarked: ${x.marked}`).join('\n\n')||'No reports.';sheet(`<button class="pri wide" data-a="copy">Copy list</button><div id="bqrep" style="white-space:pre-wrap">${esc(t)}</div>`)}
+  else if(a==='copy')navigator.clipboard?.writeText(box.querySelector('#bqrep').textContent).then(()=>el.textContent='✓ Copied');
+  else if(a==='mock'){picked.clear();mockSheet()}
+  else if(a==='mpick'){picked.has(v)?picked.delete(v):picked.add(v);el.classList.toggle('on')}
+  else if(a==='mn'){mn=+v;box.querySelectorAll('[data-a="mn"]').forEach(b=>b.classList.toggle('on',b===el))}
+  else if(a==='mgo'){const qs=every().filter(c=>picked.has(c.key)).flatMap(c=>c.qs).sort(()=>Math.random()-.5).slice(0,mn);if(!qs.length)return;begin({key:'mock',src:'Mock',name:'Mock test',qs},qs);Z.mock=1;Z.end=Date.now()+qs.length*60000;quiz();clearInterval(tick);tick=setInterval(()=>{if(!Z?.mock||!box.isConnected)return clearInterval(tick);const t=box.querySelector('#bqt');if(t)t.textContent=left();if(Date.now()>=Z.end)result()},1000)}
+  else if(a==='wrongs')begin({key:'wrongs',src:'Revision',name:'Wrong answers',qs:wrongAll()},wrongAll());
+  else if(a==='again'||a==='bad'){const x=read('bq:h',[])[+v],qs=a==='bad'?x.qs.filter((q,n)=>x.ans[n]>=0&&x.ans[n]!==q.a):x.qs;begin({key:x.key,src:x.src,name:x.name,s:x.sk,cls:x.cls,qs},qs)}
   else if(a==='cls'){cls=v;home()}
   else if(a==='open'){pick=shown().find(c=>c.key===v);mode='all';quick()}
   else if(a==='mode'){mode=v;quick()}
   else if(a==='start'){const qs=pick.qs.filter(MODES[mode][1]);if(mix)for(let i=qs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[qs[i],qs[j]]=[qs[j],qs[i]]}begin(pick,qs)}
   else if(a==='resume'){const s=R[pick.key],m=new Map(pick.qs.map(q=>[q.id,q])),qs=[],ans={};s.ids.forEach((id,n)=>{if(m.has(id)){if(n in s.ans)ans[qs.length]=s.ans[n];qs.push(m.get(id))}});qs.length?begin(pick,qs,ans,Math.min(s.i,qs.length-1)):(delete R[pick.key],quick())}
-  else if(a==='ans'){const q=Z.qs[Z.i];Z.ans[Z.i]=+v;P[q.id]=+v===q.a?1:0;save('bq:p',P);keep();quiz(true)}
-  else if(a==='star'){const id=Z.qs[Z.i].id;B[id]?delete B[id]:B[id]=1;save('bq:b',B);quiz()}
-  else if(a==='pal')sheet(`<b>Question Palette</b><small>Green sahi, red galat, amber skipped</small><div class="pal">${Z.qs.map((q,n)=>`<button class="${state(n)}" data-a="jump" data-v="${n}">${n+1}</button>`).join('')}</div>`);
+  else if(a==='ans'){const q=Z.qs[Z.i];Z.ans[Z.i]=+v;if(!Z.mock){P[q.id]=+v===q.a?1:0;save('bq:p',P)}keep();quiz(true)}
+  else if(a==='star'){const id=Z.qs[Z.i].id;B[id]?delete B[id]:B[id]=1;save('bq:b',B);backup();quiz()}
+  else if(a==='pal')sheet(`<b>Question Palette</b><small>Green correct, red wrong, amber skipped</small><div class="pal">${Z.qs.map((q,n)=>`<button class="${state(n)}" data-a="jump" data-v="${n}">${n+1}</button>`).join('')}</div>`);
   else if(a==='jump')go(+v);
   else if(a==='prev')go(Z.i-1);
   else if(a==='next')go(Z.i+1);
   else if(a==='skip'){if(!(Z.i in Z.ans))Z.ans[Z.i]=-1;go(Z.i+1)}
   else if(a==='home')home();
   else if(a==='review')begin(Z.ch,Z.qs.filter((q,n)=>Z.ans[n]>=0&&Z.ans[n]!==q.a));
-  else if(a==='retake')begin(Z.ch,chapters().find(c=>c.key===Z.ch.key).qs);
+  else if(a==='retake')begin(Z.ch,Z.ch.qs);
   else if(a==='nextch'){const c=nextCh();begin(c,c.qs)}
 };
 box.oninput=e=>{if(e.target.id==='bqf'){find=e.target.value;list()}else if(e.target.id==='bqm')mix=e.target.checked};
 let sx=0,sy=0;
 box.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};
 box.ontouchend=e=>{if(!Z||!box.querySelector('.qz-foot')||box.querySelector('.shade'))return;const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y))go(Z.i+(x<0?1:-1))};
+/* ---- report, mock, daily, weak ---- */
+const X=read('bq:x',{}),picked=new Set();let mn=25,tick;
+const left=()=>{const t=Math.max(0,Math.ceil((Z.end-Date.now())/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const every=()=>[...chapters('NCERT'),...chapters('PDF')];
+function mockSheet(){sheet(`<b>Mock test</b><small>Pick chapters. 1 minute per question.</small><div class="row" style="margin-top:10px">${[10,25,50].map(n=>`<button class="grow ${n===mn?'on pri':'plain'}" data-a="mn" data-v="${n}">${n} Qs</button>`).join('')}</div>${every().map(c=>`<button class="ch" data-a="mpick" data-v="${esc(c.key)}"><b>${esc(c.name)}</b><small>${c.cls?'Class '+c.cls+', ':''}${esc(nameOf(c.s))}, ${c.qs.length} Qs</small></button>`).join('')}<button class="pri wide mgo" data-a="mgo">Start test</button>`)}
+function daily(){
+  const day=new Date().toDateString(),m=new Map([...read('bq:h',[]).flatMap(h=>h.qs),...every().flatMap(c=>c.qs)].filter(q=>P[q.id]===0||B[q.id]).map(q=>[q.id,q]));
+  const qs=[...m.values()].sort((a,b)=>hash(day+a.id)-hash(day+b.id)).slice(0,10);
+  mount();if(!qs.length)return sheet('<b>Nothing to revise yet</b><small>Wrong and bookmarked questions will show here.</small>');
+  begin({key:'daily',src:'Revision',name:'Daily revision',qs},qs);
+}
+function weak(h){
+  const m={};for(const x of h){const r=m[x.name]||(m[x.name]=[0,0]);r[0]+=x.w;r[1]+=x.c+x.w}
+  const l=Object.entries(m).filter(x=>x[1][0]).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]).slice(0,3);
+  return l.length?'<h3>Weak chapters</h3>'+l.map(x=>`<div class="dash"><strong>${esc(x[0])}</strong><small>${x[1][0]} wrong / ${x[1][1]} attempt</small></div>`).join(''):'';
+}
+/* ---- cloud backup: PDF quiz wale Drive sync ke saath (board='_bk' se chhupa rehta hai) ---- */
+async function backup(){try{await qzPut({id:'bq-backup',n:'',s:'',ch:'',board:'_bk',full:false,done:true,skip:0,q:[],data:{p:P,b:B,x:X,h:read('bq:h',[])}});qzSync()?.catch(()=>{})}catch(e){}}
+async function restore(){try{const d=(await qzGet('bq-backup'))?.data;if(!d)return;
+  for(const[t,src,k]of[[P,d.p,'bq:p'],[X,d.x,'bq:x'],[B,localStorage.getItem('bq:b')?{}:d.b,'bq:b']]){for(const i in src)if(!(i in t))t[i]=src[i];save(k,t)}
+  save('bq:h',[...new Map([...d.h,...read('bq:h',[])].map(x=>[x.t,x])).values()].sort((a,b)=>b.t-a.t).slice(0,40))}catch(e){}}
+/* ---- phone ka back button ---- */
+const deep=()=>box.isConnected&&(Z||sub||box.querySelector('.shade'));
+const guard=()=>{if(deep()&&!history.state?.bq)history.pushState({bq:1},'')};
+document.addEventListener('click',()=>setTimeout(guard));
+addEventListener('popstate',()=>{if(!deep())return;if(box.querySelector('.shade'))closeSheet();else if(Z)home();else{sub='';home()}guard()});
+/* ---- Home, Exam, Important par bhi wahi header card ---- */
+const card=(title,line)=>{const d=el('div','','hero2');d.innerHTML=`<div><strong>${title}</strong><small>${line}</small></div>`;return d};
+async function today(){
+  await load();if(!data.length)sync();if($('title').textContent!=='Padhai Basta'||$('bqtoday'))return;
+  const d=card("Today's study",'Continue where you left off'),l=read('bq:last',null);d.id='bqtoday';
+  if(l)d.append(el('button','Resume','',()=>{mount();begin({...l.ch,qs:l.qs.slice()},l.qs,l.ans,l.i)}));
+  d.append(el('button','Daily 10','',daily));$('top').prepend(d);
+}
+const oldShelf=shelf;shelf=function(){const r=oldShelf.apply(this,arguments);today();return r};today();
+/* menu icons, khali screens, emoji saaf */
+document.querySelectorAll('nav button').forEach((b,n)=>{const i=b.querySelector('.ico');if(i)i.innerHTML=ic(['home','exam','quiz','star','chart'][n])});
+const tidy=()=>{const g=$('msg'),e=/No exam|mark a page/.test(g.textContent);if(g.classList.contains('empty')!==e)g.classList.toggle('empty',e);
+  if(/mark a page/.test(g.textContent)&&!g.querySelector('button'))g.append(el('button','Browse books','',()=>shelf()));
+  document.querySelectorAll('.tile .count').forEach(c=>{if(/^0 /.test(c.textContent)){c.textContent='Coming soon';c.closest('.tile').classList.add('soon')}});
+  document.querySelectorAll('#top .dash small').forEach(x=>{const t=x.textContent.replace(/^[^A-Za-z]+/,'');if(t!==x.textContent)x.textContent=t})};
+new MutationObserver(tidy).observe(document.querySelector('main'),{childList:true,subtree:true,characterData:true});tidy();
+/* Progress tab = Dashboard */
+document.addEventListener('click',e=>{if(!e.target.closest('nav button')?.textContent.includes('Progress'))return;e.stopPropagation();tab='dash';sub='';inOld=false;screen('Progress');$('list').append(box);load().then(home)},true);
 /* Quiz tab ab yahan khulta hai; PDF wale andar ke Back button purane tab par hi laute */
 let inOld=false;
 quizHome=async()=>{
-  if(inOld){await oldHome();$('top').prepend(el('button','← NCERT MCQ','plain',()=>{inOld=false;quizHome()}));return}
-  const me=screen('Quiz');await load();if(me!==view)return;home();if(!data.length)sync();
+  if(inOld){await oldHome();$('top').prepend(el('button','← Quiz','plain',()=>{inOld=false;quizHome()}));return}
+  if(tab==='dash')tab='ncert';const me=screen('Quiz');await load();if(me!==view)return;home();if(!data.length)sync();
 };
-document.addEventListener('click',e=>{if(e.target.closest('nav button')?.textContent.includes('Quiz'))inOld=false},true);
+document.addEventListener('click',e=>{if(e.target.closest('nav button')?.textContent.includes('Quiz')){inOld=false;sub='';if(tab==='dash')tab='ncert'}},true);
 })();
 </script>
+<style>
+/* Ek hi size system: button 46px, card radius 18px, padding 14px, gap 10px */
+:root{--h:46px;--rb:14px;--rc:18px}
+main :is(button,label.btn,a.btn):not(.tile,.dash,.open,.pin,.ch,.sub,.qz-opt,.hacts *,[hidden]),#top>:is(button,label.btn){box-sizing:border-box!important;height:var(--h)!important;min-height:var(--h)!important;padding:0 14px!important;border-radius:var(--rb)!important;font-size:.95rem!important;line-height:1.2!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
+main :is(input[type=text],input[type=search],input[type=password],input[type=url],input[type=date],select){box-sizing:border-box!important;height:var(--h)!important;min-height:var(--h)!important;border-radius:var(--rb)!important}
+main :is(.dash,.item,.qz-card,.stat,.hero2,.pg-panel,.pg-tile,.pg-hero){box-sizing:border-box;border-radius:var(--rc)!important}
+main :is(.dash,.qz-card,.hero2,.pg-panel,.pg-hero){padding:14px!important;margin:0 0 10px!important}
+#list #bq .ch{border-radius:var(--rc)!important;padding:14px!important;margin:0 0 10px!important}
+.tile,.tile.addtile,#list #bq .grid button.sub{box-sizing:border-box!important;height:150px!important;min-height:150px!important;border-radius:var(--rc)!important;padding:14px!important}
+.tile::after,.tile::before{border-radius:var(--rc)}
+#list #bq .grid button:not(.sub){height:64px!important;white-space:normal}
+#list #bq .seg button{height:40px!important;min-height:40px!important;border-radius:999px!important}
+#list .dash .row>button,#list .hero2>button{flex:1 1 0}
+#list button.qz-opt{min-height:56px!important;border-radius:var(--rb)!important}
+main button.plain{border:1px solid var(--line)!important}
+#list #bq .ch.on{background:var(--main);color:var(--on)}
+#list #bq .mgo{position:sticky;bottom:0}
+#list #bq .hero2{height:100px!important;flex-wrap:nowrap}
+#list #bq .hero2>div{min-width:0}#list #bq .hero2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list #bq .hero2>button{flex:0 0 120px!important;width:120px!important}
+.head{gap:8px!important}.head h1{font-size:1.3rem!important;white-space:nowrap}
+.hacts{gap:4px!important}.hacts button{box-sizing:border-box!important;height:36px!important;min-height:36px!important;min-width:36px!important;width:auto;padding:0 8px!important;border-radius:12px!important;font-size:.85rem!important}
+#top>label.btn:only-child,#top>button:only-child:not(.fab){display:flex!important;width:100%}
+#list #bq .grid button:not(.sub){flex-direction:column!important;gap:2px!important}
+#list .dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+#list #bq .dg button{width:100%!important;height:64px!important;margin:0!important;white-space:normal}
+</style>
+<style>
+.ic{width:20px;height:20px;flex:none}nav .ico .ic{width:26px;height:26px}
+.tile,.tile.addtile,#list #bq .grid button.sub{height:120px!important;min-height:120px!important}
+.tile b{width:40px!important;height:40px!important;font-size:1.4rem!important}.tile .pin{width:36px!important;height:36px!important}.tile .count{bottom:12px!important}
+#list #bq .sub svg{width:28px;height:28px;margin-bottom:6px}#list #bq .sub.none{opacity:.45;filter:grayscale(.5);cursor:default}
+#top>div:has(>.two){display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}#top>div:has(>.two)>.two{display:contents}
+#top>div:has(>.two) .dash{height:68px!important;margin:0!important;padding:8px!important;overflow:hidden}#top>div:has(>.two) .dash strong{display:block;font-size:.85rem;line-height:1.25}#top>div:has(>.two) .dash small{font-size:.72rem}
+#list #bq .chrow{display:flex!important;align-items:center;gap:12px}
+#bq .rg{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--main) var(--p),var(--line) 0)}
+#bq .rg i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);font:700 .7rem system-ui}
+#bq .chip{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--main);color:var(--on);font-size:.8rem;font-weight:700}
+#msg.empty{margin:40px 0;padding:32px 20px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px}
+#top .hero2{margin-bottom:8px}#top .hero2>div{flex:1 0 100%}
+#top .hero2>button{flex:1 1 0!important;background:#fff!important;color:#0f6b55!important}
+#top>label.btn{display:flex!important;width:100%}
+#top>div:has(>.two)>.dash:not(:has(strong:not(:empty)))::after{content:"Not connected";display:block;font-weight:700;font-size:.8rem}
+#msg.empty button{display:flex!important;margin:16px auto 0!important}
+#msg.empty::before{content:"☆";display:block;font-size:2.6rem;color:var(--main)}#msg.empty button{display:block;margin:16px auto 0}
+</style>
+<style>
+/* 2 card ek saath, badi screen par 3 */
+main .grid,#list #bq .grid:has(.sub){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+@media(min-width:600px){main .grid,#list #bq .grid:has(.sub){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+main .grid>.tile{width:auto;min-width:0;margin:0!important;padding:10px!important}
+.tile .pin{right:8px!important;top:8px!important}
+.tile .count{right:8px!important;top:52px!important;bottom:auto!important;font-size:.75rem!important;padding:3px 8px!important}
+.tile>span.name,.tile>.name,.hero>.name{max-width:100%!important;padding:4px 12px!important;font-size:.95rem!important}
+.tile.soon{filter:grayscale(.65);opacity:.65}
+</style>
+<style>
+/* Light mode: indigo palette (dark mode pehle jaisa) */
+:root[data-theme="light"] .pg-ring{background:radial-gradient(closest-side,#4a40cf 76%,transparent 78%),conic-gradient(#ffd54a calc(var(--p)*1%),#ffffff2b 0)!important}
+@media(prefers-color-scheme:light){:root:not([data-theme]) .pg-ring{background:radial-gradient(closest-side,#4a40cf 76%,transparent 78%),conic-gradient(#ffd54a calc(var(--p)*1%),#ffffff2b 0)!important}}
+:root[data-theme="light"] .pg-ring::before,:root[data-theme="light"] .pg-ring::after{background:#4f46e5!important}
+@media(prefers-color-scheme:light){:root:not([data-theme]) .pg-ring::before,:root:not([data-theme]) .pg-ring::after{background:#4f46e5!important}}
+:root[data-theme="light"]{--bg:#e3e5f6;--card:#f1f0ff;--ink:#1a2036;--soft:#5b6478;--main:#4f46e5;--on:#fff;--tab:#f59e0b;--line:#cfd2ee;--shadow:0 4px 14px #1a203612}
+:root[data-theme="light"] body{background:radial-gradient(circle at 100% 0,#c7d2fe80,transparent 42%),var(--bg)}
+:root[data-theme="light"] .hero2,:root[data-theme="light"] .pg-hero,:root[data-theme="light"] .hacts #reload{background:linear-gradient(135deg,#6366f1,#4338ca)!important;color:#fff}
+:root[data-theme="light"] #list .hero2 button,:root[data-theme="light"] #top .hero2>button{color:#4338ca!important}
+@media(prefers-color-scheme:light){
+:root:not([data-theme]){--bg:#e3e5f6;--card:#f1f0ff;--ink:#1a2036;--soft:#5b6478;--main:#4f46e5;--on:#fff;--tab:#f59e0b;--line:#cfd2ee;--shadow:0 4px 14px #1a203612}
+:root:not([data-theme]) body{background:radial-gradient(circle at 100% 0,#c7d2fe80,transparent 42%),var(--bg)}
+:root:not([data-theme]) .hero2,:root:not([data-theme]) .pg-hero,:root:not([data-theme]) .hacts #reload{background:linear-gradient(135deg,#6366f1,#4338ca)!important;color:#fff}
+:root:not([data-theme]) #list .hero2 button,:root:not([data-theme]) #top .hero2>button{color:#4338ca!important}
+}
+</style>
+<style>
+:root[data-theme="light"] #list .hero2 button,:root[data-theme="light"] #top .hero2>button{background:#eceaff!important}:root[data-theme="light"] #list #bq .sheet,:root[data-theme="light"] #list #bq .qz-opt b{background:#f1f0ff}
+@media(prefers-color-scheme:light){:root:not([data-theme]) #list .hero2 button,:root:not([data-theme]) #top .hero2>button{background:#eceaff!important}:root:not([data-theme]) #list #bq .sheet,:root:not([data-theme]) #list #bq .qz-opt b{background:#f1f0ff}}
+</style>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>
 // ---- header: theme, login/sync, logout ----
