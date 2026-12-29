@@ -2,7 +2,7 @@ import fs from 'fs';
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY_FILL || process.env.GEMINI_API_KEY;
 const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
-const FILE = 'basta-quiz.json';
+const FILE = 'drive-pdf-quiz.json';
 
 const BATCH_SIZE = 40;
 const MAX_BATCHES_PER_RUN = 40;
@@ -79,15 +79,11 @@ async function main() {
   if (!fs.existsSync(FILE)) throw new Error(`${FILE} not found!`);
   const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 
-  // Saare k:true sawal jo abhi tak AI se verify (v_ai) nahi hue hain
+  // Checks both k:true and k:false questions that haven't been verified by AI yet
   const pending = [];
-  
   for (const src of data.src || []) {
-    const u = (src.url || '').toLowerCase();
-    // eVidyarthi ko chhod kar baaki (PDF/Drishti) sawal check karein
-    if (u.includes('evidyarthi')) continue;
     for (const q of src.q || []) {
-      if (q.k && !q.v_ai) {
+      if (!q.v_ai) {
         pending.push(q);
       }
     }
