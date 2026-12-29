@@ -1,0 +1,32 @@
+name: Verify PDF Answers
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: fill-answers
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run verify_pdf_answers.mjs
+        env:
+          GEMINI_API_KEY_FILL: ${{ secrets.GEMINI_API_KEY_FILL }}
+        run: node verify_pdf_answers.mjs
+      - name: Commit updated basta-quiz.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add basta-quiz.json
+          git commit -m "Verify PDF MCQ answers with AI" || echo "No changes"
+          git pull --rebase origin main
+          git push origin main
