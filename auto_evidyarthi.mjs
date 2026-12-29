@@ -110,14 +110,20 @@ async function main() {
     ? JSON.parse(fs.readFileSync(FILE, 'utf8'))
     : { src: [] };
 
+  // Duplicate check sirf CBSE / NCERT Hindi Medium sawalon ke beech hoga
   const globalSeen = new Set();
   for (const s of data.src || []) {
+    const b = (s.board || '').toLowerCase();
+    const u = (s.url || '').toLowerCase();
+    const isNcert = b.includes('cbse') || b.includes('ncert') || u.includes('cbse');
+    if (!isNcert) continue;
+
     for (const q of s.q || []) {
       const key = normText(q.t);
       if (key) globalSeen.add(key);
     }
   }
-  console.log(`Loaded ${globalSeen.size} unique existing questions (duplicates skipped).`);
+  console.log(`Loaded ${globalSeen.size} unique existing NCERT/CBSE questions (UP/Bihar excluded from dup check).`);
 
   const visitedMcqPages = new Set();
   let totalAdded = 0;
@@ -136,7 +142,6 @@ async function main() {
       continue;
     }
 
-    // Subject pages se MCQ index / chapter links nikalna
     const mcqLinks = new Set();
     for (const subUrl of subjectLinks) {
       try {
@@ -160,9 +165,13 @@ async function main() {
 
       try {
         const html = await fetchHtml(mcqUrl);
-        // Agar ye MCQ index page hai to iske andar ke chapter links bhi check karein
-        const innerLinks = getLinks(html).filter(l => /mcq-chapter/i.test(l));
-        const targets = innerLinks.length > 0 ? innerLinks : [mcqUrl];
+        const allInner = getLinks(html).filter(l =>
+          l !== mcqUrl &&
+          (/mcq/i.test(l) || /chapter/i.test(l)) &&
+          /hindi/i.test(l)
+        );
+        const targets = allInner.length > 0 ? allInner : [mcqUrl];
+        console.log(`  [INDEX] ${mcqUrl.split('/').pop()} -> found ${allInner.length} chapter links`);
 
         for (const tUrl of targets) {
           if (visitedMcqPages.has(tUrl) && tUrl !== mcqUrl) continue;
@@ -170,38 +179,38 @@ async function main() {
 
           const tHtml = tUrl === mcqUrl ? html : await fetchHtml(tUrl);
           const parsed = parseMcqs(tHtml);
-          if (parsed.length === 0) continue;
-
-          let srcObj = (data.src || []).find(s => s.url === tUrl);
-          if (!srcObj) {
-            srcObj = {
-              board: 'CBSE',
-              medium: 'Hindi',
-              cls: item.cls,
-              subject: tUrl.includes('science') && !tUrl.includes('social') ? 'Science' :
-                       tUrl.includes('social') || tUrl.includes('sst') ? 'SST' :
-                       tUrl.includes('math') ? 'Maths' : 'General',
-              chapter: tUrl.split('/').pop() || 'chapter',
-              url: tUrl,
-              q: []
-            };
-            data.src.push(srcObj);
-          }
-
           let added = 0;
-          for (const q of parsed) {
-            const key = normText(q.t);
-            if (!key || globalSeen.has(key)) continue;
-            globalSeen.add(key);
-            srcObj.q.push(q);
-            added++;
+          let dup = 0;
+
+          if (parsed.length > 0) {
+            let srcObj = (data.src || []).find(s => s.url === tUrl);
+            if (!srcObj) {
+              srcObj = {
+                board: 'CBSE',
+                medium: 'Hindi',
+                cls: item.cls,
+                subject: tUrl.includes('science') && !tUrl.includes('social') ? 'Science' :
+                         tUrl.includes('social') || tUrl.includes('sst') ? 'SST' :
+                         tUrl.includes('math') ? 'Maths' : 'General',
+                chapter: tUrl.split('/').pop() || 'chapter',
+                url: tUrl,
+                q: []
+              };
+              data.src.push(srcObj);
+            }
+
+            for (const q of parsed) {
+              const key = normText(q.t);
+              if (!key || globalSeen.has(key)) { dup++; continue; }
+              globalSeen.add(key);
+              srcObj.q.push(q);
+              added++;
+            }
           }
 
           totalAdded += added;
-          if (added > 0) {
-            console.log(`  -> Added ${added} NEW Qs from ${tUrl.split('/').pop()}`);
-          }
-          await sleep(800);
+          console.log(`    -> ${tUrl.split('/').pop()}: parsed=${parsed.length}, new=${added}, dup=${dup}`);
+          await sleep(600);
         }
       } catch (e) {
         console.warn(`  -> Failed ${mcqUrl}: ${e.message}`);
