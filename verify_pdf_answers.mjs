@@ -81,7 +81,11 @@ async function main() {
 
   // Saare k:true sawal jo abhi tak AI se verify (v_ai) nahi hue hain
   const pending = [];
+  
   for (const src of data.src || []) {
+    const u = (src.url || '').toLowerCase();
+    // eVidyarthi ko chhod kar baaki (PDF/Drishti) sawal check karein
+    if (u.includes('evidyarthi')) continue;
     for (const q of src.q || []) {
       if (q.k && !q.v_ai) {
         pending.push(q);
