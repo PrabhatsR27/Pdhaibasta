@@ -53,6 +53,15 @@ function parseMcqs(html) {
   const container = $('.entry-content, article, main').first();
   const root = container.length ? container : $('body');
 
+  // Sirf ek baar HTML sample dekhne ke liye (global flag)
+  if (!globalThis.__debugPrinted) {
+    globalThis.__debugPrinted = true;
+    const sampleText = root.text().replace(/\s+/g, ' ').trim().slice(0, 800);
+    const hasScriptQuiz = /"question"|quiz|wpProQuiz|mlw_quiz|var\s+\w+\s*=\s*\[/i.test(html);
+    console.log('\n=== DEBUG SAMPLE TEXT ===\n', sampleText);
+    console.log('=== HAS SCRIPT/PLUGIN QUIZ? ===', hasScriptQuiz, '\n');
+  }
+
   const lines = [];
   root.find('p, li, h4, h3').each((_, el) => {
     const t = $(el).text().replace(/\s+/g, ' ').trim();
