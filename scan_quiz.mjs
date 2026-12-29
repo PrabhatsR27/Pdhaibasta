@@ -12,6 +12,20 @@ const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
 const QZFULL = /(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|paper)|mock[ _-]*test|previous[ _-]*year)([^a-z]|$)/i;
 const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','comp','ca','phy','chem','bio','eco','env','sst','sans','teach','child','gk','life'];
 
+const MAX_BATCHES_PER_RUN = 30; // Ek run mein max 30 batches (~1,200 Qs) taaki quota aur timeout safe rahe
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function isRetryableStatus(status, msg = '') {
+  return (
+    status === 429 ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    /high demand|overload|quota|rate limit|resource exhausted|temporar/i.test(msg)
+  );
+}
+
 async function getAccessToken() {
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
@@ -48,33 +62,144 @@ async function listDrive(token, q) {
   return out;
 }
 
-async function geminiCall(body) {
-  // Pehle gemini-3.8-flash try hoga; 429/503/404 aane par gemini-3.5-flash-lite par fallback karega
-  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+// Helper: basta-quiz.json ko Google Drive par save karta hai (har batch ke baad safe checkpoint)
+async function saveQuizToDrive(token, quizFileId, byId) {
+  const body = JSON.stringify({ v: 1, src: [...byId.values()] });
+  if (!quizFileId) {
+    const dirs = await listDrive(token, "trashed=false and appProperties has { key='bastaDir' and value='1' }");
+    const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs[0].id] : [], appProperties: { bastaQuiz: '1' } };
+    quizFileId = (await (await driveApi(API, token, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify(meta)
+    })).json()).id;
+  }
+  await driveApi(`https://www.googleapis.com/upload/drive/v3/files/${quizFileId}?uploadType=media`, token, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    body
+  });
+  return quizFileId;
+}
+
+async function geminiCall(body, { retries = 3, baseDelayMs = 6000 } = {}) {
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
   let lastErr;
+
   for (const m of models) {
-    try {
-      const r = await fetch(`${QZ_URL}models/${m}:generateContent`, {
-        method: 'POST',
-        headers: { 'x-goog-api-key': GEMINI_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok) {
-        console.log(` -> Used model: ${m}`);
-        return j;
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        const r = await fetch(`${QZ_URL}models/${m}:generateContent`, {
+          method: 'POST',
+          headers: { 'x-goog-api-key': GEMINI_API_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) {
+          console.log(` -> Used model: ${m}`);
+          return j;
+        }
+
+        const errMsg = j.error?.message || '';
+        if (r.status === 404) {
+          lastErr = new Error(`${m}: ${r.status} ${errMsg}`);
+          console.warn(` -> ${m} not found (404), trying next model...`);
+          break;
+        }
+
+        if (isRetryableStatus(r.status, errMsg)) {
+          lastErr = new Error(`${m}: ${r.status} ${errMsg}`);
+          lastErr.isTemporary = true;
+          if (attempt < retries) {
+            const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
+            console.warn(` -> ${m} busy (${r.status}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
+            await sleep(waitMs);
+            continue;
+          } else {
+            console.warn(` -> ${m} failed after ${retries} attempts (${r.status}), trying next model...`);
+            break;
+          }
+        }
+
+        throw new Error(`${m}: ${r.status} ${errMsg}`);
+      } catch (e) {
+        if (e.isTemporary) {
+          lastErr = e;
+          break;
+        }
+        lastErr = e;
+        if (attempt < retries && !/:\s*400\b/.test(e.message)) {
+          const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
+          console.warn(` -> ${m} error (${e.message}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
+          await sleep(waitMs);
+          continue;
+        }
+        break;
       }
-      if (r.status === 429 || r.status === 503 || r.status === 404 || /high demand|overload|quota/i.test(j.error?.message || '')) {
-        lastErr = new Error(`${m}: ${r.status} ${j.error?.message}`);
-        console.warn(` -> ${m} failed (${r.status}), trying next...`);
-        continue;
-      }
-      throw new Error(`${m}: ${r.status} ${j.error?.message}`);
-    } catch (e) {
-      lastErr = e;
     }
   }
   throw lastErr;
+}
+
+// Blind fact-check: bina PDF aur bina purane answer hint ke sirf sawal + options se verify karta hai
+async function verifyQuestions(items) {
+  if (!items.length) return items;
+
+  const payload = items.map((x, idx) => ({
+    idx,
+    question: x.question,
+    options: x.options
+  }));
+
+  const verifySchema = {
+    type: 'ARRAY',
+    items: {
+      type: 'OBJECT',
+      properties: {
+        idx: { type: 'INTEGER' },
+        answer: { type: 'INTEGER' },
+        explain: { type: 'STRING' }
+      },
+      required: ['idx', 'answer', 'explain']
+    }
+  };
+
+  const verifyPrompt = `Independently solve each MCQ below using ONLY the question and options provided.
+- Pick the factually correct 0-based option index.
+- Do not guess blindly; carefully verify facts, dates, formulas, and Hindi wording.
+- Keep explain very short (1 line, in the same language as the question).
+Input JSON:
+${JSON.stringify(payload)}`;
+
+  try {
+    const j = await geminiCall({
+      contents: [{ parts: [{ text: verifyPrompt }] }],
+      generationConfig: { responseMimeType: 'application/json', responseSchema: verifySchema, temperature: 0 }
+    });
+    const checked = JSON.parse(
+      j.candidates[0].content.parts
+        .filter(p => p.text && !p.thought)
+        .map(p => p.text)
+        .join('')
+    );
+
+    let fixedCount = 0;
+    for (const c of checked) {
+      const target = items[c.idx];
+      if (!target) continue;
+      if (Number.isInteger(c.answer) && c.answer >= 0 && c.answer < target.options.length) {
+        if (c.answer !== target.answer) {
+          fixedCount++;
+          target.answer = c.answer;
+        }
+        if (c.explain) target.explain = c.explain;
+      }
+    }
+    console.log(` -> Blind fact-check done on ${items.length} Qs (fixed ${fixedCount} answers)`);
+  } catch (e) {
+    console.warn(` -> Blind fact-check skipped (${e.message}), keeping extracted answers.`);
+  }
+  return items;
 }
 
 const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
@@ -95,11 +220,29 @@ async function main() {
   const pdfs = await listDrive(token, "trashed=false and appProperties has { key='basta' and value='1' }");
   console.log(`Total PDFs on Drive: ${pdfs.length}`);
 
-  let updated = false;
-  let scannedThisRun = 0;
+  let batchesThisRun = 0;
+  let anyUpdated = false;
+
+  const S1 = { type: 'STRING' };
+  const schema = {
+    type: 'ARRAY',
+    items: {
+      type: 'OBJECT',
+      properties: {
+        question: S1,
+        options: { type: 'ARRAY', items: S1 },
+        answer: { type: 'INTEGER' },
+        fromKey: { type: 'BOOLEAN' },
+        explain: S1,
+        subject: { type: 'STRING', enum: SUB_KEYS },
+        topic: S1
+      },
+      required: ['question', 'options', 'answer', 'fromKey', 'explain', 'subject', 'topic']
+    }
+  };
 
   for (const f of pdfs) {
-    if (scannedThisRun >= 30) break;
+    if (batchesThisRun >= MAX_BATCHES_PER_RUN) break;
     if (+f.size > 20_000_000) continue;
 
     const blob = await (await driveApi(`${API}/${f.id}?alt=media`, token)).arrayBuffer();
@@ -127,79 +270,73 @@ async function main() {
       byId.set(hash, rec);
     }
 
-    console.log(`Scanning: ${rec.n} (skip: ${rec.skip})`);
     const b64 = Buffer.from(blob).toString('base64');
-    const S1 = { type: 'STRING' };
-    const schema = {
-      type: 'ARRAY',
-      items: {
-        type: 'OBJECT',
-        properties: {
-          question: S1,
-          options: { type: 'ARRAY', items: S1 },
-          answer: { type: 'INTEGER' },
-          fromKey: { type: 'BOOLEAN' },
-          explain: S1,
-          subject: { type: 'STRING', enum: SUB_KEYS },
-          topic: S1
-        },
-        required: ['question', 'options', 'answer', 'fromKey', 'explain', 'subject', 'topic']
-      }
-    };
+    const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
 
-    try {
-      const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 40. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
-      const j = await geminiCall({
-        contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: b64 } }, { text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 }
-      });
+    // Full paper / single PDF ko tab tak lagatar scan karein jab tak done=true na ho jaye
+    while (!rec.done && batchesThisRun < MAX_BATCHES_PER_RUN) {
+      console.log(`Scanning: ${rec.n} (skip: ${rec.skip}, full: ${rec.full}, savedSoFar: ${rec.q.length})`);
 
-      const part = JSON.parse(j.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join(''));
-      const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
-      let fresh = 0;
-      for (const x of part) {
-        if (!x.question || !Array.isArray(x.options) || x.options.length < 2 || !(x.answer >= 0 && x.answer < x.options.length)) continue;
-        const k = norm(x.question + x.options.join(''));
-        if (have.has(k)) continue;
-        have.add(k);
-        fresh++;
-        rec.q.push({ v: 1, t: x.question, o: x.options, a: x.answer, k: !!x.fromKey, e: x.explain || '', s: x.subject, c: x.topic || '' });
+      try {
+        const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 40. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
+
+        const j = await geminiCall({
+          contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: b64 } }, { text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 }
+        });
+
+        const part = JSON.parse(j.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join(''));
+        const validRaw = part.filter(x => x.question && Array.isArray(x.options) && x.options.length >= 2 && x.answer >= 0 && x.answer < x.options.length);
+
+        // Quota bachane ke liye sirf un sawalon ka blind fact-check hoga jinmein PDF key nahi mili (fromKey === false)
+        const toVerify = validRaw.filter(x => !x.fromKey);
+        if (toVerify.length > 0) {
+          await verifyQuestions(toVerify);
+        }
+
+        let fresh = 0;
+        for (const x of validRaw) {
+          const k = norm(x.question + x.options.join(''));
+          if (have.has(k)) continue;
+          have.add(k);
+          fresh++;
+          rec.q.push({ v: 1, t: x.question, o: x.options, a: x.answer, k: !!x.fromKey, e: x.explain || '', s: x.subject, c: x.topic || '' });
+        }
+
+        rec.skip += part.length;
+        // Agar 0 sawal aaye ya max limit paar hui, ya chhota batch aaya (< 5 fresh Qs), to PDF complete maan lein
+        rec.done = part.length === 0 || (fresh === 0 && part.length < 40) || rec.skip >= 500;
+        rec.tries = 0;
+        rec.u = Date.now();
+        batchesThisRun++;
+        anyUpdated = true;
+
+        // Har batch ke turant baad Google Drive par save karein
+        quizFileId = await saveQuizToDrive(token, quizFileId, byId);
+        console.log(` -> Added ${fresh} Qs (Total: ${rec.q.length}), done=${rec.done} [Saved to Drive]`);
+
+        // Agar full test paper nahi hai (normal chapter PDF), to ek hi PDF ke andar zyada stuck na hon agar 5 se kam sawal mile
+        if (!rec.full && fresh < 5) {
+          rec.done = true;
+          break;
+        }
+      } catch (e) {
+        if (!e.isTemporary) {
+          rec.tries = (rec.tries || 0) + 1;
+        }
+        rec.u = Date.now();
+        anyUpdated = true;
+        quizFileId = await saveQuizToDrive(token, quizFileId, byId);
+        console.error(` -> Error on ${rec.n}: ${e.message} [Progress saved]`);
+        break; // Error aane par is PDF ko chhod kar agli PDF par jayein
       }
-      rec.skip += part.length;
-      rec.done = part.length === 0 || rec.skip >= 500;
-      rec.tries = 0;
-      rec.u = Date.now();
-      updated = true;
-      scannedThisRun++;
-      console.log(` -> Added ${fresh} Qs, done=${rec.done}`);
-    } catch (e) {
-      rec.tries = (rec.tries || 0) + 1;
-      rec.u = Date.now();
-      updated = true;
-      console.error(` -> Error on ${rec.n}: ${e.message}`);
     }
   }
 
-  // 3. Updated basta-quiz.json Drive par save karein
-  if (updated) {
-    const body = JSON.stringify({ v: 1, src: [...byId.values()] });
-    if (!quizFileId) {
-      const dirs = await listDrive(token, "trashed=false and appProperties has { key='bastaDir' and value='1' }");
-      const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs[0].id] : [], appProperties: { bastaQuiz: '1' } };
-      quizFileId = (await (await driveApi(API, token, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-        body: JSON.stringify(meta)
-      })).json()).id;
-    }
-    await driveApi(`https://www.googleapis.com/upload/drive/v3/files/${quizFileId}?uploadType=media`, token, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-      body
-    });
-    console.log('basta-quiz.json updated on Google Drive!');
-  } else {
+  if (!anyUpdated) {
     console.log('No new PDFs needed scanning.');
+  } else {
+    console.log(`Finished run! Total batches processed: ${batchesThisRun}`);
   }
 }
 
