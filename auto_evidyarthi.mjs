@@ -12,6 +12,7 @@ const CLASS_INDEX_PAGES = [
   { url: 'https://www.evidyarthi.in/cbse/class-10-hindi-medium', cls: '10' }
 ];
 
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function normText(s) {
@@ -24,10 +25,7 @@ function normText(s) {
 
 async function fetchHtml(url) {
   const res = await fetch(url, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      'Accept-Language': 'hi-IN,hi;q=0.9,en;q=0.8'
-    }
+    headers: { 'User-Agent': UA, 'Accept-Language': 'hi-IN,hi;q=0.9,en;q=0.8' }
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return await res.text();
@@ -47,27 +45,87 @@ function getLinks(html) {
   return [...links];
 }
 
-function parseMcqs(html) {
+// WatuPRO quiz ko auto-submit karke sahi answer indices ka Map nikalta hai
+async function submitWatuQuiz(html, refererUrl) {
+  const $ = cheerio.load(html);
+  const form = $('form.quiz-form, form[id^="quiz-"]').first();
+  if (!form.length) return new Map();
+
+  const quizId = form.find('input[name="quiz_id"]').val();
+  const startTime = form.find('input[name="start_time"]').val() || '';
+  const startTimestamp = form.find('input[name="start_timestamp"]').val() || '';
+  const watuQuestions = form.find('input[name="watupro_questions"]').val() || '';
+  if (!quizId || !watuQuestions) return new Map();
+
+  const params = new URLSearchParams();
+  params.append('action', 'watupro_submit');
+  params.append('quiz_id', quizId);
+  params.append('start_time', startTime);
+  params.append('start_timestamp', startTimestamp);
+  params.append('watupro_questions', watuQuestions);
+  params.append('no_ajax', '0');
+  params.append('question_ids', '');
+
+  form.find('input[name="question_id[]"]').each((_, el) => {
+    const qid = $(el).val();
+    if (qid) params.append('question_id[]', qid);
+  });
+
+  // Har sawal ke liye dummy pehla option select karke submit karein
+  form.find('input[type="radio"]').each((_, el) => {
+    const name = $(el).attr('name');
+    const val = $(el).val();
+    if (name && val && !params.has(name)) {
+      params.append(name, val);
+    }
+  });
+
+  try {
+    const res = await fetch('https://www.evidyarthi.in/wp-admin/admin-ajax.php', {
+      method: 'POST',
+      headers: {
+        'User-Agent': UA,
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'X-Requested-With': 'XMLHttpRequest',
+        'Referer': refererUrl,
+        'Origin': 'https://www.evidyarthi.in'
+      },
+      body: params.toString()
+    });
+    if (!res.ok) return new Map();
+    const resHtml = await res.text();
+    const $r = cheerio.load(resHtml);
+    const ansMap = new Map(); // normalized question text -> correct option text
+
+    $r('.show-question, .watu-question, li, div[class*="question"]').each((_, el) => {
+      const block = $r(el);
+      const qTxt = block.find('.show-question-content, .question-content').first().text();
+      const key = normText(qTxt);
+      if (!key) return;
+
+      const correctEl = block.find('.correct-answer, .watupro-correct-answer, li.correct, span.correct').first();
+      if (correctEl.length) {
+        const ansTxt = normText(correctEl.text());
+        if (ansTxt) ansMap.set(key, ansTxt);
+      }
+    });
+
+    return ansMap;
+  } catch {
+    return new Map();
+  }
+}
+
+async function parseMcqs(html, pageUrl) {
   const $ = cheerio.load(html);
   const questions = [];
 
-  // Debug: Sirf pehle WatuPRO quiz page ke form fields print karega
-  if (!globalThis.__watuFormDebug) {
-    const form = $('form.quiz-form, form[id^="quiz-"]').first();
-    if (form.length > 0) {
-      globalThis.__watuFormDebug = true;
-      console.log('\n=== WATUPRO FORM FIELDS ===');
-      form.find('input[type="hidden"]').each((_, el) => {
-        console.log($(el).attr('name'), '=', $(el).attr('value'));
-      });
-      console.log('Form action:', form.attr('action'));
-      console.log('===========================\n');
-    }
-  }
-
-  // 1) WatuPRO Plugin Parser (eVidyarthi CBSE Hindi Medium)
+  // 1) WatuPRO Plugin Parser
   const watuBlocks = $('.watu-question, .watupro-question-area, div[id^="question-"]');
   if (watuBlocks.length > 0) {
+    // Auto-submit karke sahi answers ka map lein
+    const ansMap = await submitWatuQuiz(html, pageUrl);
+
     watuBlocks.each((_, el) => {
       const block = $(el);
       const qEl = block.find('.show-question-content, .question-content, .watupro-question-content').first();
@@ -94,12 +152,25 @@ function parseMcqs(html) {
       }
 
       if (qText && qText.length >= 6 && opts.length >= 4) {
+        const finalOpts = opts.slice(0, 4);
+        const qKey = normText(qText);
+        const correctNorm = ansMap.get(qKey);
+        let ansIdx = -1;
+
+        if (correctNorm) {
+          ansIdx = finalOpts.findIndex(o => {
+            const on = normText(o);
+            return on === correctNorm || on.includes(correctNorm) || correctNorm.includes(on);
+          });
+        }
+
+        const hasKey = ansIdx >= 0 && ansIdx < 4;
         questions.push({
           v: 1,
           t: qText,
-          o: opts.slice(0, 4),
-          a: 0,
-          k: false,
+          o: finalOpts,
+          a: hasKey ? ansIdx : 0,
+          k: hasKey,
           e: ''
         });
       }
@@ -236,8 +307,9 @@ async function main() {
           visitedMcqPages.add(tUrl);
 
           const tHtml = tUrl === mcqUrl ? html : await fetchHtml(tUrl);
-          const parsed = parseMcqs(tHtml);
+          const parsed = await parseMcqs(tHtml, tUrl);
           let added = 0;
+          let withKey = 0;
           let dup = 0;
 
           if (parsed.length > 0) {
@@ -263,12 +335,13 @@ async function main() {
               globalSeen.add(key);
               srcObj.q.push(q);
               added++;
+              if (q.k) withKey++;
             }
           }
 
           totalAdded += added;
           if (parsed.length > 0 || added > 0) {
-            console.log(`    -> ${tUrl.split('/').pop()}: parsed=${parsed.length}, new=${added}, dup=${dup}`);
+            console.log(`    -> ${tUrl.split('/').pop()}: parsed=${parsed.length}, new=${added}, withKey=${withKey}, dup=${dup}`);
           }
           await sleep(600);
         }
