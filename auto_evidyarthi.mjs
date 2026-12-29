@@ -23,6 +23,18 @@ function normText(s) {
     .trim();
 }
 
+function detectSubject(url) {
+  const u = (url || '').toLowerCase();
+  if (/history|itihas/.test(u)) return 'History';
+  if (/geography|bhugol/.test(u)) return 'Geography';
+  if (/polity|civics|political|rajniti|nagrik/.test(u)) return 'Polity';
+  if (/economics|arthshastra/.test(u)) return 'Economics';
+  if (/social|sst|samajik/.test(u)) return 'SST';
+  if (/science|vigyan/.test(u)) return 'Science';
+  if (/math|ganit/.test(u)) return 'Maths';
+  return 'General';
+}
+
 async function fetchHtml(url) {
   const res = await fetch(url, {
     headers: { 'User-Agent': UA, 'Accept-Language': 'hi-IN,hi;q=0.9,en;q=0.8' }
@@ -123,7 +135,6 @@ async function parseMcqs(html, pageUrl) {
   // 1) WatuPRO Plugin Parser
   const watuBlocks = $('.watu-question, .watupro-question-area, div[id^="question-"]');
   if (watuBlocks.length > 0) {
-    // Auto-submit karke sahi answers ka map lein
     const ansMap = await submitWatuQuiz(html, pageUrl);
 
     watuBlocks.each((_, el) => {
@@ -263,7 +274,9 @@ async function main() {
     try {
       const classHtml = await fetchHtml(item.url);
       subjectLinks = getLinks(classHtml).filter(l =>
-        /hindi/i.test(l) && /science|social|maths|math|sst|vigyan|ganit/i.test(l) && l !== item.url
+        /hindi/i.test(l) &&
+        /science|social|maths|math|sst|samajik|vigyan|ganit|history|itihas|geography|bhugol|polity|civics|political|rajniti|nagrik|economics|arthshastra/i.test(l) &&
+        l !== item.url
       );
       console.log(`  Found ${subjectLinks.length} subject pages`);
     } catch (e) {
@@ -313,20 +326,21 @@ async function main() {
           let dup = 0;
 
           if (parsed.length > 0) {
+            const subjectTag = detectSubject(tUrl);
             let srcObj = (data.src || []).find(s => s.url === tUrl);
             if (!srcObj) {
               srcObj = {
                 board: 'CBSE',
                 medium: 'Hindi',
                 cls: item.cls,
-                subject: tUrl.includes('science') && !tUrl.includes('social') ? 'Science' :
-                         tUrl.includes('social') || tUrl.includes('sst') ? 'SST' :
-                         tUrl.includes('math') ? 'Maths' : 'General',
+                subject: subjectTag,
                 chapter: tUrl.split('/').pop() || 'chapter',
                 url: tUrl,
                 q: []
               };
               data.src.push(srcObj);
+            } else {
+              srcObj.subject = subjectTag;
             }
 
             for (const q of parsed) {
@@ -341,7 +355,7 @@ async function main() {
 
           totalAdded += added;
           if (parsed.length > 0 || added > 0) {
-            console.log(`    -> ${tUrl.split('/').pop()}: parsed=${parsed.length}, new=${added}, withKey=${withKey}, dup=${dup}`);
+            console.log(`    -> [${detectSubject(tUrl)}] ${tUrl.split('/').pop()}: parsed=${parsed.length}, new=${added}, withKey=${withKey}, dup=${dup}`);
           }
           await sleep(600);
         }
