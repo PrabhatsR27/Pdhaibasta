@@ -3,29 +3,17 @@ import * as cheerio from 'cheerio';
 
 const FILE = 'basta-quiz.json';
 
-// UP, Bihar aur CBSE Hindi Medium (Class 6-10) ke starting pages
-const SEED_PAGES = [
-  // CBSE Hindi Medium (New)
-  { url: 'https://www.evidyarthi.in/socialscienceclass6hindi/mcq-chapter-1class-6-samajik-vigyan-sst-i', board: 'CBSE', cls: '6', subject: 'SST' },
-  { url: 'https://www.evidyarthi.in/scienceclass6hindi/', board: 'CBSE', cls: '6', subject: 'Science' },
-  { url: 'https://www.evidyarthi.in/mathsclass6hindi/', board: 'CBSE', cls: '6', subject: 'Maths' },
-  { url: 'https://www.evidyarthi.in/socialscienceclass7hindi/', board: 'CBSE', cls: '7', subject: 'SST' },
-  { url: 'https://www.evidyarthi.in/scienceclass7hindi/', board: 'CBSE', cls: '7', subject: 'Science' },
-  { url: 'https://www.evidyarthi.in/mathsclass7hindi/', board: 'CBSE', cls: '7', subject: 'Maths' },
-  { url: 'https://www.evidyarthi.in/socialscienceclass8hindi/', board: 'CBSE', cls: '8', subject: 'SST' },
-  { url: 'https://www.evidyarthi.in/scienceclass8hindi/', board: 'CBSE', cls: '8', subject: 'Science' },
-  { url: 'https://www.evidyarthi.in/mathsclass8hindi/', board: 'CBSE', cls: '8', subject: 'Maths' },
-  { url: 'https://www.evidyarthi.in/socialscienceclass9hindi/', board: 'CBSE', cls: '9', subject: 'SST' },
-  { url: 'https://www.evidyarthi.in/scienceclass9hindi/', board: 'CBSE', cls: '9', subject: 'Science' },
-  { url: 'https://www.evidyarthi.in/mathsclass9hindi/', board: 'CBSE', cls: '9', subject: 'Maths' },
-  { url: 'https://www.evidyarthi.in/socialscienceclass10hindi/', board: 'CBSE', cls: '10', subject: 'SST' },
-  { url: 'https://www.evidyarthi.in/scienceclass10hindi/', board: 'CBSE', cls: '10', subject: 'Science' },
-  { url: 'https://www.evidyarthi.in/mathsclass10hindi/', board: 'CBSE', cls: '10', subject: 'Maths' }
+// Real CBSE Hindi Medium index URLs (Class 6 to 10)
+const CLASS_INDEX_PAGES = [
+  { url: 'https://www.evidyarthi.in/cbse/class-6-hindi-medium', cls: '6' },
+  { url: 'https://www.evidyarthi.in/cbse/class-7-hindi-medium', cls: '7' },
+  { url: 'https://www.evidyarthi.in/cbse/class-8-hindi-medium', cls: '8' },
+  { url: 'https://www.evidyarthi.in/cbse/class-9-hindi-medium', cls: '9' },
+  { url: 'https://www.evidyarthi.in/cbse/class-10-hindi-medium', cls: '10' }
 ];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// Sawal ko normalize karke duplicate pakadne ke liye
 function normText(s) {
   return (s || '')
     .toLowerCase()
@@ -45,31 +33,23 @@ async function fetchHtml(url) {
   return await res.text();
 }
 
-function discoverMcqLinks(html, baseUrl) {
+function getLinks(html) {
   const $ = cheerio.load(html);
   const links = new Set();
-
-  if (/mcq/i.test(baseUrl)) links.add(baseUrl);
-
   $('a[href]').each((_, el) => {
     let href = $(el).attr('href');
     if (!href) return;
     if (href.startsWith('/')) href = 'https://www.evidyarthi.in' + href;
     if (!href.startsWith('https://www.evidyarthi.in')) return;
     href = href.split('#')[0].split('?')[0];
-
-    if (/mcq/i.test(href) && (/hindi/i.test(href) || /samajik|vigyan|ganit/i.test(href))) {
-      links.add(href);
-    }
+    links.add(href);
   });
-
   return [...links];
 }
 
 function parseMcqs(html) {
   const $ = cheerio.load(html);
   const questions = [];
-
   const container = $('.entry-content, article, main').first();
   const root = container.length ? container : $('body');
 
@@ -130,7 +110,6 @@ async function main() {
     ? JSON.parse(fs.readFileSync(FILE, 'utf8'))
     : { src: [] };
 
-  // Global duplicate set: purane SAARE sawal load honge taaki kuch repeat na ho
   const globalSeen = new Set();
   for (const s of data.src || []) {
     for (const q of s.q || []) {
@@ -138,68 +117,100 @@ async function main() {
       if (key) globalSeen.add(key);
     }
   }
-  console.log(`Loaded ${globalSeen.size} existing questions (skipping duplicates).`);
+  console.log(`Loaded ${globalSeen.size} unique existing questions (duplicates skipped).`);
 
-  const visitedUrls = new Set();
+  const visitedMcqPages = new Set();
   let totalAdded = 0;
 
-  for (const seed of SEED_PAGES) {
-    console.log(`\nChecking: ${seed.board} Class ${seed.cls} ${seed.subject} -> ${seed.url}`);
-    let chapterLinks = [];
+  for (const item of CLASS_INDEX_PAGES) {
+    console.log(`\nScanning Class ${item.cls}: ${item.url}`);
+    let subjectLinks = [];
     try {
-      const seedHtml = await fetchHtml(seed.url);
-      chapterLinks = discoverMcqLinks(seedHtml, seed.url);
-      console.log(`  Found ${chapterLinks.length} MCQ links`);
+      const classHtml = await fetchHtml(item.url);
+      subjectLinks = getLinks(classHtml).filter(l =>
+        /hindi/i.test(l) && /science|social|maths|math|sst|vigyan|ganit/i.test(l) && l !== item.url
+      );
+      console.log(`  Found ${subjectLinks.length} subject pages`);
     } catch (e) {
-      console.warn(`  Seed failed (${e.message}), skipping...`);
+      console.warn(`  Class page failed (${e.message})`);
       continue;
     }
 
-    for (const url of chapterLinks) {
-      if (visitedUrls.has(url)) continue;
-      visitedUrls.add(url);
+    // Subject pages se MCQ index / chapter links nikalna
+    const mcqLinks = new Set();
+    for (const subUrl of subjectLinks) {
+      try {
+        const subHtml = await fetchHtml(subUrl);
+        for (const l of getLinks(subHtml)) {
+          if (/mcq/i.test(l) && /hindi/i.test(l)) {
+            mcqLinks.add(l);
+          }
+        }
+        await sleep(500);
+      } catch (e) {
+        console.warn(`  Subject failed ${subUrl}: ${e.message}`);
+      }
+    }
+
+    console.log(`  Found ${mcqLinks.size} MCQ links for Class ${item.cls}`);
+
+    for (const mcqUrl of mcqLinks) {
+      if (visitedMcqPages.has(mcqUrl)) continue;
+      visitedMcqPages.add(mcqUrl);
 
       try {
-        const html = await fetchHtml(url);
-        const parsed = parseMcqs(html);
-        if (parsed.length === 0) continue;
+        const html = await fetchHtml(mcqUrl);
+        // Agar ye MCQ index page hai to iske andar ke chapter links bhi check karein
+        const innerLinks = getLinks(html).filter(l => /mcq-chapter/i.test(l));
+        const targets = innerLinks.length > 0 ? innerLinks : [mcqUrl];
 
-        let srcObj = (data.src || []).find(s => s.url === url);
-        if (!srcObj) {
-          srcObj = {
-            board: seed.board,
-            medium: 'Hindi',
-            cls: seed.cls,
-            subject: seed.subject,
-            chapter: url.split('/').pop() || seed.subject,
-            url,
-            q: []
-          };
-          data.src.push(srcObj);
-        }
+        for (const tUrl of targets) {
+          if (visitedMcqPages.has(tUrl) && tUrl !== mcqUrl) continue;
+          visitedMcqPages.add(tUrl);
 
-        let added = 0;
-        for (const q of parsed) {
-          const key = normText(q.t);
-          if (!key || globalSeen.has(key)) continue;
-          globalSeen.add(key);
-          srcObj.q.push(q);
-          added++;
-        }
+          const tHtml = tUrl === mcqUrl ? html : await fetchHtml(tUrl);
+          const parsed = parseMcqs(tHtml);
+          if (parsed.length === 0) continue;
 
-        totalAdded += added;
-        if (added > 0) {
-          console.log(`  -> Added ${added} NEW Qs from ${url.split('/').pop()}`);
+          let srcObj = (data.src || []).find(s => s.url === tUrl);
+          if (!srcObj) {
+            srcObj = {
+              board: 'CBSE',
+              medium: 'Hindi',
+              cls: item.cls,
+              subject: tUrl.includes('science') && !tUrl.includes('social') ? 'Science' :
+                       tUrl.includes('social') || tUrl.includes('sst') ? 'SST' :
+                       tUrl.includes('math') ? 'Maths' : 'General',
+              chapter: tUrl.split('/').pop() || 'chapter',
+              url: tUrl,
+              q: []
+            };
+            data.src.push(srcObj);
+          }
+
+          let added = 0;
+          for (const q of parsed) {
+            const key = normText(q.t);
+            if (!key || globalSeen.has(key)) continue;
+            globalSeen.add(key);
+            srcObj.q.push(q);
+            added++;
+          }
+
+          totalAdded += added;
+          if (added > 0) {
+            console.log(`  -> Added ${added} NEW Qs from ${tUrl.split('/').pop()}`);
+          }
+          await sleep(800);
         }
-        await sleep(1000);
       } catch (e) {
-        console.warn(`  -> Failed ${url}: ${e.message}`);
+        console.warn(`  -> Failed ${mcqUrl}: ${e.message}`);
       }
     }
   }
 
   fs.writeFileSync(FILE, JSON.stringify(data, null, 2));
-  console.log(`\nDone! Total brand new questions added: ${totalAdded}`);
+  console.log(`\nDone! Total brand new CBSE Hindi Medium Qs added: ${totalAdded}`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
