@@ -45,13 +45,19 @@ function getLinks(html, base = 'https://www.ncertbooks.guru') {
     let href = $(el).attr('href') || '';
     if (href.startsWith('/')) href = base + href;
     if (!href.startsWith(base)) return;
+
+    // Hash aur query params hatayein
     href = href.split('#')[0].split('?')[0];
+
+    // /amp/ links skip karein
+    if (/\/amp\/?$/i.test(href)) return;
+
     if (/mcq/i.test(href)) out.add(href);
   });
   return [...out];
 }
 
-// Static HTML MCQ Parser (Question -> (a)/(b)/(c)/(d) -> Answer: X)
+// Flexible Static HTML MCQ Parser
 function parseGuruMcqs(html) {
   const $ = cheerio.load(html);
   const title = $('h1').first().text().replace(/\s+/g, ' ').trim();
@@ -59,7 +65,7 @@ function parseGuruMcqs(html) {
   const container = root.length ? root : $('body');
 
   const lines = [];
-  container.find('p, li, details, div.answer').each((_, el) => {
+  container.find('p, li, details, summary, div.answer, div.su-spoiler-content').each((_, el) => {
     const t = $(el).text().replace(/\s+/g, ' ').trim();
     if (t) lines.push(t);
   });
@@ -73,7 +79,7 @@ function parseGuruMcqs(html) {
       const valid = ansIdx >= 0 && ansIdx < 4;
       questions.push({
         v: 1,
-        t: curQ.replace(/^(?:Question|Q\.?)\s*\d+[\.\)\-:]\s*/i, '').trim(),
+        t: curQ.replace(/^(?:Question|Q\.?)\s*\d+[\.\)\-:]\s*|^\d+[\.\)]\s+/i, '').trim(),
         o: opts.slice(0, 4),
         a: valid ? ansIdx : 0,
         k: valid,
@@ -85,23 +91,27 @@ function parseGuruMcqs(html) {
   };
 
   for (const line of lines) {
-    // Question start
-    if (/^(?:Question|Q\.?)\s*\d+[\.\):]/i.test(line) && !/^[\(\[]?[a-d][)\].]/i.test(line)) {
+    // Question start: "Question 1.", "Q.1", ya "1. What is..."
+    const isOption = /^[\(\[]?[a-dA-D][)\].]\s*/.test(line);
+    const isAnswer = /^(?:Show\s*|Correct\s*)?(?:Answer|Ans)\s*[:\-–]/i.test(line);
+    const isQuestion = /^(?:Question|Q\.?)\s*\d+[\.\):]|\d+[\.\)]\s+.{10,}/i.test(line);
+
+    if (isQuestion && !isOption && !isAnswer) {
       if (curQ && opts.length >= 4) pushCurrent(-1);
       curQ = line;
       opts = [];
       continue;
     }
 
-    // Options (a) ... (b) ... (c) ... (d) ...
+    // Options: (a) ... / a) ... / A. ...
     const optMatch = line.match(/^[\(\[]?([a-dA-D])[)\].]\s*(.+)/);
-    if (curQ && optMatch && opts.length < 4) {
+    if (curQ && optMatch && opts.length < 4 && !isAnswer) {
       opts.push(optMatch[2].trim());
       continue;
     }
 
-    // Answer line: "Answer: (b)" or "Answer: b"
-    const ansMatch = line.match(/^(?:Show\s*)?Answer\s*[:\-–]\s*[\(\[]?([a-dA-D])/i);
+    // Answer line: "Answer: (b)", "Ans: b", "Correct Answer: c"
+    const ansMatch = line.match(/^(?:Show\s*|Correct\s*)?(?:Answer|Ans)\s*[:\-–]\s*[\(\[]?([a-dA-D])/i);
     if (curQ && ansMatch && opts.length >= 4) {
       const map = { a: 0, b: 1, c: 2, d: 3 };
       pushCurrent(map[ansMatch[1].toLowerCase()] ?? -1);
@@ -133,10 +143,11 @@ async function main() {
     const subj = detectSubject(u);
     return cls && subj;
   });
-  console.log(`Found ${subjectIndexes.length} Class 6-10 Science/SST index links.`);
+  console.log(`Found ${subjectIndexes.length} non-AMP Class 6-10 Science/SST index links.`);
 
   const visited = new Set();
   let totalAdded = 0;
+  let zeroParsedCount = 0;
 
   for (const idxUrl of subjectIndexes) {
     try {
@@ -145,7 +156,8 @@ async function main() {
         u !== idxUrl && detectClass(u) && detectSubject(u)
       );
       const targets = chapterLinks.length ? chapterLinks : [idxUrl];
-      console.log(`\n[INDEX] ${idxUrl.split('/').filter(Boolean).pop()} -> ${targets.length} pages`);
+      const slug = idxUrl.split('/').filter(Boolean).pop();
+      console.log(`\n[INDEX] ${slug} -> ${targets.length} pages`);
 
       for (const chUrl of targets) {
         if (visited.has(chUrl)) continue;
@@ -154,7 +166,11 @@ async function main() {
         try {
           const chHtml = chUrl === idxUrl ? idxHtml : await fetchHtml(chUrl);
           const { title, questions } = parseGuruMcqs(chHtml);
-          if (!questions.length) continue;
+          if (!questions.length) {
+            zeroParsedCount++;
+            console.log(`  -> [0 parsed] ${chUrl}`);
+            continue;
+          }
 
           const cls = detectClass(chUrl) || detectClass(idxUrl);
           const subj = detectSubject(chUrl, title) || detectSubject(idxUrl);
@@ -197,7 +213,7 @@ async function main() {
   }
 
   fs.writeFileSync(FILE, JSON.stringify(data, null, 2));
-  console.log(`\nDone! Total brand new NCERTBooks.guru Qs added: ${totalAdded}`);
+  console.log(`\nDone! Total brand new NCERTBooks.guru Qs added: ${totalAdded} (0-parsed pages: ${zeroParsedCount})`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
