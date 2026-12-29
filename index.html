@@ -1815,16 +1815,16 @@ const pool=()=>pick.qs.filter(MODES[mode][1]);
 function quick(){
   const n=pool().length,sets=Math.ceil(n/30);if(setNo>=sets)setNo=0;
   sheet(`<b>${esc(pick.name)}</b><div class="grid" style="margin:12px 0">${Object.entries(MODES).map(([k,v])=>`<button data-a="mode" data-v="${k}" class="${k===mode?'on':''}">${v[0]}<small>${pick.qs.filter(v[1]).length} Qs</small></button>`).join('')}</div>
-  ${sets>1?`<div class="sets">${Array.from({length:sets},(_,i)=>`<button class="${i===setNo?'on':'plain'}" data-a="set" data-v="${i}">Test ${i+1}<small>${mode==='all'&&BEST[n>30?pick.key+'#'+i:pick.key]!=null?'Best '+BEST[pick.key+'#'+i]+'%':'Q '+(i*30+1)+'-'+Math.min(n,i*30+30)}</small></button>`).join('')}</div>`:''}
+  ${sets>1?`<div class="sets"><button class="${setNo<0?'on':'plain'}" data-a="set" data-v="-1">All<small>${n} Qs</small></button>${Array.from({length:sets},(_,i)=>`<button class="${i===setNo?'on':'plain'}" data-a="set" data-v="${i}">Test ${i+1}<small>${mode==='all'&&BEST[n>30?pick.key+'#'+i:pick.key]!=null?'Best '+BEST[pick.key+'#'+i]+'%':'Q '+(i*30+1)+'-'+Math.min(n,i*30+30)}</small></button>`).join('')}</div>`:''}
   <button class="wide plain" data-a="mix">Shuffle questions: ${mix?'On':'Off'}</button>
   <div class="row" style="margin-top:10px"><button class="pri grow" data-a="start" ${n?'':'disabled'}>Start as quiz</button><button class="plain grow" data-a="astest" ${n?'':'disabled'}>Start as test</button></div>`);
 }
 function startSet(test){
-  let qs=pool().slice(setNo*30,setNo*30+30);if(!qs.length)return;
+  let qs=setNo<0?pool():pool().slice(setNo*30,setNo*30+30);if(!qs.length)return;
   if(mix)for(let i=qs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[qs[i],qs[j]]=[qs[j],qs[i]]}
-  const many=pool().length>30,ch={...pick,full:mode==='all',qs,key:many?pick.key+'#'+setNo:pick.key,name:pick.name+(many?' · Test '+(setNo+1):'')};
+  const many=pool().length>30,ch={...pick,full:mode==='all',qs,key:many?pick.key+'#'+setNo:pick.key,name:pick.name+(many?setNo<0?' · All':' · Test '+(setNo+1):'')};
   if(from){screen('Quiz');$('list').append(box)}
-  begin(ch,qs);if(test)timed();
+  begin(ch,qs);box.scrollIntoView();if(test)timed();
 }
 function timed(){Z.mock=1;Z.end=Date.now()+Z.qs.length*40000;quiz();clearInterval(tick);tick=setInterval(()=>{if(!Z?.mock||!box.isConnected)return clearInterval(tick);const t=box.querySelector('#bqt');if(t)t.textContent=left();if(Date.now()>=Z.end)result()},1000)}
 /* ---- quiz ---- */
@@ -1884,6 +1884,9 @@ box.onclick=e=>{
   else if(a==='again'||a==='bad'){const x=read('bq:h',[])[+v],qs=a==='bad'?x.qs.filter((q,n)=>x.ans[n]>=0&&x.ans[n]!==q.a):x.qs;begin({key:x.key,src:x.src,name:x.name,s:x.sk,cls:x.cls,qs},qs)}
   else if(a==='cls'){cls=v;home()}
   else if(a==='open'){pick=shown().find(c=>c.key===v);mode='all';setNo=0;from=null;quick()}
+  else if(a==='link'){linkB=v;linkSheet()}
+  else if(a==='tog')el.classList.toggle('on');
+  else if(a==='linksave')linkSave();
   else if(a==='pdft'){pick=found[+v];mode='all';setNo=0;quick()}
   else if(a==='mode'){mode=v;quick()}
   else if(a==='start')startSet(false);
@@ -1950,18 +1953,97 @@ const words=t=>new Set(t.toLowerCase().replace(/class\s*\d+|अध्याय|c
 async function addTests(c){
   await load();if(!data.length){await sync()}
   const cls=+(c.c||c.name.match(/class\s*(\d+)/i)?.[1]||0),no=+(c.name.replace(/class\s*\d+/i,'').match(/\d+/)?.[0]||0),sk=subKey(c.s||''),w=words(c.name);
-  if(!cls)return;const keep=board;found=[];
-  for(const b of ['NCERT','Bihar','UP']){board=b;
-    const l=chapters('NCERT').filter(x=>x.cls===cls&&(x.s===sk||x.s==='sst'));
+  const keep=board;found=[];
+  // pehle isi PDF se bane sawal
+  const files=(await req(store('pdf').getAll())).filter(f=>f.ch===c.id).map(f=>clean(f.name)),m0=new Map();
+  for(const r of pdf){if(!(r.ch===clean(c.name)&&(!r.s||r.s===c.s||r.s==='pyq'))&&!files.includes(r.n))continue;
+    for(const q of r.q||[]){if(!q.o?.[q.a])continue;const id='p:'+hash(q.t+q.o.join('|'));m0.set(id,{id,t:q.t,o:q.o,a:q.a,e:q.e})}}
+  if(m0.size)found.push({key:'PDF|own|'+c.id,src:'PDF',s:sk,cls,name:clean(c.name),qs:[...m0.values()],board:'PDF',how:'Made from this PDF'});
+  const links=read('bq:link',{})[c.id]||{};opts={};
+  for(const b of cls?['NCERT','Bihar','UP']:[]){board=b;
+    const all=chapters('NCERT').filter(x=>x.cls===cls).map(x=>({...x,board:b})),same=all.filter(x=>x.s===sk||x.s==='sst'),l=same.length?same:all;
+    opts[b]=l;
+    if(links[b]){all.filter(x=>links[b].includes(x.key)).forEach(x=>found.push({...x,how:'Chosen by you'}));continue}
     const score=x=>{const y=words(x.name);return [...w].filter(t=>y.has(t)).length/(Math.min(w.size,y.size)||1)};
     let m=l.filter(x=>score(x)>=.6).sort((a,z)=>score(z)-score(a))[0],how='Name match';
     if(!m){m=l.find(x=>x.s===sk&&+(x.name.match(/\d+/)?.[0]||0)===no);how='Same chapter no., check the name'}
-    if(m)found.push({...m,board:b,how});
+    if(m)found.push({...m,how});
   }
-  board=keep;from=c;Z=null;$('list').append(box);
-  box.innerHTML=`<h3 class="clh">Tests for this chapter</h3>`+(found.length?`<div class="grp">${found.map((m,i)=>`<button class="ln" data-a="pdft" data-v="${i}"><i class="no">${m.board[0]}</i><span class="grow"><b>${esc(m.name)}</b><small>${m.board==='Bihar'?'Bihar SCERT':m.board}, ${[m.how,bestTag(m.key)].filter(Boolean).join(' · ')}</small></span><small class="qn">${m.qs.length} Qs</small></button>`).join('')}</div>`:'<div class="dash">No matching test yet. Sync in the Quiz tab.</div>');
+  board=keep;
+  if(cls){const me=clean(c.name),g=(await topics(cls,sk,[me])).find(x=>x.some(i=>i.name===me))||[];
+    for(const b of ['NCERT','Bihar','UP']){const l=g.filter(i=>i.board===b);if(links[b]||!l.length)continue;
+      found=found.filter(f=>f.board!==b);l.forEach(i=>{const k=[b,cls,sk,i.name].join('|');found.push({key:k,src:'NCERT',s:sk,cls,name:i.name,qs:i.qs,board:b,how:'Topic match'})})}
+    const pyq=g.filter(i=>i.board==='PYQ');
+    if(found.length+pyq.length>1){const all=merge([...found,...pyq],'T|all|'+c.id,me,cls,sk);found.unshift({...all,board:'All',how:'Every board and PYQ together'})}}
+  from=c;Z=null;$('list').append(box);
+  const row=(m,i)=>`<button class="ln" data-a="pdft" data-v="${i}"><i class="no">${m.board==='PDF'?'★':m.board==='All'?'∑':m.board[0]}</i><span class="grow"><b>${esc(m.name)}</b><small>${[m.board==='Bihar'?'Bihar SCERT':m.board==='PDF'?'Your PDF':m.board,m.how,bestTag(m.key)].filter(Boolean).join(' · ')}</small></span><small class="qn">${m.qs.length} Qs</small></button>`;
+  box.innerHTML=`<h3 class="clh">Tests for this chapter</h3>`+(found.length?`<div class="grp">${found.map(row).join('')}</div>`:'<div class="dash">No test linked yet. Choose a chapter below.</div>')
+    +Object.entries(opts).map(([b,l])=>l.length?`<button class="wide plain" data-a="link" data-v="${b}">Choose ${b==='Bihar'?'Bihar SCERT':b} chapter</button>`:`<small>No Class ${cls} questions for ${b==='Bihar'?'Bihar SCERT':b} yet</small>`).join('');
+}
+let opts={},linkB='';
+function linkSheet(){
+  const on=new Set(found.filter(m=>m.board===linkB).map(m=>m.key));
+  sheet(`<b>${linkB==='Bihar'?'Bihar SCERT':linkB} chapters</b><small>Tap every chapter that matches this PDF</small>${opts[linkB].map(x=>`<button class="ch ${on.has(x.key)?'on':''}" data-a="tog" data-v="${esc(x.key)}"><b>${esc(x.name)}</b><small>${x.qs.length} Qs</small></button>`).join('')}<button class="pri wide mgo" data-a="linksave">Save</button>`);
+}
+function linkSave(){
+  const all=read('bq:link',{}),id=from.id;(all[id]=all[id]||{})[linkB]=[...box.querySelectorAll('[data-a="tog"].on')].map(e=>e.dataset.v);
+  save('bq:link',all);box.remove();openCh(from);
 }
 const oldOpenCh=openCh;openCh=async function(c){await oldOpenCh.apply(this,arguments);await addTests(c)};
+/* ---- ek topic = sab board + PDF + PYQ (Gemini key ho to matlab se, warna shabdon se) ---- */
+const stem=t=>new Set([...words(t)].filter(w=>!['और','का','की','के','में','से','the','and','of'].includes(w)).map(w=>w.slice(0,4)));
+const alike=(a,b)=>{const x=stem(a),y=stem(b);return [...x].filter(t=>y.has(t)).length/(Math.min(x.size,y.size)||1)};
+async function topics(cls,sk,extra=[]){
+  const items=[],keep=board;
+  for(const b of ['NCERT','Bihar','UP']){board=b;chapters('NCERT').filter(x=>x.cls===cls&&x.s===sk).forEach(x=>items.push({name:x.name,qs:x.qs,board:b}))}
+  board=keep;
+  const chs=(await req(store('ch').getAll())).filter(c=>subKey(c.s||'')===sk&&+(c.c||c.name.match(/class\s*(\d+)/i)?.[1]||0)===cls);
+  const mine=new Map(),add=(name,q,b)=>{if(!q.o?.[q.a]||q.ai===-1)return;const k=b+'|'+name;if(!mine.has(k))mine.set(k,{name,board:b,qs:[]});mine.get(k).qs.push({id:'p:'+hash(q.t+q.o.join('|')),t:q.t,o:q.o,a:q.a,e:q.e})};
+  for(const r of pdf)for(const q of r.q||[]){
+    if(r.s==='pyq'||r.full){if(subKey(q.s||'')===sk&&q.c)add(q.c,q,'PYQ')}
+    else{const c=chs.find(c=>clean(c.name)===r.ch);if(c)add(clean(c.name),q,'PDF')}
+  }
+  items.push(...mine.values());
+  for(const n of [...chs.map(c=>clean(c.name)),...extra])if(!items.some(i=>i.name===n))items.push({name:n,qs:[],board:'PDF'});
+  if(!items.length)return[];
+  const names=items.map(i=>i.name),ck=cls+sk+hash(names.join('|')),cache=read('bq:topics',{});let g=cache[ck];
+  if(!g&&get('gkey'))try{
+    const j=await qzGen({contents:[{parts:[{text:'These are Class '+cls+' chapter titles from different books. Group the indexes whose topic is the same by meaning, even if worded differently. Every index goes in exactly one group. '+JSON.stringify(names.map((n,i)=>[i,n]))}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'ARRAY',items:{type:'ARRAY',items:{type:'INTEGER'}}}}});
+    g=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));cache[ck]=g;save('bq:topics',cache)
+  }catch(e){}
+  if(!g){g=[];names.forEach((n,i)=>{const h=g.find(x=>alike(names[x[0]],n)>=.6);h?h.push(i):g.push([i])})}
+  return g.map(x=>x.map(i=>items[i]).filter(Boolean)).filter(x=>x.length);
+}
+const merge=(l,key,name,cls,sk)=>({key,src:'PDF',s:sk,cls,name,qs:[...new Map(l.flatMap(i=>i.qs).map(q=>[q.id,q])).values()]});
+/* subject page: PDF | Test tabs */
+let ptab='pdf',pcls=0,psub='';
+const clsOf=c=>+(c.c||c.name.match(/class\s*(\d+)/i)?.[1]||0);
+function subjectTabs(){
+  const list=$('list'),chip=$('top').querySelector('.chips .on');
+  if(!chip||$('ptabs'))return;
+  const c6=parseInt(chip.textContent.replace(/\D+/g,''),10),key=document.querySelector('[data-s]')?.dataset.s||'';
+  if(!c6||!key)return;
+  const sk=subKey(key),rows=[...list.children].filter(e=>e.classList.contains('item')&&e.rec?.ch);
+  if(psub!==sk){psub=sk;ptab='pdf'}
+  pcls=c6;
+  const wrap=el('div','','');wrap.id='ptabs';list.prepend(wrap);
+  const pill=(label,on,fn)=>el('button',label,on?'on':'',fn);
+  const draw=async()=>{
+    const b=el('div','','pseg');
+    b.append(pill('PDF',ptab==='pdf',()=>{ptab='pdf';draw()}),pill('Test',ptab==='test',()=>{ptab='test';draw()}));
+    wrap.replaceChildren(b);
+    rows.forEach(r=>r.style.display=ptab==='pdf'?'':'none');
+    if(ptab!=='test')return;
+    const host=el('div','Loading tests…','');host.id='ptest';wrap.append(host);
+    await load();if(!data.length)await sync();
+    const g=(await topics(pcls,sk)).map(x=>merge(x,'T|'+pcls+sk+'|'+x[0].name,x[0].name,pcls,sk)).filter(t=>t.qs.length);
+    if(!host.isConnected)return;
+    found=g;from=null;Z=null;host.textContent='';host.append(box);
+    box.innerHTML=g.length?`<div class="grp">${g.map((t,i)=>`<button class="ln" data-a="pdft" data-v="${i}"><i class="no">${i+1}</i><span class="grow"><b>${esc(t.name)}</b><small>${bestTag(t.key)}</small></span><small class="qn">${t.qs.length} Qs</small></button>`).join('')}</div>`:'<div class="dash">No test for this class yet. Sync in the Quiz tab.</div>';
+  };
+  draw();
+}
+const po=new MutationObserver(subjectTabs);po.observe($('list'),{childList:true});po.observe($('top'),{childList:true});
 /* menu icons, khali screens, emoji saaf */
 document.querySelectorAll('nav button').forEach((b,n)=>{const i=b.querySelector('.ico');if(i)i.innerHTML=ic(['home','exam','quiz','star','chart'][n])});
 const tidy=()=>{const g=$('msg'),e=/No exam|mark a page/.test(g.textContent);if(g.classList.contains('empty')!==e)g.classList.toggle('empty',e);
@@ -1983,7 +2065,7 @@ document.addEventListener('click',e=>{if(e.target.closest('nav button')?.textCon
 <style>
 /* Ek hi size system: button 46px, card radius 18px, padding 14px, gap 10px */
 :root{--h:46px;--rb:14px;--rc:18px}
-main :is(button,label.btn,a.btn):not(.tile,.dash,.open,.pin,.ch,.sub,.qz-opt,.hacts *,[hidden]),#top>:is(button,label.btn){box-sizing:border-box!important;height:var(--h)!important;min-height:var(--h)!important;padding:0 14px!important;border-radius:var(--rb)!important;font-size:.95rem!important;line-height:1.2!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
+main :is(button,label.btn,a.btn):not(.tile,.dash,.open,.pin,.ch,.sub,.qz-opt,.hacts *,.item *,[hidden]),#top>:is(button,label.btn){box-sizing:border-box!important;height:var(--h)!important;min-height:var(--h)!important;padding:0 14px!important;border-radius:var(--rb)!important;font-size:.95rem!important;line-height:1.2!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
 main :is(input[type=text],input[type=search],input[type=password],input[type=url],input[type=date],select){box-sizing:border-box!important;height:var(--h)!important;min-height:var(--h)!important;border-radius:var(--rb)!important}
 main :is(.dash,.item,.qz-card,.stat,.hero2,.pg-panel,.pg-tile,.pg-hero){box-sizing:border-box;border-radius:var(--rc)!important}
 main :is(.dash,.qz-card,.hero2,.pg-panel,.pg-hero){padding:14px!important;margin:0 0 10px!important}
@@ -2037,27 +2119,6 @@ main .grid>.tile{width:auto;min-width:0;margin:0!important;padding:10px!importan
 .tile.soon{filter:grayscale(.65);opacity:.65}
 </style>
 <style>
-/* Light mode: indigo palette (dark mode pehle jaisa) */
-:root[data-theme="light"] .pg-ring{background:radial-gradient(closest-side,#4a40cf 76%,transparent 78%),conic-gradient(#ffd54a calc(var(--p)*1%),#ffffff2b 0)!important}
-@media(prefers-color-scheme:light){:root:not([data-theme]) .pg-ring{background:radial-gradient(closest-side,#4a40cf 76%,transparent 78%),conic-gradient(#ffd54a calc(var(--p)*1%),#ffffff2b 0)!important}}
-:root[data-theme="light"] .pg-ring::before,:root[data-theme="light"] .pg-ring::after{background:#4f46e5!important}
-@media(prefers-color-scheme:light){:root:not([data-theme]) .pg-ring::before,:root:not([data-theme]) .pg-ring::after{background:#4f46e5!important}}
-:root[data-theme="light"]{--bg:#e3e5f6;--card:#f1f0ff;--ink:#1a2036;--soft:#5b6478;--main:#4f46e5;--on:#fff;--tab:#f59e0b;--line:#cfd2ee;--shadow:0 4px 14px #1a203612}
-:root[data-theme="light"] body{background:radial-gradient(circle at 100% 0,#c7d2fe80,transparent 42%),var(--bg)}
-:root[data-theme="light"] .hero2,:root[data-theme="light"] .pg-hero,:root[data-theme="light"] .hacts #reload{background:linear-gradient(135deg,#6366f1,#4338ca)!important;color:#fff}
-:root[data-theme="light"] #list .hero2 button,:root[data-theme="light"] #top .hero2>button{color:#4338ca!important}
-@media(prefers-color-scheme:light){
-:root:not([data-theme]){--bg:#e3e5f6;--card:#f1f0ff;--ink:#1a2036;--soft:#5b6478;--main:#4f46e5;--on:#fff;--tab:#f59e0b;--line:#cfd2ee;--shadow:0 4px 14px #1a203612}
-:root:not([data-theme]) body{background:radial-gradient(circle at 100% 0,#c7d2fe80,transparent 42%),var(--bg)}
-:root:not([data-theme]) .hero2,:root:not([data-theme]) .pg-hero,:root:not([data-theme]) .hacts #reload{background:linear-gradient(135deg,#6366f1,#4338ca)!important;color:#fff}
-:root:not([data-theme]) #list .hero2 button,:root:not([data-theme]) #top .hero2>button{color:#4338ca!important}
-}
-</style>
-<style>
-:root[data-theme="light"] #list .hero2 button,:root[data-theme="light"] #top .hero2>button{background:#eceaff!important}:root[data-theme="light"] #list #bq .sheet,:root[data-theme="light"] #list #bq .qz-opt b{background:#f1f0ff}
-@media(prefers-color-scheme:light){:root:not([data-theme]) #list .hero2 button,:root:not([data-theme]) #top .hero2>button{background:#eceaff!important}:root:not([data-theme]) #list #bq .sheet,:root:not([data-theme]) #list #bq .qz-opt b{background:#f1f0ff}}
-</style>
-<style>
 /* saaf card: halka naam, sirf number, pin zaroorat par */
 .tile[data-k]>b{display:none!important}
 .tile[data-k]::after{opacity:.35!important}
@@ -2090,12 +2151,11 @@ addEventListener('click',e=>{if(held&&e.target.closest('.tile')&&!e.target.close
 #bq .ln .no{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--main);background:color-mix(in srgb,var(--main) 15%,transparent)}
 #bq .ln b{display:block;font-weight:600;line-height:1.45}#bq .ln .qn{flex:none;white-space:nowrap}#bq .ln .rg{width:42px;height:42px}#bq .ln .rg i{width:34px;height:34px}
 #bq .sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#list #bq .sets button{flex-direction:column;height:52px!important}
-/* dark mode: saaf slate, light jaisa indigo */
-:root[data-theme="dark"]{--bg:#0d1220;--card:#171e30;--ink:#eef0fa;--soft:#9aa3bd;--main:#8b92f8;--on:#0d1220;--line:#27304a}
-:root[data-theme="dark"] body{background:var(--bg)}:root[data-theme="dark"] .hero2,:root[data-theme="dark"] .hacts #reload{background:linear-gradient(135deg,#4f46e5,#3730a3)!important;color:#fff}
-:root[data-theme="dark"] #list .hero2 button,:root[data-theme="dark"] #top .hero2>button{color:#3730a3!important}
 </style>
 <style>main button.testself{width:100%!important;margin:16px 0!important;background:var(--main)!important;color:var(--on)!important}</style>
+<style>.pseg{display:flex;gap:4px;padding:4px;margin-bottom:10px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:999px}
+main .pseg>button{flex:1;height:40px!important;min-height:40px!important;border-radius:999px!important;background:transparent;color:var(--ink);box-shadow:none}
+main .pseg>button.on{background:var(--main);color:var(--on)}#ptabs{width:100%}</style>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>
 // ---- header: theme, login/sync, logout ----
