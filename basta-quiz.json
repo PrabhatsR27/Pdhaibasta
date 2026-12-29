@@ -368749,9 +368749,9 @@
             "CaO",
             "CaCO3"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "चूने के पत्थर को गर्म करने पर बिना बुझा चूना (CaO) प्राप्त होता है जिसका उपयोग सफेदी में होता है।"
         },
         {
           "v": 1,
@@ -370655,8 +370655,8 @@
             "The statement of the Assertion is false but the Reason is true."
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "यह प्रश्न एनसीईआरटी उदाहरण (Exemplar) से है जहाँ विकल्पों का प्रारूप कथन और कारण पर आधारित है।"
         },
         {
           "v": 1,
@@ -370667,9 +370667,9 @@
             "occurs in free state",
             "reacts explosively with cold water"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "अशुद्ध धातुओं के परिष्करण के लिए विद्युत अपघटन परिशोधन (electrolytic refining) सबसे व्यापक रूप से उपयोग की जाने वाली विधि है।"
         },
         {
           "v": 1,
@@ -370680,9 +370680,9 @@
             "Magnesium reacts with water only on boiling.",
             "Copper does not react even with steam."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "मैग्नीशियम धातु ठंडे पानी के साथ अभिक्रिया नहीं करती, यह केवल उबलते हुए पानी (बाप) के साथ अभिक्रिया करती है और कॉपर जल से अभिक्रिया नहीं करता।"
         },
         {
           "v": 1,
@@ -370693,9 +370693,9 @@
             "Amphoteric",
             "Lustrous"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "अम्लीय और क्षारीय दोनों गुण दिखाने वाले ऑक्साइड्स को उभयधर्मी (Amphoteric) ऑक्साइड कहते हैं।"
         }
       ]
     },
@@ -371328,8 +371328,8 @@
             "The statement of the Assertion is false but the Reason is true."
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "एथनॉल को सांद्र H2SO4 के साथ 443 K पर गर्म करने पर एथीन (Ethene) प्राप्त होता है।"
         }
       ]
     },
@@ -372001,8 +372001,8 @@
             "Carbon"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "धात्विक गुण इलेक्ट्रॉन त्यागने की प्रवृत्ति से संबंधित है।"
         }
       ]
     },
@@ -372648,8 +372648,8 @@
             "Moist cuticle"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "गोंद और रेजिन पौधों के उत्सर्जी उत्पाद हैं।"
         }
       ]
     },
@@ -373217,8 +373217,8 @@
             "Contains nucleus and cytoplasm"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "केंद्रीय तंत्रिका तंत्र (CNS) शरीर के सभी रिसेप्टर्स से सूचना एकत्र करता है।"
         },
         {
           "v": 1,
@@ -373229,9 +373229,9 @@
             "Gustatory receptors receive taste.",
             "Olfactory receptors receive smell."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "गुस्टेटरी रिसेप्टर्स स्वाद का पता लगाते हैं और ऑलफैक्ट्री रिसेप्टर्स गंध का।"
         },
         {
           "v": 1,
@@ -373242,9 +373242,9 @@
             "Root",
             "Shoot"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "क्षैतिज रखे जाने पर पौधे का प्ररोह (shoot) गुरुत्वाकर्षण के विपरीत ऊपर की ओर मुड़ता है, जो ऋणात्मक भू-वर्तन (negative geotropism) है।"
         },
         {
           "v": 1,
@@ -373255,9 +373255,9 @@
             "Cell division — Cytokinins",
             "Growth of the stem — Gibberellins"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "कोशिका विभाजन को प्रेरित करने वाला मुख्य पादप हार्मोन साइटोकाइनिन (Cytokinins) है।"
         }
       ]
     },
@@ -373773,8 +373773,8 @@
             "Yeast"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "गोनोरिया और सिफलिस जीवाणु (bacteria) जनित यौन संचारित रोग हैं।"
         },
         {
           "v": 1,
@@ -373785,9 +373785,9 @@
             "Amoeba is binary fission.",
             "Planaria is regeneration."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "अमीबा में द्विखंडन (binary fission) द्वारा अलैंगिक जनन होता है।"
         },
         {
           "v": 1,
@@ -373799,8 +373799,8 @@
             "Syphilis"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "AIDS HIV वायरस के कारण होता है।"
         }
       ]
     },
@@ -373899,9 +373899,9 @@
             "AB",
             "Equal chance of acquiring blood group A or blood group O."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "इसमें बच्चे के रक्त समूह A या O होने की समान संभावना होती है।"
         },
         {
           "v": 1,
@@ -373938,9 +373938,9 @@
             "Wild cabbage",
             "Kale"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "ब्रोकोली (Broccoli) जंगली गोभी (Wild cabbage) का एक वंशज है जिसे कृत्रिम चयन द्वारा विकसित किया गया है।"
         },
         {
           "v": 1,
@@ -374238,8 +374238,8 @@
             "Transmission of traits from parents to offsprings."
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "यह कथन सत्य है, क्योंकि मिलर और उरे के प्रयोग ने Haldane के जीवन की उत्पत्ति के सिद्धांत की पुष्टि की थी।"
         }
       ]
     },
@@ -374959,9 +374959,9 @@
             "Sustainable development.",
             "Less use of things."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "नदी के पानी का pH 7 से अधिक होने पर उसे अम्लीय नहीं, बल्कि क्षारीय माना जाता है।"
         }
       ]
     },
@@ -375099,9 +375099,9 @@
             "real, inverted and enlarged",
             "virtual, upright and enlarged"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "जब वस्तु अवतल दर्पण के फोकस (F) और वक्रता केंद्र (C) के बीच होती है, तो बना प्रतिबिंब वास्तविक, उल्टा और बड़ा होता है।"
         },
         {
           "v": 1,
@@ -375112,9 +375112,9 @@
             "virtual, upright and diminished in size",
             "virtual, upright and enlarged in size"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "उत्तल दर्पण द्वारा हमेशा आभासी, सीधी और वस्तु से छोटी छवि बनती है।"
         },
         {
           "v": 1,
@@ -375138,9 +375138,9 @@
             "decreased wavelength",
             "both (b) and (c)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "विरल से सघन माध्यम में जाने पर प्रकाश का वेग और तरंगदैर्ध्य दोनों घट जाते हैं।"
         },
         {
           "v": 1,
@@ -375152,8 +375152,8 @@
             "depend on the material of the slab"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "0° आपतन कोण पर प्रकाश की किरण बिना मुड़े सीधी निकल जाती है, जिससे i और r दोनों शून्य होते हैं।"
         },
         {
           "v": 1,
@@ -375607,8 +375607,8 @@
             "Retracing in mirrors"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "अवतल लेंस की क्षमता ऋणात्मक होती है, इसलिए दिया गया कथन असत्य है।"
         }
       ]
     },
@@ -375629,9 +375629,9 @@
             "B only",
             "A, B and C"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "दो आँखें होने से दृष्टि क्षेत्र (field of view) और त्रिविम दृष्टि (3D vision) बढ़ती है।"
         },
         {
           "v": 1,
@@ -376071,9 +376071,9 @@
             "Cornea",
             "Ciliary muscles"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "कॉर्निया एक पतली झिल्ली है जिसके माध्यम से प्रकाश आँख में प्रवेश करता है।"
         }
       ]
     },
@@ -376159,9 +376159,9 @@
             "< 1 Ω (d) > 2 Ω",
             "In parallel combination, the equivalent resistance is smaller than the least resistance used in the circuit."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "पार्श्वक्रम (समानांतर क्रम) में तुल्य प्रतिरोध परिपथ के सबसे छोटे प्रतिरोध (1 Ω) से भी कम (< 1 Ω) होता है।"
         },
         {
           "v": 1,
@@ -376576,8 +376576,8 @@
             "Series"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "यह कथन सत्य है क्योंकि V = W/Q के अनुसार 1 कूलॉम आवेश को ले जाने में 12 जूल कार्य होने पर विभवांतर 12 V होता है।"
         }
       ]
     },
@@ -376624,9 +376624,9 @@
             "degree of closeness of the field.",
             "resistance offered by the surroundings"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "चुंबकीय क्षेत्र रेखाओं की निकटता क्षेत्र की प्रबलता को दर्शाती है।"
         },
         {
           "v": 1,
@@ -376637,9 +376637,9 @@
             "Direction of tangent at any point on the magnetic field line curve gives the direction of magnetic field at that point.",
             "Outside the magnet, magnetic field lines go from South to North pole of the magnet."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "चुंबक के बाहर चुंबकीय क्षेत्र रेखाएँ उत्तर से दक्षिण ध्रुव की ओर जाती हैं।"
         },
         {
           "v": 1,
@@ -376768,8 +376768,8 @@
             "east"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "फ्लेमिंग के बाएं हाथ के नियम के अनुसार, बल की दिशा पश्चिम की ओर होगी।"
         },
         {
           "v": 1,
@@ -376884,9 +376884,9 @@
             "both are not applied for generator and motor.",
             "Electric motor employs Fleming left hand rule while for generator, Fleming right-hand rule is used."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "विद्युत मोटर फ्लेमिंग के बाएं हाथ के नियम पर और जनरेटर दाहिने हाथ के नियम पर आधारित है।"
         },
         {
           "v": 1,
@@ -377248,9 +377248,9 @@
             "Electrical energy to mechanical energy",
             "Electromagnetic induction"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "चुंबकीय प्रेरण के लिए आपेक्षिक गति आवश्यक है, अतः यह कथन असत्य है और इसका सही संबंध विद्युत चुम्बकीय प्रेरण से है।"
         }
       ]
     },
@@ -377271,9 +377271,9 @@
             "Energy is consumed and cannot be used again.",
             "All of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "उपयोगी ऊर्जा लगातार कम उपयोगी रूपों में नष्ट होती जाती है, इसलिए ऊर्जा संकट की चर्चा होती है।"
         },
         {
           "v": 1,
@@ -377323,9 +377323,9 @@
             "all of these.",
             "all of these."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "कोयला जलाने से अम्ल वर्षा और जहरीली धातुयुक्त राख जैसी समस्याएँ उत्पन्न होती हैं।"
         },
         {
           "v": 1,
@@ -377414,9 +377414,9 @@
             "150-200°C",
             "70-80°C"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "सामान्यतः सौर कुकर के अंदर का तापमान 100°C से 140°C तक होता है।"
         },
         {
           "v": 1,
@@ -377804,9 +377804,9 @@
             "Geothermal energy",
             "Turbine"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "यह कथन असत्य है, क्योंकि विकल्पों में कोई सही सत्य/असत्य विकल्प नहीं है और न्यू जीलैंड को भूतापीय ऊर्जा (Geothermal energy) के लिए जाना जाता है।"
         }
       ]
     },
@@ -377863,9 +377863,9 @@
             "New York",
             "Washington, D.C."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "संयुक्त राष्ट्र संघ (United Nations) का मुख्यालय न्यूयॉर्क, यूएसए में स्थित है।"
         },
         {
           "v": 1,
@@ -378332,8 +378332,8 @@
             "The Treaty of Vienna"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "फ्रेंच क्रांति 1789 में हुई थी, जो राष्ट्रवाद का मुख्य प्रतीक है।"
         }
       ]
     },
@@ -380435,9 +380435,9 @@
             "Regur soil",
             "Land with many gullies and ravines"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "रेगुर मृदा को काली मिट्टी भी कहा जाता है, जो कपास की खेती के लिए उपयुक्त है।"
         },
         {
           "v": 1,
@@ -380448,9 +380448,9 @@
             "Natural",
             "International"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "संसाधनों का वर्गीकरण स्वामित्व के आधार पर व्यक्तिगत, सामुदायिक, राष्ट्रीय और अंतरराष्ट्रीय के रूप में किया जाता है, जिसमें 'प्राकृतिक' शामिल नहीं है।"
         },
         {
           "v": 1,
@@ -380461,9 +380461,9 @@
             "Human life",
             "Economic activities"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "भूमि एक महत्वपूर्ण प्राकृतिक संसाधन है जो मानव जीवन, वन्य जीवन और आर्थिक गतिविधियों सहित सभी को आधार प्रदान करती है।"
         }
       ]
     },
@@ -381066,9 +381066,9 @@
             "Expansion of irrigation facilities",
             "Individual wells and tubewells in farms"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "व्यक्तिगत कुएँ और ट्यूबवेल जल संकट का कारण नहीं बल्कि जल प्राप्ति के साधन हैं।"
         },
         {
           "v": 1,
@@ -382295,9 +382295,9 @@
             "Crystal forms",
             "Lustre"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "भूवैज्ञानिक खनिजों के वर्गीकरण के लिए रंग, कठोरता, चमक और घनत्व जैसे गुणों का उपयोग करते हैं।"
         },
         {
           "v": 1,
@@ -382309,8 +382309,8 @@
             "Energy minerals"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "लौह अयस्क और मैंगनीज फेरस (लौह) खनिजों के दो मुख्य उदाहरण हैं।"
         },
         {
           "v": 1,
@@ -382322,8 +382322,8 @@
             "Hygrijan. (any two)"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "डिगबोई और नाहरकटिया असम के दो प्रमुख तेल क्षेत्र हैं।"
         }
       ]
     },
@@ -382357,9 +382357,9 @@
             "Least production cost",
             "Transport"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "उद्योग की स्थापना में न्यूनतम उत्पादन लागत (Least production cost) सबसे महत्वपूर्ण कारक है।"
         },
         {
           "v": 1,
@@ -382527,8 +382527,8 @@
             "None of the above"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "कच्चे माल को मूल्यवान उत्पादों में बदलना द्वितीयक गतिविधियों (Secondary activities) के अंतर्गत आता है।"
         },
         {
           "v": 1,
@@ -382800,8 +382800,8 @@
             "A leading centre of cotton textile"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "ऑटोमोबाइल उद्योग का प्रमुख केंद्र विभिन्न मिलान विकल्पों के आधार पर निर्धारित होता है।"
         }
       ]
     },
@@ -382835,9 +382835,9 @@
             "Pipelines",
             "Ships"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "पाइपलाइनों का उपयोग ठोस पदार्थों को घोल (slurry) के रूप में ले जाने के लिए किया जाता है।"
         },
         {
           "v": 1,
@@ -383134,9 +383134,9 @@
             "19",
             "6"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "भारतीय रेलवे में वर्तमान में 19 रेलवे जोन हैं।"
         },
         {
           "v": 1,
@@ -383173,9 +383173,9 @@
             "along the west coast of India",
             "in the north-eastern region of the country"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "कोंकण रेलवे भारत के पश्चिमी तट पर स्थित स्थानों को जोड़ती है।"
         },
         {
           "v": 1,
@@ -383225,9 +383225,9 @@
             "Srinagar",
             "Netaji Subhash Chandra Bose"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "श्रीनगर (शेख उल-आलम अंतर्राष्ट्रीय हवाई अड्डा) भारत का सबसे उत्तर में स्थित अंतर्राष्ट्रीय हवाई अड्डा है।"
         },
         {
           "v": 1,
@@ -384429,9 +384429,9 @@
             "gets some other facilities recognised by the Election Commission",
             "All of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "एक मान्यता प्राप्त राजनीतिक दल वह है जिसे चुनाव आयोग से ये सभी सुविधाएं और मान्यता प्राप्त होती हैं।"
         },
         {
           "v": 1,
@@ -384647,9 +384647,9 @@
             "A transparent government",
             "A stable government"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "निर्णय प्रक्रिया की जाँच के अधिकार और साधन उपलब्ध कराने वाली सरकार पारदर्शी सरकार कहलाती है।"
         },
         {
           "v": 1,
@@ -384777,9 +384777,9 @@
             "Liberty and equality",
             "Dignity and freedom of an individual"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "स्वतंत्रता और समानता (Liberty and equality) लोकतंत्र के सबसे बुनियादी और महत्वपूर्ण तत्व हैं।"
         },
         {
           "v": 1,
@@ -384842,9 +384842,9 @@
             "cooperation from other countries",
             "economic priorities (any two)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "आर्थिक विकास जनसंख्या के आकार, वैश्विक स्थिति और देश की प्राथमिकताओं आदि कारकों पर निर्भर करता है।"
         }
       ]
     },
@@ -385200,9 +385200,9 @@
             "Satisfaction",
             "Equal treatment and respect"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "आय के अतिरिक्त लोग समानता का व्यवहार और सम्मान जैसे विकासात्मक लक्ष्यों की भी चाह रखते हैं।"
         }
       ]
     },
@@ -386112,8 +386112,8 @@
             "September 2003"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "सूचना का अधिकार (RTI) अधिनियम अक्टूबर 2005 में पारित किया गया था।"
         },
         {
           "v": 1,
@@ -386225,9 +386225,9 @@
             "(ii) and (iii)",
             "(ii) and (iv)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "तापमान में वृद्धि और दबाव में कमी से गैस के अणुओं के बीच की दूरी बढ़ती है।"
         },
         {
           "v": 1,
@@ -386238,9 +386238,9 @@
             "Bromine is heavier than air",
             "Bromine cannot be heavier than air because it is going upwards against gravity"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "ब्रोमीन वाष्प हवा से भारी होती है, फिर भी विसरण (diffusion) प्रक्रिया के कारण ऊपर चली जाती है।"
         },
         {
           "v": 1,
@@ -386251,9 +386251,9 @@
             "Carbon steel",
             "Carbon dioxide"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "केरोसिन एक तरल (liquid) है, जिसका आयतन निश्चित होता है लेकिन आकार निश्चित नहीं होता।"
         },
         {
           "v": 1,
@@ -386264,9 +386264,9 @@
             "The molecules in a gas exert negligibly small forces on each other, except during collisions",
             "The molecules of a gas occupy all the space available"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "द्रवों में अणुओं की व्यवस्था नियमित नहीं बल्कि अनियमित होती है।"
         },
         {
           "v": 1,
@@ -386278,8 +386278,8 @@
             "Heat the iron filings-sulphur mixture at 3/4 quarters of the test tube using a red flame throughout."
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "आयरन और सल्फर के मिश्रण को परखनलिका के आधार पर नीली लौ से समान रूप से गर्म किया जाता है।"
         },
         {
           "v": 1,
@@ -386290,9 +386290,9 @@
             "Neither absorbs nor releases heat",
             "Absorbs exactly 3.34 x 105J/kg of heat"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "जल के बर्फ में बदलने पर गुप्त ऊष्मा बाहर निकलती है।"
         },
         {
           "v": 1,
@@ -386303,9 +386303,9 @@
             "First rises and then becomes constant",
             "Does not rise at all"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "उबलते पानी का तापमान वाष्पीकरण के दौरान स्थिर रहता है।"
         },
         {
           "v": 1,
@@ -386316,9 +386316,9 @@
             "Evaporation, diffusion, expansion of gases",
             "Evaporation, solubility, diffusion, compression of gases"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "ताप, दाब और प्रसार बढ़ाने से वाष्पीकरण, विसरण और गैसों का प्रसार बढ़ता है।"
         },
         {
           "v": 1,
@@ -386329,9 +386329,9 @@
             "35°C, 56°C and 118°C",
             "56°, 119°C and 35° C"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "केल्विन को सेल्सियस में बदलने के लिए 273 घटाया जाता है: (308-273=35, 329-273=56, 391-273=118 नहीं बल्कि 119°C)।"
         },
         {
           "v": 1,
@@ -386342,9 +386342,9 @@
             "III",
             "II"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "अमोनिया क्लोराइड ऊर्ध्वपातन द्वारा अलग होता है, रेत अवशेष बचता है और नमक छनकर नीचे आता है।"
         },
         {
           "v": 1,
@@ -386355,9 +386355,9 @@
             "Sublimation",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "वाष्पीकरण (Evaporation) के दौरान सतह के कण ऊर्जा अवशोषित करते हैं जिससे हमेशा ठंडक उत्पन्न होती है।"
         },
         {
           "v": 1,
@@ -386368,9 +386368,9 @@
             "Humidity",
             "Electron"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "नमी (Humidity) हवा में जलवाष्प की मात्रा है, इसे सीधे पदार्थ के रूप में नहीं मापा जाता।"
         },
         {
           "v": 1,
@@ -386382,8 +386382,8 @@
             "None of these"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "गुप्त ऊष्मा (Latent heat) अवस्था परिवर्तन के दौरान तापमान को स्थिर रखती है।"
         },
         {
           "v": 1,
@@ -386394,9 +386394,9 @@
             "To convert a temperature on the Celsius scale to Kelvin scale, subtract 273 from the given temperature",
             "The density of ice is less than that of water."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "बर्फ का घनत्व पानी से कम होता है, जिसके कारण बर्फ पानी पर तैरती है।"
         },
         {
           "v": 1,
@@ -386407,9 +386407,9 @@
             "Kinetic energy of the particles of all maters remains the same at a particular temperature.",
             "Particles of matter diffuse into each other on their own."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "एक निश्चित तापमान पर सभी पदार्थों के कणों की गतिज ऊर्जा भिन्न हो सकती है, समान नहीं।"
         }
       ]
     },
@@ -386430,9 +386430,9 @@
             "Mercury",
             "Bromine"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "पारा (Mercury) एकमात्र ऐसी धातु है जो कमरे के तापमान पर तरल अवस्था में होती है।"
         },
         {
           "v": 1,
@@ -386444,8 +386444,8 @@
             "Tunneling"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "अपकेंद्रीकरण (Centrifugation) विधि में तेजी से घुमाने पर भारी कण नीचे बैठते हैं और हल्के कण ऊपर रहते हैं।"
         },
         {
           "v": 1,
@@ -386456,9 +386456,9 @@
             "Germanium",
             "Tungsten"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "टंगस्टन (Tungsten) एक धातु है, उपधातु (metalloid) नहीं।"
         },
         {
           "v": 1,
@@ -386469,9 +386469,9 @@
             "Condensation",
             "Sublimation"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "कपूर सीधे ठोस से गैस में बदलता है, जिसे ऊर्ध्वपातन (Sublimation) कहते हैं।"
         },
         {
           "v": 1,
@@ -386482,9 +386482,9 @@
             "Sublimation",
             "Suspensions"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "निलंबन (Suspension) एक विषमांगी मिश्रण है जिसमें कण नग्न आँखों से देखे जा सकते हैं।"
         },
         {
           "v": 1,
@@ -386495,9 +386495,9 @@
             "any component can be considered as solute or solvent",
             "tincture of iodine is not a solution"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "टिंचर आयोडीन में आयोडीन विलेय (solute) और अल्कोहल विलायक (solvent) होता है।"
         },
         {
           "v": 1,
