@@ -386508,9 +386508,9 @@
             "Brownian movement",
             "Oscillation"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "कोलाइडियल कणों की टेढ़ी-मेढ़ी गति को ब्राउनियन गति कहते हैं।"
         },
         {
           "v": 1,
@@ -386521,9 +386521,9 @@
             "a molecule",
             "a mixture"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "एक ही प्रकार के परमाणुओं से बने शुद्ध पदार्थ को तत्व कहते हैं।"
         },
         {
           "v": 1,
@@ -386534,9 +386534,9 @@
             "Graphite",
             "Gold"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "ग्रेफाइट अधातु होने के बावजूद विद्युत का अच्छा सुचालक होता है क्योंकि इसमें मुक्त इलेक्ट्रॉन पाए जाते हैं।"
         },
         {
           "v": 1,
@@ -386547,9 +386547,9 @@
             "It cannot be separated into constituents by physical means",
             "It is mixed in any proportion by mass"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "यौगिक के घटक हमेशा एक निश्चित द्रव्यमान अनुपात में जुड़े होते हैं, किसी भी अनुपात में नहीं।"
         },
         {
           "v": 1,
@@ -386560,9 +386560,9 @@
             "Saturated liquids",
             "Super saturated liquids"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "जो द्रव आपस में नहीं घुलते, उन्हें अमिश्रणीय (Immiscible) द्रव कहते हैं।"
         },
         {
           "v": 1,
@@ -386573,9 +386573,9 @@
             "Chromatography",
             "Cetrifugation"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "अमोनियम क्लोराइड सीधे ठोस से गैस में बदल जाता है, इसलिए इसे ऊर्ध्वपातन (Sublimation) से अलग किया जाता है।"
         },
         {
           "v": 1,
@@ -386586,9 +386586,9 @@
             "Concentration of a solute",
             "Concentration of a solution"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "विलयन की सांद्रता (Concentration of a solution) विलयन या विलायक की प्रति इकाई मात्रा में उपस्थित विलेय की मात्रा को दर्शाती है।"
         },
         {
           "v": 1,
@@ -386599,9 +386599,9 @@
             "Iron",
             "All of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "बर्फ, पारा और लोहा सभी निश्चित रासायनिक संगठन वाले शुद्ध पदार्थ हैं।"
         }
       ]
     },
@@ -386622,9 +386622,9 @@
             "(ii) and (iii)",
             "(ii) and (iv)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "360g जल में मोलों की संख्या और अणुओं की सही संख्या विकल्प (ii) और (iii) से मेल खाती है।"
         },
         {
           "v": 1,
@@ -386636,8 +386636,8 @@
             "Atoms aggregate in large numbers to form the matter that we can see, feel or touch."
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "कुछ तत्वों के परमाणु (जैसे उत्कृष्ट गैसें) स्वतंत्र रूप से अस्तित्व में रह सकते हैं।"
         },
         {
           "v": 1,
@@ -386649,8 +386649,8 @@
             "Mass of Hydrogen molecule"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "1 amu (या u) कार्बन-12 समस्थानिक के एक परमाणु के द्रव्यमान के 12वें भाग के बराबर होता है।"
         },
         {
           "v": 1,
@@ -386661,9 +386661,9 @@
             "1 g H2",
             "1 g CH4"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "दिए गए विकल्पों में 1 ग्राम $H_2$ का मोलर द्रव्यमान सबसे कम है, इसलिए इसमें अणुओं की संख्या अधिकतम होगी।"
         },
         {
           "v": 1,
@@ -386674,9 +386674,9 @@
             "Law of Definite Proportions",
             "Avogadro’s Law"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "यह डेटा निश्चित अनुपात के नियम (Law of Definite Proportions) का समर्थन करता है क्योंकि यौगिक में तत्वों का द्रव्यमान प्रतिशत हमेशा समान रहता है।"
         },
         {
           "v": 1,
@@ -386687,9 +386687,9 @@
             "X2Y",
             "XY4"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "X की संयोजकता 2 और Y की 4 है, जिससे सूत्र $X_2Y_4$ बनता है और सरल करने पर $XY_2$ प्राप्त होता है।"
         },
         {
           "v": 1,
@@ -386701,8 +386701,8 @@
             "KON"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "पोटेशियम नाइट्रेट का रासायनिक सूत्र KNO3 होता है।"
         },
         {
           "v": 1,
@@ -386714,8 +386714,8 @@
             "6.022 ×1021"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "सुक्रोज और पानी के अणुओं में कुल ऑक्सीजन परमाणुओं की गणना करने पर 6.68 × 10^23 प्राप्त होता है।"
         },
         {
           "v": 1,
@@ -386727,8 +386727,8 @@
             "None of the above"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "आणविक द्रव्यमान किसी पदार्थ के एक अणु का C-12 परमाणु के एक भाग के द्रव्यमान के साथ तुलनात्मक द्रव्यमान है।"
         },
         {
           "v": 1,
@@ -386739,9 +386739,9 @@
             "When energy is either given to, or taken out from the system",
             "Without any energy change"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "भौतिक अवस्था में परिवर्तन ऊर्जा देने या लेने (ऊर्जा परिवर्तन) दोनों द्वारा लाया जा सकता है।"
         },
         {
           "v": 1,
@@ -386752,9 +386752,9 @@
             "0",
             "½"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "मोल्स की संख्या = दिया गया द्रव्यमान / परमाणु द्रव्यमान = 46/23 = 2"
         },
         {
           "v": 1,
@@ -386765,9 +386765,9 @@
             "NaSO4",
             "NaS"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "BiPO4 सही रासायनिक सूत्र है क्योंकि Bi पर +3 और PO4 पर -3 आवेश होता है।"
         },
         {
           "v": 1,
@@ -386778,9 +386778,9 @@
             "88 u",
             "188 u"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "ZnO का सूत्र द्रव्यमान = Zn (65 u) + O (16 u) = 81 u होता है।"
         },
         {
           "v": 1,
@@ -386792,8 +386792,8 @@
             "22.2 × 1023"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "300 ग्राम CaCO3 में ऑक्सीजन के अणुओं की गणना मोल अवधारणा द्वारा करने पर 54.207 × 10^23 परमाणु प्राप्त होते हैं।"
         },
         {
           "v": 1,
@@ -386805,8 +386805,8 @@
             "all are correct"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "मोल्स (n) की संख्या कणों की संख्या (N) और आवोगाद्रो संख्या (No) का अनुपात होती है, अतः n = N / No।"
         }
       ]
     },
@@ -386827,9 +386827,9 @@
             "Thomson",
             "Goldstein"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "इलेक्ट्रॉन की खोज जे. जे. थॉमसन (Thomson) द्वारा की गई थी।"
         },
         {
           "v": 1,
@@ -386841,8 +386841,8 @@
             "Uranium 238"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "नाभकीय ऊर्जा संयंत्रों में बिजली उत्पादन के लिए यूरेनियम-235 समस्थानिक का उपयोग किया जाता है।"
         },
         {
           "v": 1,
@@ -386853,9 +386853,9 @@
             "Only (i)",
             "Both (ii) & (iv)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "थॉमसन का परमाणु मॉडल परमाणु के स्पेक्ट्रम और α-कण प्रकीर्णन प्रयोग की व्याख्या करने में असफल रहा था।"
         },
         {
           "v": 1,
@@ -386866,9 +386866,9 @@
             "Helium nucleus",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "रदरफोर्ड के प्रकीर्णन प्रयोग में अल्फा कणों का स्रोत हीलियम नाभिक (द्वि-आवेशित हीलियम आयन) था।"
         },
         {
           "v": 1,
@@ -386879,9 +386879,9 @@
             "Molar mass of the element",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "किसी तत्व की रासायनिक प्रवृत्ति मुख्य रूप से उसकी संयोजकता (Valency) पर निर्भर करती है।"
         },
         {
           "v": 1,
@@ -386892,9 +386892,9 @@
             "Isotopes differ in number of neutrons",
             "Isotopes have similar chemical properties"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "समस्थानिक (Isotopes) एक ही तत्व के परमाणु होते हैं, न कि अलग-अलग तत्वों के।"
         },
         {
           "v": 1,
@@ -386906,8 +386906,8 @@
             "Can’t say"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "क्लोरीन (Cl) का अष्टक पूरा करने के लिए केवल 1 इलेक्ट्रॉन चाहिए, जबकि सल्फर को 2 चाहिए, अतः क्लोरीन अधिक क्रियाशील है।"
         },
         {
           "v": 1,
@@ -386918,9 +386918,9 @@
             "Carbon",
             "Chlorine"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "कार्बन सहसंयोजक बंध (covalent bond) बनाता है, इसलिए यह विद्युत संयोजकता (electrovalency) नहीं दर्शाता है।"
         },
         {
           "v": 1,
@@ -386931,9 +386931,9 @@
             "(ii) and (iv)",
             "none of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "प्रश्न में दिए गए विकल्पों के अनुसार सभी कथन परमाणु संरचना के संबंध में सही हो सकते हैं।"
         },
         {
           "v": 1,
@@ -386944,9 +386944,9 @@
             "J.J.Thomsan",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "नील्स बोर (Neils Bohr) ने परमाणु में नाभिक के चारों ओर निश्चित ऊर्जा स्तरों का सिद्धांत दिया था।"
         },
         {
           "v": 1,
@@ -386957,9 +386957,9 @@
             "The electron-electron repulsions",
             "All of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "इलेक्ट्रॉनों का विविक्त ऊर्जा स्तरों में चक्कर लगाना परमाणु को ढहने से बचाता है।"
         },
         {
           "v": 1,
@@ -386970,9 +386970,9 @@
             "6C12 & 6C14",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "सैमॉस (Ar और Ca) की द्रव्यमान संख्या समान (40) होती है, इसलिए ये संभारिक (isobars) हैं।"
         },
         {
           "v": 1,
@@ -386996,9 +386996,9 @@
             "Plutonium-239",
             "Cobalt-60"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "कोबाल्ट-60 (Cobalt-60) का उपयोग कैंसर के उपचार में रेडियोएक्टिव समस्थानिक के रूप में किया जाता है।"
         },
         {
           "v": 1,
@@ -387010,8 +387010,8 @@
             "Both (i) & (iv)"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "तत्व रासायनिक संयोजन में भाग लेते हैं ताकि वे निकटतम उत्कृष्ट गैस (inert gas) जैसा स्थायी इलेक्ट्रॉनिक विन्यास प्राप्त कर सकें।"
         }
       ]
     },
@@ -387032,9 +387032,9 @@
             "The concentration of water molecules is same in the cell and in the surrounding medium",
             "The concentration of water molecules does not matter."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "बाह्य माध्यम में जल की उच्च सांद्रता के कारण परासरण द्वारा जल कोशिका के अंदर प्रवेश करता है।"
         },
         {
           "v": 1,
@@ -387046,8 +387046,8 @@
             "Plant cells have more plastids while animal cells have few plastids."
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "पादप कोशिकाओं में कोशिका भित्ति (cell wall) होती है जो जंतु कोशिकाओं में अनुपस्थित होती है।"
         },
         {
           "v": 1,
@@ -387058,9 +387058,9 @@
             "It can be the site of energy generation.",
             "It can be the site of some biochemical activities of the cell."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "अंतर्द्रव्यी जालिका (ER) ऊर्जा उत्पादन का स्थल नहीं है, यह कार्य माइटोकॉन्ड्रिया का है।"
         },
         {
           "v": 1,
@@ -387071,9 +387071,9 @@
             "Molecules soluble in organic solvents can easily pass through the membrane.",
             "Plasma membranes contain chitin sugar in plants."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "पादप प्लाज्मा झिल्ली में काइटिन नहीं, बल्कि मुख्य रूप से सेल्युलोज (कोशिका भित्ति में) होता है।"
         },
         {
           "v": 1,
@@ -387110,9 +387110,9 @@
             "So that the vegetables may lose all the water by diffusion and evaporation and become dry.",
             "So that the salt may get evenly and properly absorbed by the vegetables."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "सब्जियों का पानी धूप में वाष्पन और विसरण द्वारा हटाने के लिए, ताकि अचार खराब न हो।"
         },
         {
           "v": 1,
@@ -387123,9 +387123,9 @@
             "Shrinkage of Nucleoplasm.",
             "None of these."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "अतिपरासरणदाबी (hypertonic) माध्यम में रखने पर पादप कोशिका के जीवद्रव्य का सिकुड़ना जीवद्रव्यकुंचन (plasmolysis) कहलाता है।"
         },
         {
           "v": 1,
@@ -387136,9 +387136,9 @@
             "Kitchen of the cell",
             "Power house of the cell"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "माइटोकॉन्ड्रिया को कोशिका का पावर हाउस कहा जाता है क्योंकि यह एटीपी के रूप में ऊर्जा का उत्पादन करता है।"
         },
         {
           "v": 1,
@@ -387150,8 +387150,8 @@
             "Ernst Haeckel"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "रॉबर्ट हुक ने 1665 में 'सेल' (कोशिका) शब्द की खोज की थी।"
         },
         {
           "v": 1,
@@ -387163,8 +387163,8 @@
             "Movement of solute molecules from lower concentration to higher concentration of solution through a semipermeable membrane."
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "परासरण (Osmosis) में विलायक के अणु अर्धपारगम्य झिल्ली द्वारा उच्च सांद्रता से निम्न सांद्रता की ओर गति करते हैं।"
         },
         {
           "v": 1,
@@ -387175,9 +387175,9 @@
             "Lysosomes are called the suicide bags as they eat up their own cells.",
             "Cytoplasm is called known as protoplasm."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "साइटोप्लाज्म और प्रोटोप्लाज्म एक समान नहीं होते हैं; प्रोटोप्लाज्म में साइटोप्लाज्म और केंद्रक दोनों शामिल होते हैं।"
         },
         {
           "v": 1,
@@ -387188,9 +387188,9 @@
             "Both (i) and (iv)",
             "Only (i)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "राजमा का पानी सोखकर फूलना अंतःचूषण (Imbibition) या परासरण की प्रक्रिया का परिणाम है।"
         },
         {
           "v": 1,
@@ -387201,9 +387201,9 @@
             "They help to maintain the osmotic pressure in the cell.",
             "They help the plant in its growth by the process of cell division."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "रसधानी (Vacuole) सीधे कोशिका विभाजन में मदद नहीं करती है, यह अन्य कार्य करती है।"
         },
         {
           "v": 1,
@@ -387215,8 +387215,8 @@
             "Peroxisomes"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "एंडोप्लाज्मिक रेटिकुलम (ER) कोशिका झिल्ली के निर्माण के लिए आवश्यक प्रोटीन और लिपिड का संश्लेषण करता है।"
         }
       ]
     },
@@ -387237,9 +387237,9 @@
             "Higher reproductive potential",
             "Body strength"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "बहुकोशकीय जीवों में ऊतकों की उपस्थिति श्रम विभाजन (division of labour) को सुनिश्चित करती है।"
         },
         {
           "v": 1,
@@ -387250,9 +387250,9 @@
             "A – Nucleus; B – Axon; C – Cell body; D – Dendrite; E –Nerve ending.",
             "A – Nucleus; B – Dendrite; C – Cell body; D – Axon; E – Nerve ending"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "तंत्रिका कोशिका (न्यूरॉन) के आरेख में सही नाम क्रमशः A–केंद्रक, B–द्रुमिका (Dendrite), C–कोशिका काय, D–ऐक्सॉन और E–तंत्रिका अंतः है।"
         },
         {
           "v": 1,
@@ -387263,9 +387263,9 @@
             "Its enzymes kill surrounding cells",
             "All of the above"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "लाइसोसोम को 'आत्मघाती थैली' इसलिए कहा जाता है क्योंकि फटने पर इसके पाचक एंजाइम स्वयं अपनी ही कोशिका को पचा (नष्ट) देते हैं।"
         },
         {
           "v": 1,
@@ -387276,9 +387276,9 @@
             "Skeletal muscles contract and pull the ligament to move the bones",
             "Skeletal muscles contract and pull the tendon to move the bones"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "कंकाल मांसपेशियां संकुचित होकर टेंडन के माध्यम से हड्डियों को खींचती हैं जिससे गति होती है।"
         },
         {
           "v": 1,
@@ -387289,9 +387289,9 @@
             "They are non-striated, multinucleated and branched muscles.",
             "The contraction and relaxation of the heart muscles help to pump and distribute blood to different parts of the body."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "कार्डियक मांसपेशियां धारीदार (striated) और एककेंद्रकीय (uninucleated) होती हैं, न कि असंपादित और बहुकेंद्रकीय।"
         },
         {
           "v": 1,
@@ -387302,9 +387302,9 @@
             "A – Branched fibres; B – Intercalated disc; C – Sarcoplasm; D – Nucleus",
             "A – Branched fibres; B – Sarcoplasm; C – Intercalated disc; D – Nucleus"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "चिकनी पेशी (Smooth muscle) के आरेखीय संरचना में सही नामकरण की पहचान विकल्प के अनुसार की जाती है।"
         },
         {
           "v": 1,
@@ -387315,9 +387315,9 @@
             "(iii) and (iv)",
             "Only (ii)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "दिए गए कथनों में से अमान्य या गलत कथन की पहचान NCERT के आधार पर की जाती है।"
         },
         {
           "v": 1,
@@ -387328,9 +387328,9 @@
             "Xylem parenchyma",
             "Sieve tubes"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "चालनी नलिकाएँ (Sieve tubes) फ्लोएम का हिस्सा होती हैं, जाइलम का नहीं।"
         },
         {
           "v": 1,
@@ -387341,9 +387341,9 @@
             "Ligament breaks",
             "Areoelar tissue breaks"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "हड्डियों को आपस में जोड़ने वाले लिगामेंट (Ligament) के टूटने से हड्डियां विस्थापित हो जाती हैं।"
         },
         {
           "v": 1,
@@ -387354,9 +387354,9 @@
             "Helps to create pressure for the water to rise upward, by its process of transpiration",
             "Helps the leaves to carry out the process of photosynthesis"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "रंध्र (स्टोमेटा) पौधों में प्रकाश संश्लेषण में मदद नहीं करते, बल्कि गैसों के आदान-प्रदान और वाष्पोसर्जन में सहायक हैं।"
         },
         {
           "v": 1,
@@ -387367,9 +387367,9 @@
             "Basement membrane",
             "Fibroblast"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "उपकला ऊतक (Epithelial tissue) का आंतरिक तल एक पतली, अकोशिकीय संरचना द्वारा जुड़ा होता है जिसे बेसमेंट झिल्ली (Basement membrane) कहते हैं।"
         },
         {
           "v": 1,
@@ -387380,9 +387380,9 @@
             "It is composed of single type of cells",
             "It is composed of more than one type of cells"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "विभज्योतक (Meristematic) ऊतक की कोशिकाएं निरंतर विभाजित होने में सक्षम होती हैं।"
         },
         {
           "v": 1,
@@ -387393,9 +387393,9 @@
             "(i), (iii) and (iv)",
             "All (i), (ii), (iii) and (iv)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "रक्त, अस्थि, लिगामेंट और कार्टिलेज सभी संयोजी (connective) ऊतक के उदाहरण हैं।"
         },
         {
           "v": 1,
@@ -387406,9 +387406,9 @@
             "Cemented directly to one another to form an irregular layer",
             "Loosely connected to one another to form an irregular layer"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "सरल उपकला ऊतक की कोशिकाएँ एक दूसरे से सीधे जुड़ी होती हैं और एक परत बनाती हैं।"
         },
         {
           "v": 1,
@@ -387419,9 +387419,9 @@
             "Lateral meristem",
             "Intercalary meristem"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "इंटरकैलेरी मेरिस्टम (अंतर्विष्टि विभोतक) के कारण गन्ने के पौधे की लंबाई में वृद्धि होती रहती है।"
         }
       ]
     },
@@ -387442,9 +387442,9 @@
             "Plant body in both is not differentiated into root, stem and leaves",
             "Both have false roots"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "थैलोफाइटा में पादप शरीर जड़, तना और पत्ती में विभेदित नहीं होता है।"
         },
         {
           "v": 1,
@@ -387455,9 +387455,9 @@
             "Unicellular eukaryotic organisms",
             "Autotrophic eukaryotic organisms"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "कवक (मशरूम) मृतजीवी, यूकैरियोटिक और बहुकोशिकीय जीव होते हैं।"
         },
         {
           "v": 1,
@@ -387468,9 +387468,9 @@
             "A → foot; B→ seta; C→ rhizoids; D → capsule",
             "A → rhizoids; B → seta; C → foot; D→ capsule"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "फ्यूनेरिया (मॉस) में A राइजॉइड्स, B पाद (फुट), C सीटा और D कैप्सूल को दर्शाता है।"
         },
         {
           "v": 1,
@@ -387481,9 +387481,9 @@
             "Most of the mammals are viviparous.",
             "Fishes, amphibians and reptiles are oviparous."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "यह कथन गलत है क्योंकि कुछ स्तनधारी (जैसे- प्लैटिपस और एकिडना) अंडे देते हैं (oviparous), जबकि अधिकांश जरायुज (viviparous) होते हैं।"
         },
         {
           "v": 1,
@@ -387494,9 +387494,9 @@
             "It helps to study the nuclear structure of the organisms.",
             "It depicts before us a picture of all the life forms at a glance."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "जीवों का वर्गीकरण उनके नाभिकीय (nuclear) संरचना का अध्ययन करने में मदद नहीं करता है।"
         },
         {
           "v": 1,
@@ -387508,8 +387508,8 @@
             "IV"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "इचिनोडर्मेटा (Echinodermata) संघ के जीवों में जल संवहन तंत्र (water vascular system) पाया जाता है।"
         },
         {
           "v": 1,
@@ -387520,9 +387520,9 @@
             "Presence of male cones, nonvascular, filaments.",
             "Filamentous, presence of Cytoplasmic strands, presence of pyrenoids."
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "स्पाइरोगाइरा तंतुकमय (filamentous), स्वपोषी और पायरॉइड युक्त होता है।"
         },
         {
           "v": 1,
@@ -387533,9 +387533,9 @@
             "Oral groove",
             "Cytopyge"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "पैरामीशियम की सतह पर मौजूद छोटे बाल जैसी संरचनाओं को सीलिया (Cilia) कहते हैं।"
         },
         {
           "v": 1,
@@ -387546,9 +387546,9 @@
             "Fruits are without seeds",
             "Seeds are naked without fruits"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "आवृतबीजी (Angiosperms) पौधों में बीज फलों के अंदर ढके होते हैं।"
         },
         {
           "v": 1,
@@ -387560,8 +387560,8 @@
             "Ernst Haeckel"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "द्विनाम नामकरण पद्धति (Binomial Nomenclature) कैरोलस लिनियस द्वारा दी गई थी।"
         },
         {
           "v": 1,
@@ -387572,9 +387572,9 @@
             "(ii) and (iv)",
             "(ii) and (iii)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "आर्थ्रोपोडा और मोलस्का (कुछ को छोड़कर) में खुला परिसंचरण तंत्र होता है।"
         },
         {
           "v": 1,
@@ -387586,8 +387586,8 @@
             "Presence of gill pouches"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "नोटॉर्ड का उपस्थित होना कॉर्डेट्स (रज्जुकी) का मुख्य और सामान्य लक्षण है।"
         },
         {
           "v": 1,
