@@ -14,6 +14,7 @@ const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','
 
 const MAX_BATCHES_PER_RUN = 25;         // Safe limit per run (~1,000 Qs)
 const MAX_RUN_MS = 20 * 60 * 1000;      // 20 minute internal timer (25 min GitHub timeout se pehle safely band)
+const MIN_Q_RESCAN = 20;                // Agar kisi done PDF mein isse kam Qs hain to dubara scan karega
 const RUN_START = Date.now();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -64,7 +65,7 @@ async function driveApi(url, token, opt = {}) {
 async function listDrive(token, q) {
   let out = [], page = '';
   do {
-    const url = `${API}?pageSize=1000&fields=nextPageToken,files(id,name,size,description)&q=${encodeURIComponent(q)}${page ? '&pageToken=' + page : ''}`;
+    const url = `${API}?pageSize=1000&fields=nextPageToken,files(id,name,size,description,md5Checksum)&q=${encodeURIComponent(q)}${page ? '&pageToken=' + page : ''}`;
     const j = await (await driveApi(url, token)).json();
     out.push(...(j.files || []));
     page = j.nextPageToken || '';
@@ -92,8 +93,7 @@ async function saveQuizToDrive(token, quizFileId, byId) {
 }
 
 async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
-  // gemini-3.5-flash-lite ko main rakha gaya hai
-  const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash' ];
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
   let lastErr;
 
   for (const m of models) {
@@ -111,7 +111,6 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
         }
 
         const errMsg = j.error?.message || '';
-        // 404 ya 429 aane par wait mat karo — turant agle model par jump karo
         if (r.status === 404 || r.status === 429) {
           lastErr = new Error(`${m}: ${r.status} ${errMsg}`);
           lastErr.isTemporary = r.status === 429;
@@ -226,7 +225,10 @@ async function main() {
   if (quizFileId) {
     data = await (await driveApi(`${API}/${quizFileId}?alt=media`, token)).json().catch(() => ({ v: 1, src: [] }));
   }
+
   const byId = new Map((data.src || []).map(r => [r.id, r]));
+  // Fast lookup taaki download karne se pehle hi completed PDFs skip ho jayein
+  const byName = new Map((data.src || []).map(r => [r.n, r]));
 
   // 2. Drive se Padhai Basta ke PDFs uthayein
   const pdfs = await listDrive(token, "trashed=false and appProperties has { key='basta' and value='1' }");
@@ -234,6 +236,7 @@ async function main() {
 
   let batchesThisRun = 0;
   let anyUpdated = false;
+  let fastSkipped = 0;
 
   const S1 = { type: 'STRING' };
   const schema = {
@@ -260,15 +263,35 @@ async function main() {
     }
     if (+f.size > 20_000_000) continue;
 
+    const name = f.name.replace(/\.pdf$/i, '');
+    const quickRec = byName.get(name);
+
+    // Fast skip: agar naam se mil jaye aur already done + enough Qs hon to bina download kiye skip karein
+    if (quickRec && quickRec.done && (quickRec.q?.length || 0) >= MIN_Q_RESCAN) {
+      fastSkipped++;
+      continue;
+    }
+
     const blob = await (await driveApi(`${API}/${f.id}?alt=media`, token)).arrayBuffer();
     const hash = crypto.createHash('sha256').update(Buffer.from(blob)).digest('hex').slice(0, 32);
     let rec = byId.get(hash);
 
-    if (rec && (rec.done || (rec.tries || 0) >= 3)) continue;
+    // Agar done hai aur sufficient questions hain to skip
+    if (rec && rec.done && (rec.q?.length || 0) >= MIN_Q_RESCAN) {
+      fastSkipped++;
+      continue;
+    }
+
+    // Smart Rescan: agar done tha par < MIN_Q_RESCAN Qs nikle the, ya tries >= 3 se ruk gaya tha
+    if (rec && (rec.done || (rec.tries || 0) >= 3) && (rec.q?.length || 0) < MIN_Q_RESCAN) {
+      console.log(`[${elapsedStr()}] [RESCAN] ${rec.n} (only ${rec.q?.length || 0} Qs saved earlier, tries: ${rec.tries || 0})`);
+      rec.done = false;
+      rec.skip = 0;
+      rec.tries = 0;
+    }
 
     let meta = {};
     try { meta = JSON.parse(f.description || '{}'); } catch {}
-    const name = f.name.replace(/\.pdf$/i, '');
     if (!rec) {
       rec = {
         id: hash,
@@ -283,6 +306,7 @@ async function main() {
         u: Date.now()
       };
       byId.set(hash, rec);
+      byName.set(name, rec);
     }
 
     const b64 = Buffer.from(blob).toString('base64');
@@ -317,7 +341,8 @@ async function main() {
         }
 
         rec.skip += part.length;
-        rec.done = part.length === 0 || (fresh === 0 && part.length < 40) || rec.skip >= 500;
+        // Sirf tabhi done mark karein jab empty response aaye (skip > 0 ke saath) ya 500 Qs limit hit ho
+        rec.done = (part.length === 0 && rec.skip > 0) || rec.skip >= 500;
         rec.tries = 0;
         rec.u = Date.now();
         batchesThisRun++;
@@ -326,8 +351,9 @@ async function main() {
         quizFileId = await saveQuizToDrive(token, quizFileId, byId);
         console.log(` -> [${elapsedStr()}] Added ${fresh} Qs (Total: ${rec.q.length}), done=${rec.done} [Saved to Drive]`);
 
-        if (!rec.full && fresh < 5) {
-          rec.done = true;
+        // Agar pehle hi batch mein 0 Qs mile to dubara loop karne ke bajay safely break karein
+        if (part.length === 0 && rec.skip === 0) {
+          rec.tries = (rec.tries || 0) + 1;
           break;
         }
       } catch (e) {
@@ -344,9 +370,9 @@ async function main() {
   }
 
   if (!anyUpdated) {
-    console.log(`[${elapsedStr()}] No new PDFs needed scanning.`);
+    console.log(`[${elapsedStr()}] No new PDFs needed scanning. (Fast-skipped: ${fastSkipped})`);
   } else {
-    console.log(`[${elapsedStr()}] Finished run cleanly! Total batches processed: ${batchesThisRun}`);
+    console.log(`[${elapsedStr()}] Finished run cleanly! Total batches processed: ${batchesThisRun} (Fast-skipped: ${fastSkipped})`);
   }
 }
 
