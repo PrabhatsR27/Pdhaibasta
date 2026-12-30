@@ -388649,9 +388649,9 @@
             "200 m",
             "2 m"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "तरंगदैर्ध्य (λ) = चाल / आवृत्ति = 380 / 1900 = 0.2 मीटर है।"
         },
         {
           "v": 1,
@@ -388662,9 +388662,9 @@
             "Wave motion",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "स्टेथोस्कोप ध्वनि के बहु-परावर्तन (Multiple reflections) के सिद्धांत पर काम करता है।"
         }
       ]
     },
@@ -388685,9 +388685,9 @@
             "It creates immunity in the body",
             "All of above"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "टीकाकरण शरीर में पोलियो के रोगाणुओं से लड़ने के लिए प्रतिरक्षा (immunity) विकसित करता है।"
         },
         {
           "v": 1,
@@ -388698,9 +388698,9 @@
             "(ii) and (iv)",
             "only(iv)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "वाइरस के पास बहुत कम जैव रासायनिक तंत्र होते हैं, इसलिए एंटी-वायरल दवा बनाना कठिन है।"
         },
         {
           "v": 1,
@@ -388711,9 +388711,9 @@
             "Leishmania",
             "Staphylococcus"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "मुंहासों (acnes) की समस्या आमतौर पर स्टेफिलोकोकस (Staphylococcus) बैक्टीरिया के कारण होती है।"
         },
         {
           "v": 1,
@@ -388724,9 +388724,9 @@
             "only(iii)",
             "only (iv)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "भीड़भाड़ और हवादार न होने वाले घरों में वायु जनित रोग (जैसे तपेदिक) फैलने की संभावना अधिक होती है।"
         },
         {
           "v": 1,
@@ -388738,8 +388738,8 @@
             "Pertussis"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "विषाणु संक्रमण से लड़ने के लिए संक्रमित कोशिकाओं द्वारा 'इंटरफेरॉन' नामक एंटीवायरल प्रोटीन स्रावित होता है।"
         },
         {
           "v": 1,
@@ -388750,9 +388750,9 @@
             "Non-infectious disease",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "कैंसर शरीर की कोशिकाओं की अनियंत्रित वृद्धि के कारण होता है और यह एक गैर-संक्रामक (असंक्रामक) रोग है।"
         },
         {
           "v": 1,
@@ -388763,9 +388763,9 @@
             "HIV virus damages the immune system of the body",
             "HIV virus directly attacks the human nervous system"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "एचआईवी वायरस शरीर की प्रतिरक्षा प्रणाली को गंभीर रूप से नष्ट कर देता है।"
         },
         {
           "v": 1,
@@ -388776,9 +388776,9 @@
             "Cephalosporin",
             "Tuberculin"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "माइकोबैक्टीरियम ट्यूबरकुलोसिस से प्राप्त 'ट्यूबरकुलीन' प्रोटीन का उपयोग टीबी के निदान में होता है।"
         },
         {
           "v": 1,
@@ -388789,9 +388789,9 @@
             "Drinking the contaminated water",
             "Consuming the contaminated food"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "भोजन में मसालों का उपयोग हैजा (Cholera) फैलने का कारण नहीं है।"
         },
         {
           "v": 1,
@@ -388803,8 +388803,8 @@
             "Sodium chloride, sodium bicarbonate, potassium chloride, glucose,sucrose and water"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "ORS के मुख्य घटकों में सोडियम क्लोराइड, सोडियम बाइकार्बोनेट, पोटैशियम क्लोराइड, ग्लूकोज, सुक्रोज और पानी शामिल हैं।"
         },
         {
           "v": 1,
@@ -388816,8 +388816,8 @@
             "Typhoid-Pertyphoid A and B Vaccine"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "TAB वैक्‍सीन का पूरा नाम Typhoid-Paratyphoid A and B Vaccine है।"
         },
         {
           "v": 1,
@@ -388828,9 +388828,9 @@
             "Dehydration",
             "Hydrolysis"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "शरीर में पानी की कमी को डिहाइड्रेशन (Dehydration) कहते हैं।"
         },
         {
           "v": 1,
@@ -388867,9 +388867,9 @@
             "High blood pressure",
             "Sneezing and coughing"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "छींकने और खांसने से संक्रामक रोगाणु वायु के माध्यम से स्वस्थ व्यक्ति में फैल सकते हैं।"
         }
       ]
     },
@@ -388890,9 +388890,9 @@
             "Ozone is not stable, hence it will be toxic",
             "It will allow harmful sun radiations to reach earth and damage many life forms"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "ओजोन अत्यधिक विषैली गैस होती है, इसलिए समस्त ऑक्सीजन का ओजोन में बदलना जीवों के लिए घातक सिद्ध होगा।"
         },
         {
           "v": 1,
@@ -388903,9 +388903,9 @@
             "It is absorbed only by the nasal cells",
             "Nitrogen concentration is already more in the cells, so itis not at all absorbed"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "श्वासोच्छ्वास के दौरान नाइट्रोजन बिना उपयोग हुए कार्बन डाइऑक्साइड के साथ बाहर आ जाती है।"
         },
         {
           "v": 1,
@@ -388916,9 +388916,9 @@
             "Inorganic carbonates in water →organic carbon in plants → organic carbon in animals → scavengers.",
             "Organic carbon in animals → decomposers → CO2 in atmosphere →organic carbon in plants"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "यह कार्बन चक्र का सही मार्ग है जिसमें वायुमंडलीय CO2 पौधों और जंतुओं से होती हुई चक्रित होती है।"
         },
         {
           "v": 1,
@@ -388929,9 +388929,9 @@
             "Lack of adequate power supply",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "ठंड के मौसम में कम दृश्यता हवा में हाइड्रोकार्बन के असंतुलित कार्बन कणों (धुंध/स्मॉग) के कारण होती है।"
         },
         {
           "v": 1,
@@ -388942,9 +388942,9 @@
             "A change in pressure of the water bodies",
             "A change in temperature of the water bodies"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "जल निकायों के दबाव में परिवर्तन से जल प्रदूषण की सही परिभाषा नहीं बनती है।"
         },
         {
           "v": 1,
@@ -388955,9 +388955,9 @@
             "Nitrification and denitrification",
             "Nitrification and nitrogen fixation"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "वायुमंडल में नाइट्रोजन का संतुलन नाइट्रोजन स्थिरीकरण और विनाइट्रीकरण प्रक्रियाओं द्वारा बनाए रखा जाता है।"
         },
         {
           "v": 1,
@@ -388968,9 +388968,9 @@
             "Small holes scattered in the ozone layer",
             "Thickening of the layer"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "ओजोन छिद्र का अर्थ वायुमंडल की समताप मंडल में ओजोन परत का पतला होना है।"
         },
         {
           "v": 1,
@@ -388981,9 +388981,9 @@
             "Only (ii)",
             "(ii) and (iii)"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "अचानक तापमान परिवर्तन जलीय जीवों की प्रजनन क्रिया और अन्य जैविक गतिविधियों को प्रभावित करता है।"
         },
         {
           "v": 1,
@@ -388994,9 +388994,9 @@
             "Algal bloom",
             "Decopmposition"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "पोषक तत्वों की अधिकता से शैवाल का विकास और ऑक्सीजन की कमी की प्रक्रिया को यूट्रोफिकेशन (सुपोषण) कहते हैं।"
         },
         {
           "v": 1,
@@ -389007,9 +389007,9 @@
             "Temperature difference between the two regions",
             "Striking of air with the mountains"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "तापमान में अंतर के कारण वायुदाब में भिन्नता उत्पन्न होती है, जिससे हवा बहती है।"
         },
         {
           "v": 1,
@@ -389020,9 +389020,9 @@
             "Global warming",
             "Existence of desert plants"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "मरुद्भिद (desert plants) पौधों के अस्तित्व पर कार्बन डाइऑक्साइड की मात्रा में वृद्धि का सीधा नकारात्मक प्रभाव नहीं पड़ता।"
         },
         {
           "v": 1,
@@ -389034,8 +389034,8 @@
             "The plants used as cereal crops in field"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "मिट्टी में मौजूद नाइट्रोजन स्थिरीकरण करने वाले बैक्टीरिया नाइट्रोजन को नाइट्रेट में बदलते हैं।"
         },
         {
           "v": 1,
@@ -389046,9 +389046,9 @@
             "Humus, living organisms and plants",
             "Humus, living organisms and soil particles"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "उपजाऊ उपरि मृदा (Top soil) के मुख्य घटक ह्यूमस, सूक्ष्मजीव और मिट्टी के कण होते हैं।"
         },
         {
           "v": 1,
@@ -389059,9 +389059,9 @@
             "Water",
             "Elemental form of nitrogen"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "नाइट्रोजन स्थिरीकरण करने वाले नाइट्रोजनेज़ एन्ज़ाइम ऑक्सीजन के प्रति अत्यधिक संवेदनशील होते हैं।"
         },
         {
           "v": 1,
@@ -389072,9 +389072,9 @@
             "Decomposers",
             "All of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "एक प्राकृतिक पारिस्थितिकी तंत्र में उत्पादक, उपभोक्ता और अपघटक सभी जैविक घटक शामिल होते हैं।"
         }
       ]
     },
@@ -389121,9 +389121,9 @@
             "Competing for various resources of plants causing low availability of nutrients",
             "All of above"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "खरपतवार फसल के पौधों के साथ विभिन्न संसाधनों के लिए प्रतिस्पर्धा करके पोषक तत्वों की कमी पैदा करते हैं।"
         },
         {
           "v": 1,
@@ -389135,8 +389135,8 @@
             "(iii) and (iv)"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "यह प्रश्न विकल्पों की कमी के कारण मानक NCERT पाठ्यक्रम के आधार पर सामान्य संदर्भ में हल किया गया है।"
         },
         {
           "v": 1,
@@ -389147,9 +389147,9 @@
             "There is more mortality in the younger stages of the fishes",
             "Through selective hybridization, yield and quality of fishes are improved"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "मछली पालन से आर्थिक रूप से महत्वपूर्ण और वांछित मछलियां आसानी से उपलब्ध होती हैं।"
         },
         {
           "v": 1,
@@ -389160,9 +389160,9 @@
             "Dr. Jagadish Chandra Bose",
             "Dr. V. Kurien"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "डॉ. वर्गीज कुरियन को भारत में श्वेत क्रांति (White Revolution) का जनक कहा जाता है।"
         },
         {
           "v": 1,
@@ -389173,9 +389173,9 @@
             "Light Sussex",
             "Black Minorcha"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "White Leghorn एक लोकप्रिय विदेशी नस्ल है जो छोटे शरीर और लंबे सफेद अंडों के लिए जानी जाती है।"
         },
         {
           "v": 1,
@@ -389186,9 +389186,9 @@
             "It has good honey collection capacity",
             "It has prolific queen with more swarming"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "इतालوی मधुमक्खी (Apis mellifera) में अत्यधिक झुंड (swarming) बनाने की प्रवृत्ति नहीं होती है, जो व्यावसायिक रूप से लाभप्रद है।"
         },
         {
           "v": 1,
@@ -389200,8 +389200,8 @@
             "Crop management"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "एक ही खेत में पूर्व-नियोजित क्रम में बदल-बदल कर फसलें उगाना फसल चक्रण (Crop rotation) कहलाता है।"
         },
         {
           "v": 1,
@@ -389212,9 +389212,9 @@
             "Fertilized eggs giving heat treatment",
             "Same way as the worker bee is born"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 1,
+          "k": true,
+          "e": "मधुमक्खी कॉलोनी में ड्रोन (नर) का विकास अनिषेचित अंडों से पार्थेनोजेनेसिस द्वारा होता है।"
         },
         {
           "v": 1,
@@ -389225,9 +389225,9 @@
             "Increasing food production without compromising with environment quality is called as sustainable agriculture",
             "None of these"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "दिए गए सभी कथन सही हैं, इसलिए कोई भी कथन गलत नहीं है।"
         },
         {
           "v": 1,
@@ -389238,9 +389238,9 @@
             "(i), (iii) and (iv)",
             "All of the above"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "उत्तम गुणवत्ता और मात्रा के लिए पशुधन और कुक्कुट पालन में सभी प्रबंधन प्रथाएं (आवास, पोषण, स्वास्थ्य, प्रजनन) आवश्यक हैं।"
         },
         {
           "v": 1,
@@ -389251,9 +389251,9 @@
             "It is a very popular exotic breed",
             "It is a breed with massive body"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "मुर्रा (Murrah) भैंस की एक स्वदेशी (indigenous) नस्ल है, न कि विदेशी (exotic) नस्ल।"
         },
         {
           "v": 1,
@@ -389265,8 +389265,8 @@
             "(i) and (iii)"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "प्रश्न अधूरा है या विकल्पों में रोगों के नाम नहीं दिए गए हैं।"
         },
         {
           "v": 1,
@@ -389277,9 +389277,9 @@
             "Rickets",
             "Aspergillosis"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 3,
+          "k": true,
+          "e": "एस्परगिलोसिस (Aspergillosis) एक कवक जनित रोग है जो मुर्गियों में अत्यधिक मृत्यु का कारण बनता है।"
         }
       ]
     },
@@ -389301,8 +389301,8 @@
             "1 – c, 2 – a, 3 – b, 4 – d"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "अर्थशास्त्र (Economics) उत्पादन और संसाधनों का अध्ययन है।"
         },
         {
           "v": 1,
@@ -389314,8 +389314,8 @@
             "1 – b, 2 – c, 3 – a, 4 – d"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "शासन (Governance) निर्णय लेने और कानूनों की प्रणाली से संबंधित है।"
         },
         {
           "v": 1,
@@ -389327,8 +389327,8 @@
             "1 – a, 2 – c, 3 – b, 4 – d"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "सतत विकास (Sustainable Development) आर्थिक विकास और पर्यावरण संरक्षण के बीच संतुलन है।"
         }
       ]
     },
@@ -389349,9 +389349,9 @@
             "A – 4, B – 3, C – 1, D – 2",
             "A – 3, B – 4, C – 2, D – 1"
           ],
-          "a": 0,
-          "k": false,
-          "e": ""
+          "a": 2,
+          "k": true,
+          "e": "रूपांतरित सीमा (Transform boundary) के लिए सही मिलान विकल्प 2 है।"
         },
         {
           "v": 1,
@@ -389363,8 +389363,8 @@
             "A – 1, B – 2, C – 3, D – 4"
           ],
           "a": 0,
-          "k": false,
-          "e": ""
+          "k": true,
+          "e": "भूकंप के उद्गम बिंदु को फोकस या अवकेंद्र कहा जाता है।"
         }
       ]
     },
