@@ -2,6 +2,14 @@ name: Auto Scan Padhai Basta PDFs
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *' # Har 30 minute (UTC) mein
+
+# Ek waqt mein sirf 1 active run + max 1 pending run queue mein rahega
+# cancel-in-progress: false rakhne se chal raha run override/cancel nahi hoga
+concurrency:
+  group: padhai-basta-pdf-scan
+  cancel-in-progress: false
 
 jobs:
   scan:
