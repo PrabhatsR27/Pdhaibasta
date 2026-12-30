@@ -1717,7 +1717,7 @@ qzLater(5000);
 const URL_='https://raw.githubusercontent.com/PrabhatsR27/Pdhaibasta/main/basta-quiz.json';
 const oldHome=quizHome;
 const box=document.createElement('div');box.id='bq';
-const CM=new Map(),TC=new Map();
+const CM=new Map(),TC=new Map(),ASKED=new Set();
 const mount=()=>{if(!box.isConnected){screen(tab==='dash'?'Progress':'Quiz');$('list').append(box)}};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
@@ -1767,7 +1767,22 @@ const KW={sci:/विज्ञान|कोशिका|पौध|जंतु|�
 his:/इतिहास|साम्राज्य|सल्तनत|मुग[़]?ल|मौर्य|गुप्त|वंश|विद्रोह|आंदोलन|क्रांति|उपनिवेश|शासक|सभ्यता|हड़प्पा|वैदिक|अंग्रेज|स्वतंत्रता|राष्ट्रवाद|युद्ध|शताब्दी|राजा/g,
 geo:/भूगोल|पृथ्वी|महाद्वीप|महासागर|नदी|पर्वत|पठार|जलवायु|मानसून|मिट्टी|मृदा|खनिज|कृषि|अक्षांश|देशांतर|वायुमंडल|जनसंख्या|संसाधन/g,
 pol:/संविधान|लोकतंत्र|संसद|सरकार|न्यायालय|अधिकार|चुनाव|पंचायत|राष्ट्रपति|प्रधानमंत्री|विधानसभा|राजनीति|कानून/g};
+const EXTRA={math:'Maths',eng:'English',hindi:'Hindi',econ:'Economics'};
+Object.assign(KW,{math:/गणित|संख्या|भिन्न|त्रिभुज|क्षेत्रफल|समीकरण|बहुपद|ज्यामिति|प्रतिशत/g,econ:/अर्थव्यवस्था|मुद्रा|बैंक|गरीबी|बाजार|उपभोक्ता|रोजगार/g,hindi:/व्याकरण|कविता|कवि|लेखक|कहानी|संज्ञा|सर्वनाम|मुहावर/g});
+let aiDone=false;
+async function aiSort(){
+  if(aiDone||!get('gkey')||!data.length)return;aiDone=true;
+  const map=read('bq:subj',{}),keep=board,left=new Map();
+  for(const b of ['NCERT','Bihar','UP']){board=b;chapters('NCERT').filter(c=>!['sci','his','geo','pol','math','eng','hindi','econ'].includes(c.s)&&!map[c.name]).forEach(c=>left.set(c.name,c.qs.slice(0,2).map(q=>q.t).join(' ')))}
+  board=keep;const l=[...left];
+  try{for(let i=0;i<l.length;i+=60){const part=l.slice(i,i+60);
+    const j=await qzGen({contents:[{parts:[{text:'Give the school subject of each chapter (title and sample questions). sci, his, geo, pol, math, eng, hindi, econ, or other if unsure. '+JSON.stringify(part.map(([n,q],i)=>({i,n,q})))}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{i:{type:'INTEGER'},s:{type:'STRING'}},required:['i','s']}}}});
+    for(const x of JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join('')))if(part[x.i]&&(KW[x.s]||x.s==='eng'))map[part[x.i][0]]=x.s;
+    save('bq:subj',map);CM.clear();TC.clear();if(!Z&&tab==='ncert'&&box.isConnected&&!box.querySelector('.shade'))home()}
+  }catch(e){aiDone=false}
+}
 function sortSub(k,name,qs){
+  const m=read('bq:subj',{})[name];if(m)return m;
   if(KW[k])return k;
   const text=(name+' ').repeat(5)+qs.slice(0,40).map(q=>q.t+' '+q.o.join(' ')).join(' ');
   const r=Object.entries(KW).map(([x,re])=>[x,(text.match(re)||[]).length]).sort((a,b)=>b[1]-a[1]);
@@ -1807,13 +1822,14 @@ let rv={};
 const table=()=>'<h3 class="clh">Subject wise</h3><div class="grp">'+[...bySub(Z.qs)].map(([k,v])=>{const c=v.filter(n=>kind_(n)==='g').length,w=v.filter(n=>kind_(n)==='r').length;
   return`<button class="ln" data-a="sec" data-v="${esc(k)}"><span class="grow"><b>${esc(k)}</b><small>✓ ${c} correct · ✗ ${w} wrong · ${v.length-c-w} skipped</small></span><b>${c+w?Math.round(c/(c+w)*100):0}%</b></button>`}).join('')+'</div><button class="plain wide" data-a="sec" data-v="">View all questions</button>';
 /* ---- ek hi layout: header card, tabs, cards, subject page ---- */
-const nameOf=k=>SUBS[k]?SUBS[k][0]:qzSubName(k);
+const nameOf=k=>SUBS[k]?SUBS[k][0]:EXTRA[k]||qzSubName(k);
 const hero=(big,line,btn='')=>`<div class="hero2"><div class="grow"><strong>${big}</strong><small>${line}</small></div>${btn}</div>`;
 const tabs=()=>`<div class="seg">${[['ncert','NCERT MCQ'],['pdf','My PDFs'],['full','Full Test']].map(x=>`<button data-a="tab" data-v="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
 function home(){
   Z=null;mount();
   if(tab==='dash')return dash();
   if(tab==='full')return fullPage();
+  if(tab==='ncert')setTimeout(aiSort,300);
   const all=chapters(),count=l=>l.reduce((n,c)=>n+c.qs.length,0);
   if(sub){
     box.innerHTML=`<div class="row"><button data-a="back" aria-label="Back">←</button><div class="grow"><b>${esc(nameOf(sub))}</b><small>${tab==='pdf'?'My PDFs':board}, ${count(shown())} Qs</small></div></div>
@@ -2064,10 +2080,9 @@ async function topics(cls,sk,extra=[]){
   for(const n of [...chs.map(c=>clean(c.name)),...extra])if(!items.some(i=>i.name===n))items.push({name:n,qs:[],board:'PDF'});
   if(!items.length)return[];
   const names=items.map(i=>i.name),ck=cls+sk+hash(names.join('|')),cache=read('bq:topics',{});let g=cache[ck];
-  if(!g&&get('gkey'))try{
-    const j=await qzGen({contents:[{parts:[{text:'These are Class '+cls+' chapter titles from different books. Group the indexes whose topic is the same by meaning, even if worded differently. Every index goes in exactly one group. '+JSON.stringify(names.map((n,i)=>[i,n]))}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'ARRAY',items:{type:'ARRAY',items:{type:'INTEGER'}}}}});
-    g=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));cache[ck]=g;save('bq:topics',cache)
-  }catch(e){}
+  if(!g&&get('gkey')&&!ASKED.has(ck)){ASKED.add(ck);
+    qzGen({contents:[{parts:[{text:'These are Class '+cls+' chapter titles from different books. Group the indexes whose topic is the same by meaning. Every index goes in exactly one group. '+JSON.stringify(names.map((n,i)=>[i,n]))}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'ARRAY',items:{type:'ARRAY',items:{type:'INTEGER'}}}}})
+    .then(j=>{const c=read('bq:topics',{});c[ck]=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));save('bq:topics',c);TC.clear()}).catch(()=>{})}
   if(!g){g=[];names.forEach((n,i)=>{const h=g.find(x=>alike(names[x[0]],n)>=.6);h?h.push(i):g.push([i])})}
   return g.map(x=>x.map(i=>items[i]).filter(Boolean)).filter(x=>x.length);
 }
@@ -2110,7 +2125,7 @@ function subjectTabs(){
     const host=el('div','Loading tests…','');host.id='ptest';wrap.replaceChildren(b,host);
     rows.forEach(r=>r.style.display=ptab==='pdf'?'':'none');list.querySelectorAll('.rowtest').forEach(e=>e.remove());
     await load();if(!data.length)await sync();
-    const all=await subjectTests(sk);
+    let all;try{all=await subjectTests(sk)}catch(e){host.textContent='Tests could not load: '+e.message;return}
     if(!host.isConnected)return;
     if(ptab==='pdf'){host.remove();
       rows.forEach(r=>{const t=all.find(a=>a.cls===clsOf(r.rec.ch))?.row[clean(r.rec.ch.name)];
@@ -2148,7 +2163,7 @@ document.addEventListener('click',e=>{if(e.target.closest('nav button')?.textCon
 <style>
 /* Ek hi size system: button 46px, card radius 18px, padding 14px, gap 10px */
 :root{--h:46px;--rb:14px;--rc:18px}
-main :is(button,label.btn,a.btn):not(.tile,.dash,.open,.pin,.ch,.sub,.qz-opt,.hacts *,.item *,[hidden]),#top>:is(button,label.btn){box-sizing:border-box!important;height:var(--h)!important;min-height:var(--h)!important;padding:0 14px!important;border-radius:var(--rb)!important;font-size:.95rem!important;line-height:1.2!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
+main :is(button,label.btn,a.btn):not(.tile,.dash,.open,.pin,.ch,.sub,.qz-opt,.hacts *,.item *,[hidden]),#top>:is(button,label.btn){box-sizing:border-box!important;height:var(--h)!important;min-height:var(--h)!important;padding:0 14px!important;border-radius:var(--rb)!important;font-size:.95rem!important;line-height:1.2!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 main :is(input[type=text],input[type=search],input[type=password],input[type=url],input[type=date],select){box-sizing:border-box!important;height:var(--h)!important;min-height:var(--h)!important;border-radius:var(--rb)!important}
 main :is(.dash,.item,.qz-card,.stat,.hero2,.pg-panel,.pg-tile,.pg-hero){box-sizing:border-box;border-radius:var(--rc)!important}
 main :is(.dash,.qz-card,.hero2,.pg-panel,.pg-hero){padding:14px!important;margin:0 0 10px!important}
@@ -2248,6 +2263,7 @@ main .pseg>button.on{background:var(--main);color:var(--on)}#ptabs{width:100%}</
 main .tgrp>button.trow{display:flex!important;width:100%;height:auto!important;min-height:60px!important;margin:0;padding:10px 14px!important;justify-content:space-between!important;gap:10px;text-align:left;background:transparent;color:var(--ink);box-shadow:none;border:0;border-radius:0!important}
 main .tgrp>button.trow+button.trow{border-top:1px solid var(--line)}.trow>span{flex:1}.trow>small{white-space:nowrap;opacity:.75}
 main button.rowtest{display:flex!important;width:100%;height:40px!important;min-height:40px!important;margin:-4px 0 14px!important;background:var(--card);color:var(--main);border:1px solid var(--line);box-shadow:none}</style>
+<style>main label.btn:not([hidden]){display:inline-flex}.item>.tool{display:none!important}.item.menu>.tool{display:inline-block!important}</style>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>
 // ---- header: theme, login/sync, logout ----
