@@ -2,10 +2,19 @@ import crypto from 'crypto';
 
 const {
   GEMINI_API_KEY,
+  GEMINI_API_KEY_2,
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   GOOGLE_REFRESH_TOKEN
 } = process.env;
+
+// Dono API keys ki list (khali wali automatically filter ho jayegi)
+const API_KEYS = [GEMINI_API_KEY, GEMINI_API_KEY_2].filter(Boolean);
+let activeKeyIndex = 0;
+
+if (API_KEYS.length === 0) {
+  throw new Error('No Gemini API key found in environment variables.');
+}
 
 const API = 'https://www.googleapis.com/drive/v3/files';
 const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
@@ -96,56 +105,62 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
   const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
   let lastErr;
 
-  for (const m of models) {
-    for (let attempt = 1; attempt <= retries; attempt++) {
-      try {
-        const r = await fetch(`${QZ_URL}models/${m}:generateContent`, {
-          method: 'POST',
-          headers: { 'x-goog-api-key': GEMINI_API_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        const j = await r.json().catch(() => ({}));
-        if (r.ok) {
-          console.log(` -> [${elapsedStr()}] Used model: ${m}`);
-          return j;
-        }
+  for (let kTry = 0; kTry < API_KEYS.length; kTry++) {
+    const keyIdx = (activeKeyIndex + kTry) % API_KEYS.length;
+    const currentKey = API_KEYS[keyIdx];
 
-        const errMsg = j.error?.message || '';
-        if (r.status === 404 || r.status === 429) {
-          lastErr = new Error(`${m}: ${r.status} ${errMsg}`);
-          lastErr.isTemporary = r.status === 429;
-          console.warn(` -> [${elapsedStr()}] ${m} skipped (${r.status}), trying next model...`);
-          break;
-        }
+    for (const m of models) {
+      for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+          const r = await fetch(`${QZ_URL}models/${m}:generateContent`, {
+            method: 'POST',
+            headers: { 'x-goog-api-key': currentKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) {
+            activeKeyIndex = keyIdx;
+            console.log(` -> [${elapsedStr()}] Used model: ${m} (Key #${keyIdx + 1})`);
+            return j;
+          }
 
-        if (isRetryableStatus(r.status, errMsg)) {
-          lastErr = new Error(`${m}: ${r.status} ${errMsg}`);
-          lastErr.isTemporary = true;
-          if (attempt < retries) {
-            const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
-            console.warn(` -> [${elapsedStr()}] ${m} busy (${r.status}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
-            await sleep(waitMs);
-            continue;
-          } else {
-            console.warn(` -> [${elapsedStr()}] ${m} failed (${r.status}), trying next model...`);
+          const errMsg = j.error?.message || '';
+          if (r.status === 404 || r.status === 429 || r.status === 403) {
+            lastErr = new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
+            lastErr.isTemporary = r.status === 429;
+            console.warn(` -> [${elapsedStr()}] ${m} Key #${keyIdx + 1} skipped (${r.status}), trying next...`);
             break;
           }
-        }
 
-        throw new Error(`${m}: ${r.status} ${errMsg}`);
-      } catch (e) {
-        if (e.isTemporary) {
+          if (isRetryableStatus(r.status, errMsg)) {
+            lastErr = new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
+            lastErr.isTemporary = true;
+            if (attempt < retries) {
+              const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
+              console.warn(` -> [${elapsedStr()}] ${m} Key #${keyIdx + 1} busy (${r.status}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
+              await sleep(waitMs);
+              continue;
+            } else {
+              console.warn(` -> [${elapsedStr()}] ${m} Key #${keyIdx + 1} failed (${r.status}), trying next...`);
+              break;
+            }
+          }
+
+          throw new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
+        } catch (e) {
+          if (e.isTemporary) {
+            lastErr = e;
+            break;
+          }
           lastErr = e;
+          if (attempt < retries && !/:\s*400\b/.test(e.message)) {
+            const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
+            console.warn(` -> [${elapsedStr()}] ${m} Key #${keyIdx + 1} error (${e.message}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
+            await sleep(waitMs);
+            continue;
+          }
           break;
         }
-        lastErr = e;
-        if (attempt < retries && !/:\s*400\b/.test(e.message)) {
-          const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
-          console.warn(` -> [${elapsedStr()}] ${m} error (${e.message}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
-          await sleep(waitMs);
-          continue;
-        }
-        break;
       }
     }
   }
@@ -216,6 +231,7 @@ ${JSON.stringify(payload)}`;
 const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
 async function main() {
+  console.log(`Loaded ${API_KEYS.length} Gemini API key(s).`);
   const token = await getAccessToken();
 
   // 1. Existing basta-quiz.json uthayein
