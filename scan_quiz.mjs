@@ -19,11 +19,12 @@ if (API_KEYS.length === 0) {
 const API = 'https://www.googleapis.com/drive/v3/files';
 const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
 const QZFULL = /(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|paper)|mock[ _-]*test|previous[ _-]*year)([^a-z]|$)/i;
+const ANSWER_KEY_RE = /(final[ _-]*a(n)?swer|a(n)?swer[ _-]*key)/i;
 const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','comp','ca','phy','chem','bio','eco','env','sst','sans','teach','child','gk','life'];
 
 const MAX_BATCHES_PER_RUN = 25;         // Safe limit per run (~1,000 Qs)
 const MAX_RUN_MS = 20 * 60 * 1000;      // 20 minute internal timer (25 min GitHub timeout se pehle safely band)
-const MIN_Q_RESCAN = 20;                // Agar kisi done PDF mein isse kam Qs hain to dubara scan karega
+const MAX_EMPTY_STREAK = 2;             // Lagatar 2 batches mein 0 naye Qs aayein to PDF complete maan kar aage badhe
 const RUN_START = Date.now();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -266,9 +267,33 @@ async function main() {
 
   // 2. Drive se Padhai Basta ke PDFs uthayein
   const pdfs = await listDrive(token, "trashed=false and appProperties has { key='basta' and value='1' }");
-  console.log(`Total PDFs on Drive: ${pdfs.length}`);
+  const totalPdfs = pdfs.length;
+
+  // Shuruat mein hi count nikal lein
+  let initialDone = 0;
+  let initialSkippedOther = 0;
+  let initialPending = 0;
+  for (const f of pdfs) {
+    const nm = f.name.replace(/\.pdf$/i, '');
+    const qr = byName.get(nm);
+    if (+f.size > 20_000_000 || ANSWER_KEY_RE.test(nm)) {
+      initialSkippedOther++;
+    } else if (qr && qr.done) {
+      initialDone++;
+    } else {
+      initialPending++;
+    }
+  }
+
+  console.log(`========================================`);
+  console.log(`📊 Total PDFs on Drive : ${totalPdfs}`);
+  console.log(`✅ Already Done        : ${initialDone}`);
+  console.log(`⏭️  Answer-Key / >20MB  : ${initialSkippedOther}`);
+  console.log(`⏳ Pending to Scan     : ${initialPending}`);
+  console.log(`========================================`);
 
   let batchesThisRun = 0;
+  let completedThisRun = 0;
   let anyUpdated = false;
   let fastSkipped = 0;
 
@@ -290,18 +315,36 @@ async function main() {
     }
   };
 
-  for (const f of pdfs) {
+  for (let i = 0; i < pdfs.length; i++) {
+    const f = pdfs[i];
+    const pdfNum = i + 1;
+
     if (batchesThisRun >= MAX_BATCHES_PER_RUN || isTimeUp()) {
       console.log(`[${elapsedStr()}] Stopping safely (batches: ${batchesThisRun}/${MAX_BATCHES_PER_RUN}, timeUp: ${isTimeUp()})`);
       break;
     }
-    if (+f.size > 20_000_000) continue;
+    if (+f.size > 20_000_000) {
+      fastSkipped++;
+      continue;
+    }
 
     const name = f.name.replace(/\.pdf$/i, '');
     const quickRec = byName.get(name);
 
-    // Fast skip: agar naam se mil jaye aur already done + enough Qs hon to bina download kiye skip karein
-    if (quickRec && quickRec.done && (quickRec.q?.length || 0) >= MIN_Q_RESCAN) {
+    // STRICT ONE-TIME SKIP: Agar pehle complete ho chuka hai (done === true), to dubara kabhi mat dekho
+    if (quickRec && quickRec.done) {
+      fastSkipped++;
+      continue;
+    }
+
+    // Answer-Key PDFs ko seedha done mark karke skip karein
+    if (ANSWER_KEY_RE.test(name)) {
+      if (quickRec) {
+        quickRec.done = true;
+        quickRec.u = Date.now();
+        anyUpdated = true;
+      }
+      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [SKIP Answer-Key] ${name}`);
       fastSkipped++;
       continue;
     }
@@ -310,18 +353,10 @@ async function main() {
     const hash = crypto.createHash('sha256').update(Buffer.from(blob)).digest('hex').slice(0, 32);
     let rec = byId.get(hash);
 
-    // Agar done hai aur sufficient questions hain to skip
-    if (rec && rec.done && (rec.q?.length || 0) >= MIN_Q_RESCAN) {
+    // STRICT ONE-TIME SKIP (hash check)
+    if (rec && rec.done) {
       fastSkipped++;
       continue;
-    }
-
-    // Smart Rescan: agar done tha par < MIN_Q_RESCAN Qs nikle the, ya tries >= 3 se ruk gaya tha
-    if (rec && (rec.done || (rec.tries || 0) >= 3) && (rec.q?.length || 0) < MIN_Q_RESCAN) {
-      console.log(`[${elapsedStr()}] [RESCAN] ${rec.n} (only ${rec.q?.length || 0} Qs saved earlier, tries: ${rec.tries || 0})`);
-      rec.done = false;
-      rec.skip = 0;
-      rec.tries = 0;
     }
 
     let meta = {};
@@ -345,9 +380,11 @@ async function main() {
 
     const b64 = Buffer.from(blob).toString('base64');
     const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
+    let emptyStreak = 0;
 
+    // Jab tak ye ek PDF poora done na ho jaye, tab tak next PDF par nahi jayega
     while (!rec.done && batchesThisRun < MAX_BATCHES_PER_RUN && !isTimeUp()) {
-      console.log(`[${elapsedStr()}] Scanning: ${rec.n} (skip: ${rec.skip}, full: ${rec.full}, savedSoFar: ${rec.q.length})`);
+      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Scanning: ${rec.n} (skip: ${rec.skip}, full: ${rec.full}, savedSoFar: ${rec.q.length})`);
 
       try {
         const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 40. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
@@ -375,8 +412,17 @@ async function main() {
         }
 
         rec.skip += part.length;
-        // Sirf tabhi done mark karein jab empty response aaye (skip > 0 ke saath) ya 500 Qs limit hit ho
-        rec.done = (part.length === 0 && rec.skip > 0) || rec.skip >= 500;
+        if (fresh === 0) {
+          emptyStreak++;
+        } else {
+          emptyStreak = 0;
+        }
+
+        if (part.length === 0 || emptyStreak >= MAX_EMPTY_STREAK || rec.skip >= 500) {
+          rec.done = true;
+          completedThisRun++;
+        }
+
         rec.tries = 0;
         rec.u = Date.now();
         batchesThisRun++;
@@ -384,15 +430,13 @@ async function main() {
 
         quizFileId = await saveQuizToDrive(token, quizFileId, byId);
         console.log(` -> [${elapsedStr()}] Added ${fresh} Qs (Total: ${rec.q.length}), done=${rec.done} [Saved to Drive]`);
-
-        // Agar pehle hi batch mein 0 Qs mile to dubara loop karne ke bajay safely break karein
-        if (part.length === 0 && rec.skip === 0) {
-          rec.tries = (rec.tries || 0) + 1;
-          break;
-        }
       } catch (e) {
         if (!e.isTemporary) {
           rec.tries = (rec.tries || 0) + 1;
+          if (rec.tries >= 3) {
+            rec.done = true;
+            completedThisRun++;
+          }
         }
         rec.u = Date.now();
         anyUpdated = true;
@@ -403,11 +447,21 @@ async function main() {
     }
   }
 
-  if (!anyUpdated) {
-    console.log(`[${elapsedStr()}] No new PDFs needed scanning. (Fast-skipped: ${fastSkipped})`);
-  } else {
-    console.log(`[${elapsedStr()}] Finished run cleanly! Total batches processed: ${batchesThisRun} (Fast-skipped: ${fastSkipped})`);
+  const finalDone = initialDone + completedThisRun;
+  const finalPending = Math.max(0, initialPending - completedThisRun);
+
+  if (anyUpdated) {
+    quizFileId = await saveQuizToDrive(token, quizFileId, byId);
   }
+
+  console.log(`========================================`);
+  console.log(`🏁 Run Complete in ${elapsedStr()}`);
+  console.log(`📦 Batches this run    : ${batchesThisRun}`);
+  console.log(`🆕 Completed this run  : ${completedThisRun}`);
+  console.log(`✅ Total Done so far   : ${finalDone} / ${totalPdfs - initialSkippedOther} (Total PDFs: ${totalPdfs})`);
+  console.log(`⏳ Remaining Pending   : ${finalPending}`);
+  console.log(`⏭️  Fast-skipped        : ${fastSkipped}`);
+  console.log(`========================================`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
