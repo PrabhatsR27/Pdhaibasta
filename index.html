@@ -1789,6 +1789,14 @@ function sortSub(k,name,qs){
   return r[0][1]>=(qs.length>1?3:1)&&r[0][1]>r[1][1]*1.2?r[0][0]:k;
 }
 /* ---- Full test: PYQ, full paper, ya 70+ sawal wali PDF ---- */
+const GEN='General Section';
+const pretty=n=>String(n||'Full test').replace(/^[#\s]+/,'').replace(/[_-]+/g,' ').replace(/\s+compressed$/i,'').trim();
+function general(qs){
+  const n={};qs.forEach(q=>n[q.sub]=(n[q.sub]||0)+1);
+  const rank=k=>k===GEN?-1:n[k]||0;
+  qs.forEach(q=>{if(n[q.sub]<10)q.sub=GEN});
+  return qs.sort((a,b)=>rank(b.sub)-rank(a.sub)||a.sub.localeCompare(b.sub));
+}
 function fulls(){
   const names=read('bq:fname',{});
   return pdf.filter(r=>r.full||r.s==='pyq'||(r.q||[]).length>=70).map(r=>{
@@ -1796,18 +1804,20 @@ function fulls(){
     for(const q of r.q||[]){if(!q.o?.[q.a]||q.ai===-1)continue;const id='p:'+hash(q.t+q.o.join('|'));
       let k=subKey(q.s||(r.s==='pyq'?'gk':r.s)||'gk');if(k==='pyq')k='gk';k=sortSub(k,q.c||'',[q]);
       m.set(id,{id,t:q.t,o:q.o,a:q.a,e:q.e,sub:nameOf(k)})}
-    return{key:'F|'+r.id,rid:r.id,src:'Full',s:'full',cls:0,name:names[r.id]||r.n||'Full test',qs:[...m.values()].sort((a,b)=>a.sub.localeCompare(b.sub))};
+    return{key:'F|'+r.id,rid:r.id,src:'Full',s:'full',cls:0,name:names[r.id]||pretty(r.n),qs:general([...m.values()])};
   }).filter(f=>f.qs.length);
 }
 const bySub=qs=>{const g=new Map();qs.forEach((q,n)=>{const k=q.sub||(Z?.ch.s&&Z.ch.s!=='full'?nameOf(Z.ch.s):'Questions');if(!g.has(k))g.set(k,[]);g.get(k).push(n)});return g};
 function fullPage(){
   const l=fulls();
-  box.innerHTML=tabs()+hero(l.length+' Full tests','Long press a test to rename it')+(l.length?`<div class="grp">${l.map((f,i)=>`<button class="ln" data-a="full" data-v="${i}" data-full="${esc(f.rid)}"><i class="no">${i+1}</i><span class="grow"><b>${esc(f.name)}</b><small>${[[...bySub(f.qs)].map(([k,v])=>esc(k)+' '+v.length).join(' · '),bestTag(f.key)].filter(Boolean).join(' · ')}</small></span><small class="qn">${f.qs.length} Qs</small></button>`).join('')}</div>`:'<div class="dash">PYQ PDFs and PDFs with 70 or more questions appear here.</div>');
+  box.innerHTML=tabs()+`<h3 class="clh">${l.length} full tests<span>Long press to rename</span></h3>`+(l.length?l.map((f,i)=>`<button class="ft" data-a="full" data-v="${i}" data-full="${esc(f.rid)}"><b>${esc(f.name)}</b><small>${[f.qs.length+' questions',bestTag(f.key)].filter(Boolean).join(' · ')}</small><span class="chips2">${[...bySub(f.qs)].map(([k,v])=>`<i>${esc(k)} <em>${v.length}</em></i>`).join('')}</span></button>`).join(''):'<div class="dash">PYQ PDFs and PDFs with 70 or more questions appear here.</div>');
 }
-function palette(){
+function palHTML(){
   const col=n=>{if(!Z.mock&&Z.ans[n]>=0)return state(n);return Z.ans[n]>=0?'g':Z.ans[n]<0||Z.seen?.[n]?'y':'gr'};
-  sheet(`<b>All questions</b><small>Green attempted, yellow skipped, grey not seen${Z.mock?'':'. Red is wrong'}</small>`+[...bySub(Z.qs)].map(([k,v])=>`<h3 class="clh">${esc(k)}<span>${v.filter(n=>Z.ans[n]>=0).length}/${v.length}</span></h3><div class="pal">${v.map(n=>`<button class="${col(n)}" data-a="jump" data-v="${n}">${n+1}</button>`).join('')}</div>`).join(''));
+  const done=Z.qs.filter((q,n)=>Z.ans[n]>=0).length,skip=Z.qs.filter((q,n)=>col(n)==='y').length;
+  return`<div class="leg"><span><b>${done}</b>Attempted</span><span><b>${skip}</b>Skipped</span><span><b>${Z.qs.length-done-skip}</b>Left</span></div>`+[...bySub(Z.qs)].map(([k,v])=>`<h3 class="clh">${esc(k)}<span>${v.filter(n=>Z.ans[n]>=0).length}/${v.length}</span></h3><div class="pal">${v.map(n=>`<button class="${col(n)} ${n===Z.i?'cur':''}" data-a="jump" data-v="${n}">${n+1}</button>`).join('')}</div>`).join('');
 }
+const palette=()=>sheet('<b>All questions</b>'+palHTML());
 const kind_=n=>Z.ans[n]>=0?(Z.ans[n]===Z.qs[n].a?'g':'r'):'y';
 function review(sec,f,i){
   const all=bySub(Z.qs),base=sec?all.get(sec)||[]:Z.qs.map((q,n)=>n),l=base.filter(n=>f==='all'||kind_(n)===(f==='wrong'?'r':'y'));
@@ -1820,7 +1830,7 @@ function review(sec,f,i){
 }
 let rv={};
 const table=()=>'<h3 class="clh">Subject wise</h3><div class="grp">'+[...bySub(Z.qs)].map(([k,v])=>{const c=v.filter(n=>kind_(n)==='g').length,w=v.filter(n=>kind_(n)==='r').length;
-  return`<button class="ln" data-a="sec" data-v="${esc(k)}"><span class="grow"><b>${esc(k)}</b><small>✓ ${c} correct · ✗ ${w} wrong · ${v.length-c-w} skipped</small></span><b>${c+w?Math.round(c/(c+w)*100):0}%</b></button>`}).join('')+'</div><button class="plain wide" data-a="sec" data-v="">View all questions</button>';
+  return`<button class="ln" data-a="sec" data-v="${esc(k)}"><span class="grow"><b>${esc(k)}</b><span class="meter"><i class="ok" style="flex:${c}"></i><i class="no" style="flex:${w}"></i><i class="sk" style="flex:${v.length-c-w}"></i></span><span class="nums"><i class="ok">${c} correct</i><i class="bad">${w} wrong</i><i class="sk">${v.length-c-w} skipped</i></span></span><b>${c+w?Math.round(c/(c+w)*100):0}%</b></button>`}).join('')+'</div><button class="plain wide" data-a="sec" data-v="">View all questions</button>';
 /* ---- ek hi layout: header card, tabs, cards, subject page ---- */
 const nameOf=k=>SUBS[k]?SUBS[k][0]:EXTRA[k]||qzSubName(k);
 const hero=(big,line,btn='')=>`<div class="hero2"><div class="grow"><strong>${big}</strong><small>${line}</small></div>${btn}</div>`;
@@ -1857,11 +1867,15 @@ function list(){
 const wrongAll=()=>[...new Map(read('bq:h',[]).flatMap(h=>h.qs).filter(q=>P[q.id]===0).map(q=>[q.id,q])).values()];
 function dash(){
   const h=read('bq:h',[]),sum=k=>h.reduce((n,x)=>n+x[k],0),c=sum('c'),w=sum('w'),bad=wrongAll().length;
-  box.innerHTML=hero((c+w?Math.round(c/(c+w)*100):0)+'% Accuracy',h.length+' tests recorded')
-  +`<div class="row">${[['Correct',c,'g'],['Wrong',w,'r'],['Skipped',sum('s'),'y']].map(x=>`<div class="stat ${x[2]}"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
+  const pc=c+w?Math.round(c/(c+w)*100):0;
+  box.innerHTML=`<div class="sum"><span class="rg" style="--p:${pc}%"><i>${pc}%</i></span><div><b>Accuracy</b><small>${h.length} ${h.length===1?'test':'tests'} taken</small></div>
+  <div class="leg">${[['Correct',c,'ok'],['Wrong',w,'no'],['Skipped',sum('s'),'sk']].map(x=>`<span class="${x[2]}"><b>${x[1]}</b>${x[0]}</span>`).join('')}</div></div>
   <div class="dg"><button class="pri" data-a="wrongs" ${bad?'':'disabled'}>${ic('x')}Wrong answers (${bad})</button><button class="pri" data-a="daily">${ic('cal')}Daily 10</button><button class="plain" data-a="mock">${ic('clock')}Mock test</button><button class="plain" data-a="reports">${ic('flag')}Reported (${Object.keys(X).length})</button></div>
-  ${weak(h)}<button class="wide plain" data-a="oldhist">Old PDF quiz attempts</button><h3>Test history</h3>`
-  +(h.map((x,i)=>`<div class="dash"><strong>${esc(x.name)}</strong><small>${x.src}, ${new Date(x.t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</small><small>${x.c} correct, ${x.w} wrong, ${x.s} skip, ${x.n} total</small><div class="row"><button data-a="again" data-v="${i}">Re-attempt</button><button class="plain" data-a="bad" data-v="${i}" ${x.w?'':'disabled'}>Wrong only</button></div></div>`).join('')||'<div class="dash">Finish a quiz and it will appear here.</div>')+'<h3>Reading progress</h3><div id="bqrp"></div>';
+  ${weak(h)}${due().length?`<button class="wide pri" data-a="revise">Revise today (${due().length})</button>`:''}<button class="wide plain" data-a="oldhist">Old PDF quiz attempts</button><h3>Test history</h3>`
+  +'<div class="hgrid">'+(h.map((x,i)=>{const at=new Date(x.t),p=x.pct??Math.round(x.c/x.n*100);return`<div class="hc"><div class="hh"><div class="day"><b>${at.getDate()}</b>${at.toLocaleDateString('en-IN',{month:'short'})}</div><div class="grow"><strong>${esc(x.name)}</strong><small>${x.src} · ${x.n} questions · ${at.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</small></div><em class="${p>=60?'ok':'no'}">${p}%</em></div>
+  <div class="meter"><i class="ok" style="flex:${x.c}"></i><i class="no" style="flex:${x.w}"></i><i class="sk" style="flex:${x.s}"></i></div>
+  <div class="leg"><span class="ok"><b>${x.c}</b>Correct</span><span class="no"><b>${x.w}</b>Wrong</span><span class="sk"><b>${x.s}</b>Skipped</span></div>
+  <div class="row"><button class="plain grow" data-a="again" data-v="${i}">Re-attempt</button>${x.w?`<button class="plain grow" data-a="bad" data-v="${i}">Practise ${x.w} wrong</button>`:''}</div></div>`}).join('')||'<div class="dash">Finish a quiz and it will appear here.</div>')+'</div>'+'<h3>Reading progress</h3><div id="bqrp"></div>';
   stats(box.querySelector('#bqrp'));
 }
 function sheet(html){closeSheet();box.insertAdjacentHTML('beforeend',`<div class="shade" data-a="close"><div class="sheet">${html}</div></div>`)}
@@ -1873,12 +1887,15 @@ const BEST=read('bq:best',{});
 const best=k=>{const v=Object.entries(BEST).filter(([x])=>x===k||x.startsWith(k+'#')).map(x=>x[1]);return v.length?Math.max(...v):null};
 const bestTag=k=>best(k)==null?'':'Best '+best(k)+'%';
 const pool=()=>pick.qs.filter(MODES[mode][1]);
+let qm='test';
 function quick(){
+  if(!box.querySelector('.shade'))qm='test';
   const n=pool().length,sets=Math.ceil(n/30);if(setNo>=sets)setNo=0;
   sheet(`<b>${esc(pick.name)}</b><div class="grid" style="margin:12px 0">${Object.entries(MODES).map(([k,v])=>`<button data-a="mode" data-v="${k}" class="${k===mode?'on':''}">${v[0]}<small>${pick.qs.filter(v[1]).length} Qs</small></button>`).join('')}</div>
   ${sets>1?`<div class="sets"><button class="${setNo<0?'on':'plain'}" data-a="set" data-v="-1">All<small>${n} Qs</small></button>${Array.from({length:sets},(_,i)=>`<button class="${i===setNo?'on':'plain'}" data-a="set" data-v="${i}">Test ${i+1}<small>${mode==='all'&&BEST[n>30?pick.key+'#'+i:pick.key]!=null?'Best '+BEST[pick.key+'#'+i]+'%':'Q '+(i*30+1)+'-'+Math.min(n,i*30+30)}</small></button>`).join('')}</div>`:''}
   <button class="wide plain" data-a="mix">Shuffle questions: ${mix?'On':'Off'}</button>
-  <div class="row" style="margin-top:10px"><button class="pri grow" data-a="start" ${n?'':'disabled'}>Start as quiz</button><button class="plain grow" data-a="astest" ${n?'':'disabled'}>Start as test</button></div>`);
+  <div class="seg" style="margin-top:12px">${[['test','Test'],['quiz','Quiz']].map(x=>`<button data-a="qm" data-v="${x[0]}" class="${qm===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+  <button class="pri wide" data-a="start" ${n?'':'disabled'}>Start ${qm}</button>`);
 }
 function startSet(test){
   let qs=setNo<0?pool():pool().slice(setNo*30,setNo*30+30);if(!qs.length)return;
@@ -1902,6 +1919,7 @@ function quiz(shake){
   ${q.o.map((o,n)=>{const c=done?(n===q.a?'ok':n===a?'no':''):Z.mock&&n===a?'pick':'';return`<button class="qz-opt ${c} ${shake&&c==='no'?'shake':''}" data-a="ans" data-v="${n}" ${done?'disabled':''}><b>${'ABCD'[n]||n+1}</b><span class="grow">${esc(o)}</span>${c==='ok'?'✓':c==='no'?'✗':''}</button>`}).join('')}</div>
   ${done&&q.e?`<div class="qz-note ${a===q.a?'ok':'no'}"><strong>Explanation</strong><p>${esc(q.e)}</p></div>`:''}${done?'<button class="plain wide" data-a="report">'+(X[q.id]?'Reported':'Report wrong answer')+'</button>':''}
   <div class="qz-foot" style="bottom:${document.querySelector('nav')?.offsetHeight||0}px"><button class="plain" data-a="prev" ${i?'':'disabled'}>Previous</button><button class="plain" data-a="skip">Skip</button><button class="qz-go" data-a="next">${i<qs.length-1?'Next':'Finish'}</button></div></div>`;
+  box.innerHTML=`<div class="qwrap">${box.innerHTML}<aside class="side">${palHTML()}</aside></div>`;
   if(!shake)scrollTo(0,0);
 }
 function go(n){if(n<0)return;if(n>=Z.qs.length)return result();Z.i=n;keep();quiz()}
@@ -1912,8 +1930,8 @@ function result(){
   localStorage.removeItem('bq:last');
   if(Z.mock){qs.forEach((q,n)=>{if(ans[n]>=0)P[q.id]=ans[n]===q.a?1:0});save('bq:p',P);Z.mock=0}
   if(!Z.saved){Z.saved=1;save('bq:h',[{t:Date.now(),src:Z.ch.src,key:Z.ch.key,name:Z.ch.name,sk:Z.ch.s,cls:Z.ch.cls,c,w,s:qs.length-c-w,n:qs.length,qs,ans,pct},...read('bq:h',[])].slice(0,40))}
-  box.innerHTML=`<div class="qz-end"><h2>Score Card</h2><small>${esc(Z.ch.name)}</small><div class="ring" style="background:conic-gradient(#34D399 ${pct}%,#1E293B 0)"><span>${pct}%</span></div>
-  <small style="text-align:center">Score ${+sc.toFixed(2)} / ${qs.length}${neg?' (1/3 negative marking)':''}${BEST[Z.ch.key]!=null?' · Best '+BEST[Z.ch.key]+'%':''}</small>
+  box.innerHTML=`<div class="qz-end"><h2>Score Card</h2><small>${esc(Z.ch.name)}</small><div class="ring" style="background:conic-gradient(var(--main) ${pct}%,var(--line) 0)"><span>${pct}%</span></div>
+  <div class="tags"><span>Score <b>${+sc.toFixed(2)} / ${qs.length}</b></span>${neg?'<span>Negative <b>−1/3</b></span>':''}${BEST[Z.ch.key]!=null?'<span>Best <b>'+BEST[Z.ch.key]+'%</b></span>':''}</div>
   <div class="row">${[['Correct',c,'g'],['Wrong',w,'r'],['Skipped',qs.length-c-w,'y']].map(x=>`<div class="stat ${x[2]}"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
   ${table()}
   ${[['review','Review Wrong Answers',w],['retake','Retake Chapter',1],['nextch','Next Chapter →',nextCh()]].map(x=>`<button class="${x[0]==='nextch'?'':'plain'}" data-a="${x[0]}" style="width:100%;margin:5px 0" ${x[2]?'':'disabled'}>${x[1]}</button>`).join('')}<button class="plain" data-a="home" style="width:100%">Back to list</button></div>`;
@@ -1934,6 +1952,8 @@ box.onclick=e=>{
   else if(a==='kind'){kind=v;home()}
   else if(a==='mix'){mix=!mix;quick()}
   else if(a==='oldhist')qzHistory();
+  else if(a==='revise')sheet('<b>Revise today</b><small>Scored below 60% three or more days ago</small>'+due().map(({x,i})=>`<button class="wide plain" data-a="again" data-v="${i}">${esc(x.name)} · ${x.pct}%</button>`).join(''));
+  else if(a==='qm'){qm=v;quick()}
   else if(a==='daily')daily();
   else if(a==='reading')stats();
   else if(a==='report'){const q=Z.qs[Z.i];X[q.id]={q:q.t,o:q.o,marked:q.o[q.a],name:Z.ch.name};save('bq:x',X);backup();quiz(true)}
@@ -1952,7 +1972,7 @@ box.onclick=e=>{
   else if(a==='linksave')linkSave();
   else if(a==='pdft'){pick=found[+v];mode='all';setNo=0;quick()}
   else if(a==='mode'){mode=v;quick()}
-  else if(a==='start')startSet(false);
+  else if(a==='start')startSet(qm==='test');
   else if(a==='astest')startSet(true);
   else if(a==='set'){setNo=+v;quick()}
   else if(a==='resume'){if(pool().length>30)pick={...pick,key:pick.key+'#'+setNo};if(from){screen('Quiz');$('list').append(box)}const s=R[pick.key],m=new Map(pick.qs.map(q=>[q.id,q])),qs=[],ans={};s.ids.forEach((id,n)=>{if(m.has(id)){if(n in s.ans)ans[qs.length]=s.ans[n];qs.push(m.get(id))}});qs.length?begin(pick,qs,ans,Math.min(s.i,qs.length-1)):(delete R[pick.key],quick())}
@@ -1994,7 +2014,7 @@ function daily(){
 function weak(h){
   const m={};for(const x of h){const r=m[x.name]||(m[x.name]=[0,0]);r[0]+=x.w;r[1]+=x.c+x.w}
   const l=Object.entries(m).filter(x=>x[1][0]).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]).slice(0,3);
-  return l.length?'<h3>Weak chapters</h3>'+l.map(x=>`<div class="dash"><strong>${esc(x[0])}</strong><small>${x[1][0]} wrong / ${x[1][1]} attempt</small></div>`).join(''):'';
+  return l.length?'<h3>Weak chapters</h3>'+l.map(x=>`<div class="dash"><strong>${esc(x[0])}</strong><div class="meter"><i class="no" style="flex:${x[1][0]}"></i><i class="ok" style="flex:${x[1][1]-x[1][0]}"></i></div><span class="nums"><i class="bad">${x[1][0]} wrong</i><i>of ${x[1][1]} tried</i></span></div>`).join(''):'';
 }
 /* ---- cloud backup: PDF quiz wale Drive sync ke saath (board='_bk' se chhupa rehta hai) ---- */
 async function backup(){try{await qzPut({id:'bq-backup',n:'',s:'',ch:'',board:'_bk',full:false,done:true,skip:0,q:[],data:{p:P,b:B,x:X,h:read('bq:h',[])}});qzSync()?.catch(()=>{})}catch(e){}}
@@ -2012,10 +2032,10 @@ const due=()=>{const seen=new Set(),out=[];read('bq:h',[]).forEach((x,i)=>{if(se
 window.testSelf=async c=>{await openCh(c);box.scrollIntoView({behavior:'smooth'})};
 async function today(){
   await load();if(!data.length)sync();if($('title').textContent!=='Padhai Basta'||$('bqtoday'))return;
-  const d=card("Today's study",'Continue where you left off'),l=read('bq:last',null);d.id='bqtoday';
-  if(l)d.append(el('button','Resume','',()=>{mount();begin({...l.ch,qs:l.qs.slice()},l.qs,l.ans,l.i)}));
-  d.append(el('button','Daily 10','',daily));
-  const r=due();if(r.length)d.append(el('button','Revise today ('+r.length+')','',()=>{mount();box.innerHTML='';sheet('<b>Revise today</b><small>Scored below 60% three or more days ago</small>'+r.map(({x,i})=>`<button class="wide plain" data-a="again" data-v="${i}">${esc(x.name)} · ${x.pct}%</button>`).join(''))}));$('top').prepend(d);
+  const d=el('div','','xboard');d.id='bqtoday';
+  const t0=new Date().setHours(0,0,0,0),up=examList().map(x=>({n:x.n,at:x.d?new Date(x.d+'T00:00'):expected(x),guess:!x.d})).map(x=>({...x,left:Math.round((x.at-t0)/864e5)})).filter(x=>x.left>=0).sort((a,b)=>a.left-b.left).slice(0,2);
+  d.innerHTML=up.length?up.map(x=>`<button class="xm"><b>${x.left||'Today'}</b><span>${x.left?(x.left===1?'day left':'days left'):'exam day'}${x.guess?' (estimate)':''}</span><strong>${esc(x.n)}</strong><small>${x.at.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></button>`).join(''):'<button class="xm"><strong>No upcoming exam</strong><small>Tap to add your exam date</small></button>';
+  d.onclick=()=>exams();$('top').prepend(d);
   const n=fulls().length,fc=el('button','','fullcard',()=>{tab='full';sub='';inOld=false;screen('Quiz');$('list').append(box);home()});
   fc.innerHTML=`<b>Full Tests</b><small>${n?n+' ready · PYQ and full papers':'PYQ and 70+ question PDFs'}</small>`;d.after(fc);
 }
@@ -2264,6 +2284,103 @@ main .tgrp>button.trow{display:flex!important;width:100%;height:auto!important;m
 main .tgrp>button.trow+button.trow{border-top:1px solid var(--line)}.trow>span{flex:1}.trow>small{white-space:nowrap;opacity:.75}
 main button.rowtest{display:flex!important;width:100%;height:40px!important;min-height:40px!important;margin:-4px 0 14px!important;background:var(--card);color:var(--main);border:1px solid var(--line);box-shadow:none}</style>
 <style>main label.btn:not([hidden]){display:inline-flex}.item>.tool{display:none!important}.item.menu>.tool{display:inline-block!important}</style>
+<style>
+#out{display:none!important}.item.menu>.tool{min-width:0;padding:0 6px!important;font-size:.8rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hacts #reload,.hacts #reload[hidden]{display:inline-flex!important;align-items:center;justify-content:center}
+.xboard{display:flex;gap:10px;margin-bottom:12px}
+main #top .xboard>button.xm{flex:1 1 0;min-width:0;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;height:auto!important;margin:0;padding:14px!important;text-align:left;border:0;border-radius:18px!important;color:#fff;background:linear-gradient(135deg,#1aa37f,#0f6b55)}
+.xm b{font:700 2rem/1.1 'Baloo 2',system-ui,sans-serif}.xm span{font-size:.8rem;opacity:.85}.xm strong{margin-top:8px;line-height:1.35;overflow-wrap:anywhere}.xm small{opacity:.8}
+main #top button.fullcard{height:auto!important;padding:14px 16px!important;margin:0 0 12px!important}
+main #list #bq button.ft{display:block!important;width:100%;height:auto!important;margin:0 0 12px;padding:16px!important;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px!important;box-shadow:var(--shadow)}
+.ft>b{display:block;line-height:1.4;overflow-wrap:anywhere}.ft>small{margin:4px 0 10px;color:var(--soft)}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 i{font-style:normal;font-size:.78rem;font-weight:400;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}.chips2 em{font-style:normal;font-weight:700;color:var(--main);margin-left:2px}
+#ask{position:fixed;inset:0;z-index:50;background:#0009;display:grid;place-items:center;padding:24px}
+#ask>div{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;width:100%;max-width:320px}#ask small{display:block;margin:4px 0 16px;overflow-wrap:anywhere}
+#ask p{display:flex;gap:10px;margin:0}#ask button{flex:1;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700}#ask button.y{background:var(--main);color:var(--on)}
+</style>
+<script>
+/* Google Drive card dabane par logout poochho */
+document.addEventListener('click',e=>{const c=e.target.closest('#top .dash');if(!c||!c.textContent.includes('Google Drive')||!get('mail'))return;
+  e.preventDefault();e.stopPropagation();if($('ask'))return;
+  const w=el('div','','');w.id='ask';const b=el('div','',''),p=el('p','','');
+  p.append(el('button','No','',()=>w.remove()),el('button','Yes','y',()=>{logout();location.reload()}));
+  b.append(el('strong','Log out?'),el('small',get('mail')),p);w.append(b);document.body.append(w)},true);
+</script>
+<style>
+/* premium theme: ek hara, ek brass, koi gradient nahi */
+:root{--bg:#f4f2ec;--card:#fdfcf9;--ink:#17221e;--soft:#69746f;--main:#14493a;--on:#f7f4ea;--line:#e4e0d4;--shadow:0 1px 2px #17221e0d;--brass:#a8823c;--hero:#123f33}
+:root[data-theme="dark"]{--bg:#0e1311;--card:#171e1b;--ink:#ecebe4;--soft:#8f9b95;--main:#7fbfa8;--on:#0b1511;--line:#262f2b;--shadow:none;--brass:#cfa961;--hero:#16362d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1311;--card:#171e1b;--ink:#ecebe4;--soft:#8f9b95;--main:#7fbfa8;--on:#0b1511;--line:#262f2b;--shadow:none;--brass:#cfa961;--hero:#16362d}}
+html body{background:var(--bg)!important;letter-spacing:.005em}
+.head h1{font-weight:700;letter-spacing:-.01em}
+:root :is(.hero2,.pg-hero,.xm){background:var(--hero)!important;color:#f4f1e6!important;box-shadow:none!important}
+:root .xm b{color:#e3c88f;font-weight:600}
+:root .hacts button,:root .hacts #reload{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root #list .hero2 button{background:#f4f1e6!important;color:#123f33!important}
+:root main #top button.fullcard{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-left:3px solid var(--brass)!important}
+:root main :is(button,label.btn,input,.dash,.item,.ft,.grp,.tgrp,.qz-card){box-shadow:none!important}
+:root main :is(.dash,.item,.ft,.grp,.tgrp,.qz-card,input){border:1px solid var(--line)!important}
+:root :is(.seg,.pseg){background:transparent!important;border:1px solid var(--line)!important}
+:root :is(.seg,.pseg)>button.on,:root :is(.seg,.sets,.grid) button.on{outline:0!important;border-color:transparent!important;background:var(--main)!important;color:var(--on)!important}
+:root .chips button{box-shadow:none!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important}
+:root .chips button.on{background:var(--main)!important;color:var(--on)!important;border-color:var(--main)!important}
+:root #list #bq button.sub{background:color-mix(in srgb,var(--c1) 34%,#14201c)!important;box-shadow:none!important}
+:root .tile{filter:saturate(.55) brightness(.92);box-shadow:none!important}
+:root .tile.soon{filter:grayscale(1) brightness(.9);opacity:.45}
+:root main .item{border-left-width:1px!important}
+:root span.name{background:rgba(10,18,15,.55)!important;border:1px solid #ffffff33!important;box-shadow:none!important}
+:root span.name,:root span.name strong{color:#fff!important}
+:root span.name::before{content:none!important}
+:root .tile[data-k]>span.name{background:none!important;border:0!important}
+:root nav{border-top:1px solid var(--line);background:var(--card)}
+:root nav button{color:var(--soft)}:root nav button:is(.on,.active,[aria-current]){color:var(--main)}
+</style>
+<style>
+.meter{width:100%}.grp .meter{margin:8px 0 6px}.nums{display:flex;gap:12px;font-size:.75rem}.nums i{font-style:normal;color:var(--soft)}.nums i.ok{color:var(--ok)}.nums i.bad{color:var(--no)}
+:root #bq .meter i.no{width:auto;height:auto;border-radius:0;background:var(--no)}.nums i.sk{color:var(--sk)}
+.grp .ln>b{min-width:44px;text-align:right}
+/* layout: text lines ki jagah cards, ginti aur patti */
+:root{--ok:#2f7d57;--no:#b4503f;--sk:#c29232}
+:root :is(.sum,.hc){background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.sum>div>b{font-size:1.15rem;display:block}.sum small{color:var(--soft)}
+.sum .rg{width:76px!important;height:76px!important}.sum .rg i{width:62px!important;height:62px!important;font-size:1.05rem!important}
+.sum .leg{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.leg{display:flex}.leg>span{flex:1;text-align:center;font-size:.75rem;color:var(--soft)}.leg>span+span{border-left:1px solid var(--line)}.leg b{display:block;font-size:1.25rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.leg .ok b{color:var(--ok)}.leg .no b{color:var(--no)}.leg .sk b{color:var(--sk)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:12px}
+.hh{display:flex;gap:12px;align-items:center}.hh strong{display:block;line-height:1.35;overflow-wrap:anywhere}.hh small{color:var(--soft)}
+.day{flex:none;width:46px;padding:6px 0;text-align:center;border-radius:12px;background:var(--bg);font-size:.72rem;color:var(--soft)}.day b{display:block;font-size:1.15rem;color:var(--ink);line-height:1.1}
+.hh em{font-style:normal;font-weight:700;font-size:1.05rem}.hh em.ok{color:var(--ok)}.hh em.no{color:var(--no)}
+.meter{display:flex;gap:2px;height:6px;border-radius:9px;overflow:hidden;background:var(--line);margin:14px 0 10px}.meter i.ok{background:var(--ok)}.meter i.no{background:var(--no)}.meter i.sk{background:var(--sk)}
+.hc .row{margin:12px 0 0!important}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}.tags span{font-size:.8rem;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px}.tags b{color:var(--ink);margin-left:2px}
+:root #list #bq .dg button{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;flex-direction:column!important;height:76px!important;gap:6px}
+.dg .ic{color:var(--brass)}
+/* Home: chaar box ki jagah ek saaf list */
+:root #top>div:has(>.two){display:block!important;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:12px}
+:root #top>div:has(>.two) .dash{display:flex!important;justify-content:space-between;align-items:center;gap:14px;height:auto!important;min-height:48px;margin:0!important;padding:10px 16px!important;border:0!important;border-radius:0!important;background:none!important}
+:root #top>div:has(>.two)>*+* .dash,:root #top>div:has(>.two) .two>.dash+.dash,:root #top>div:has(>.two)>.dash{border-top:1px solid var(--line)!important}
+:root #top>div:has(>.two) .dash small{flex:none;font-size:.8rem;color:var(--soft)}:root #top>div:has(>.two) .dash strong{text-align:right;font-size:.85rem;overflow-wrap:anywhere;min-width:0}
+:root #top>div:has(>.two) .dash br{display:none}
+/* Exam: naam baayein, bache din daayein */
+:root .dash.exam{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center}
+:root .dash.exam>*{grid-column:1/-1}
+:root .dash.exam>strong{grid-column:1;grid-row:1;font-size:1.05rem;text-align:left}:root .dash.exam>b{grid-column:2;grid-row:1/3;font-size:2rem;text-align:center;color:var(--main);min-width:72px}
+:root .dash.exam>b+small{grid-column:1;grid-row:2;text-align:left;color:var(--soft)}
+/* number panel */
+#bq .side{display:none}#bq .pal button.cur{outline:2px solid var(--ink);outline-offset:2px}
+:root #list #bq .pal button{font-variant-numeric:tabular-nums;border-radius:10px!important}
+:root #list #bq .pal button.g{background:var(--ok)!important}:root #list #bq .pal button.r{background:var(--no)!important}:root #list #bq .pal button.y{background:var(--sk)!important}
+:root #list #bq .pal button.gr{background:var(--bg)!important;color:var(--soft)!important;border:1px solid var(--line)!important}
+@media(min-width:600px){
+ main:has(.qwrap){max-width:1100px!important}
+ #bq .qwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,32%,300px);gap:16px;align-items:start}
+ #bq .side{display:block;position:sticky;top:12px;max-height:calc(100vh - 110px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}
+ #bq .side .pal{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+ :root #list #bq .side .pal button{height:38px!important;min-height:38px!important;min-width:0}
+ #bq [data-a="pal"]{display:none!important}
+ main:has(.sum){max-width:960px!important}
+}
+</style>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>
 // ---- header: theme, login/sync, logout ----
