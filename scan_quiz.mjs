@@ -108,6 +108,7 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
   for (let kTry = 0; kTry < API_KEYS.length; kTry++) {
     const keyIdx = (activeKeyIndex + kTry) % API_KEYS.length;
     const currentKey = API_KEYS[keyIdx];
+    let keyExhausted = false; // Sirf limit/quota (429) ya invalid key (403) par true hoga
 
     for (const m of models) {
       for (let attempt = 1; attempt <= retries; attempt++) {
@@ -125,25 +126,35 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
           }
 
           const errMsg = j.error?.message || '';
-          if (r.status === 404 || r.status === 429 || r.status === 403) {
+
+          // 429 (Limit/Quota Exceeded) ya 403 (Key invalid/blocked) -> Turant 2nd key par switch
+          if (r.status === 429 || r.status === 403) {
             lastErr = new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
             lastErr.isTemporary = r.status === 429;
-            console.warn(` -> [${elapsedStr()}] ${m} Key #${keyIdx + 1} skipped (${r.status}), trying next...`);
+            keyExhausted = true;
+            console.warn(` -> [${elapsedStr()}] Key #${keyIdx + 1} limit/quota hit (${r.status}), switching to next key...`);
             break;
           }
 
+          // 404 (model available nahi) -> Sirf next model try karega, key switch nahi hogi
+          if (r.status === 404) {
+            lastErr = new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
+            console.warn(` -> [${elapsedStr()}] ${m} not found (404), trying next model on same key...`);
+            break;
+          }
+
+          // Server busy (500/503) -> Same key par retry karega
           if (isRetryableStatus(r.status, errMsg)) {
             lastErr = new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
             lastErr.isTemporary = true;
             if (attempt < retries) {
               const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
-              console.warn(` -> [${elapsedStr()}] ${m} Key #${keyIdx + 1} busy (${r.status}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
+              console.warn(` -> [${elapsedStr()}] ${m} busy (${r.status}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
               await sleep(waitMs);
               continue;
-            } else {
-              console.warn(` -> [${elapsedStr()}] ${m} Key #${keyIdx + 1} failed (${r.status}), trying next...`);
-              break;
             }
+            console.warn(` -> [${elapsedStr()}] ${m} failed (${r.status}), trying next model on same key...`);
+            break;
           }
 
           throw new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
@@ -155,15 +166,22 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
           lastErr = e;
           if (attempt < retries && !/:\s*400\b/.test(e.message)) {
             const waitMs = baseDelayMs * Math.pow(2, attempt - 1);
-            console.warn(` -> [${elapsedStr()}] ${m} Key #${keyIdx + 1} error (${e.message}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
+            console.warn(` -> [${elapsedStr()}] ${m} error (${e.message}), retry ${attempt}/${retries} in ${waitMs / 1000}s...`);
             await sleep(waitMs);
             continue;
           }
           break;
         }
       }
+
+      // Limit hit hone par bache hue models check karke time waste mat karo — seedha 2nd key par jao
+      if (keyExhausted) break;
     }
+
+    // Agar key limit hit nahi hui thi (sirf server error / 404 / 400 tha), to 2nd key try karke time waste mat karo
+    if (!keyExhausted) break;
   }
+
   throw lastErr;
 }
 
