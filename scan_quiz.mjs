@@ -22,7 +22,8 @@ const QZFULL = /(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|
 const ANSWER_KEY_RE = /(final[ _-]*a(n)?swer|a(n)?swer[ _-]*key)/i;
 const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','comp','ca','phy','chem','bio','eco','env','sst','sans','teach','child','gk','life'];
 
-const MAX_BATCHES_PER_RUN = 25;         // Safe limit per run (~1,000 Qs)
+const MAX_BATCHES_PER_RUN = 150;        // Flexible high cap — asal mein 20-min timer se rukega
+const MAX_SKIP_PER_PDF = 2000;          // Bade PDFs ke liye limit 500 se badha kar 2000
 const MAX_RUN_MS = 20 * 60 * 1000;      // 20 minute internal timer (25 min GitHub timeout se pehle safely band)
 const MAX_EMPTY_STREAK = 2;             // Lagatar 2 batches mein 0 naye Qs aayein to PDF complete maan kar aage badhe
 const RUN_START = Date.now();
@@ -175,11 +176,9 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
         }
       }
 
-      // Limit hit hone par bache hue models check karke time waste mat karo — seedha 2nd key par jao
       if (keyExhausted) break;
     }
 
-    // Agar key limit hit nahi hui thi (sirf server error / 404 / 400 tha), to 2nd key try karke time waste mat karo
     if (!keyExhausted) break;
   }
 
@@ -387,7 +386,7 @@ async function main() {
       console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Scanning: ${rec.n} (skip: ${rec.skip}, full: ${rec.full}, savedSoFar: ${rec.q.length})`);
 
       try {
-        const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 40. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
+        const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 60. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
 
         const j = await geminiCall({
           contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: b64 } }, { text: prompt }] }],
@@ -418,7 +417,7 @@ async function main() {
           emptyStreak = 0;
         }
 
-        if (part.length === 0 || emptyStreak >= MAX_EMPTY_STREAK || rec.skip >= 500) {
+        if (part.length === 0 || emptyStreak >= MAX_EMPTY_STREAK || rec.skip >= MAX_SKIP_PER_PDF) {
           rec.done = true;
           completedThisRun++;
         }
