@@ -3,18 +3,30 @@ import crypto from 'crypto';
 const {
   GEMINI_API_KEY,
   GEMINI_API_KEY_2,
+  GEMINI_API_KEY_3,
+  GEMINI_API_KEY_4,
+  GEMINI_API_KEY_5,
+  GEMINI_API_KEY_6,
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   GOOGLE_REFRESH_TOKEN
 } = process.env;
 
-// Dono API keys ki list (khali wali automatically filter ho jayegi)
-const API_KEYS = [GEMINI_API_KEY, GEMINI_API_KEY_2].filter(Boolean);
+// Saari 6 API keys ki list (khali wali automatically filter ho jayegi)
+const API_KEYS = [
+  GEMINI_API_KEY,
+  GEMINI_API_KEY_2,
+  GEMINI_API_KEY_3,
+  GEMINI_API_KEY_4,
+  GEMINI_API_KEY_5,
+  GEMINI_API_KEY_6
+].filter(Boolean);
 let activeKeyIndex = 0;
 
 if (API_KEYS.length === 0) {
   throw new Error('No Gemini API key found in environment variables.');
 }
+
 
 const API = 'https://www.googleapis.com/drive/v3/files';
 const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
