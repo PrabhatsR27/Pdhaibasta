@@ -6,7 +6,7 @@
 <title>Padhai Basta</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0f6b55">
+<meta name="theme-color" content="#bfe0df">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Tiro+Devanagari+Hindi&display=swap">
 <meta name="claude:search" content="A chapter-wise PDF study shelf in Hindi with seven subjects, each with its own look. Create chapters, add PDFs from the phone and read them inside the app. Files stay in this browser.">
 <style>
@@ -341,13 +341,26 @@ function tile(s,go){const b=el('button','','tile '+tileClass(s[0]),go);b.append(
 function science(){
   view++;subject=chapter=null;document.body.dataset.s='';$('title').textContent='Science';say('');
   $('top').replaceChildren(el('button','All subjects','plain',shelf));
-  const g=el('div','','grid');g.append(tile(['sci','सामान्य विज्ञान','🔬'],()=>{subject=S.find(x=>x[0]==='sci');home()}),...S.filter(x=>x[4]).map(s=>tile(s,()=>{subject=s;home()})));$('list').replaceChildren(g);
+  const g=el('div','','grid');const cards=[tile(['sci','सामान्य विज्ञान','🔬'],()=>{subject=S.find(x=>x[0]==='sci');home()}),...S.filter(x=>x[4]).map(s=>tile(s,()=>{subject=s;home()}))];
+  cards.forEach(t=>addPin(t,'s:'+t.dataset.k,science));g.append(...pinFirst(cards));$('list').replaceChildren(g);
 }
 // card artwork: drawn here, so it also works offline
 const DRAW={"history": "<circle cx=\"200\" cy=\"30\" r=\"16\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M221.0 30.0L229.0 30.0\" stroke-width=\"1.5\"/><path d=\"M218.2 40.5L225.1 44.5\" stroke-width=\"1.5\"/><path d=\"M210.5 48.2L214.5 55.1\" stroke-width=\"1.5\"/><path d=\"M200.0 51.0L200.0 59.0\" stroke-width=\"1.5\"/><path d=\"M189.5 48.2L185.5 55.1\" stroke-width=\"1.5\"/><path d=\"M181.8 40.5L174.9 44.5\" stroke-width=\"1.5\"/><path d=\"M179.0 30.0L171.0 30.0\" stroke-width=\"1.5\"/><path d=\"M181.8 19.5L174.9 15.5\" stroke-width=\"1.5\"/><path d=\"M189.5 11.8L185.5 4.9\" stroke-width=\"1.5\"/><path d=\"M200.0 9.0L200.0 1.0\" stroke-width=\"1.5\"/><path d=\"M210.5 11.8L214.5 4.9\" stroke-width=\"1.5\"/><path d=\"M218.2 19.5L225.1 15.5\" stroke-width=\"1.5\"/><path d=\"M20 34q4-14 18-10q8-14 22-4q14-2 14 14z\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M4 148H236\"/><path d=\"M36 148V76H204V148\" fill=\"#fff\" fill-opacity=\"0.15\"/><path d=\"M36 76v-10h12v10h12v-10h12v10h12v-10h12v10M144 76v-10h12v10h12v-10h12v10h12v-10h12v10\"/><path d=\"M96 148v-34a24 30 0 0 1 48 0v34z\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M84 76Q78 44 120 28Q162 44 156 76\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M120 28V8l20 6-20 7\"/><path d=\"M14 148V56h22v92M204 148V56h22v92\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M10 56q15-28 30 0zM200 56q15-28 30 0z\" fill=\"#fff\" fill-opacity=\"0.45\"/><path d=\"M50 108v-10a6 6 0 0 1 12 0v10z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M70 108v-10a6 6 0 0 1 12 0v10z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M158 108v-10a6 6 0 0 1 12 0v10z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M178 108v-10a6 6 0 0 1 12 0v10z\" fill=\"#fff\" fill-opacity=\"0.3\"/>", "polity": "<circle cx=\"120\" cy=\"30\" r=\"24\"/><circle cx=\"120\" cy=\"30\" r=\"3.84\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M123.8 30.0L144.0 30.0\" stroke-width=\"1.2\"/><path d=\"M123.7 31.0L143.2 36.2\" stroke-width=\"1.2\"/><path d=\"M123.3 31.9L140.8 42.0\" stroke-width=\"1.2\"/><path d=\"M122.7 32.7L137.0 47.0\" stroke-width=\"1.2\"/><path d=\"M121.9 33.3L132.0 50.8\" stroke-width=\"1.2\"/><path d=\"M121.0 33.7L126.2 53.2\" stroke-width=\"1.2\"/><path d=\"M120.0 33.8L120.0 54.0\" stroke-width=\"1.2\"/><path d=\"M119.0 33.7L113.8 53.2\" stroke-width=\"1.2\"/><path d=\"M118.1 33.3L108.0 50.8\" stroke-width=\"1.2\"/><path d=\"M117.3 32.7L103.0 47.0\" stroke-width=\"1.2\"/><path d=\"M116.7 31.9L99.2 42.0\" stroke-width=\"1.2\"/><path d=\"M116.3 31.0L96.8 36.2\" stroke-width=\"1.2\"/><path d=\"M116.2 30.0L96.0 30.0\" stroke-width=\"1.2\"/><path d=\"M116.3 29.0L96.8 23.8\" stroke-width=\"1.2\"/><path d=\"M116.7 28.1L99.2 18.0\" stroke-width=\"1.2\"/><path d=\"M117.3 27.3L103.0 13.0\" stroke-width=\"1.2\"/><path d=\"M118.1 26.7L108.0 9.2\" stroke-width=\"1.2\"/><path d=\"M119.0 26.3L113.8 6.8\" stroke-width=\"1.2\"/><path d=\"M120.0 26.2L120.0 6.0\" stroke-width=\"1.2\"/><path d=\"M121.0 26.3L126.2 6.8\" stroke-width=\"1.2\"/><path d=\"M121.9 26.7L132.0 9.2\" stroke-width=\"1.2\"/><path d=\"M122.7 27.3L137.0 13.0\" stroke-width=\"1.2\"/><path d=\"M123.3 28.1L140.8 18.0\" stroke-width=\"1.2\"/><path d=\"M123.7 29.0L143.2 23.8\" stroke-width=\"1.2\"/><path d=\"M42 68Q120 40 198 68z\" fill=\"#fff\" fill-opacity=\"0.25\"/><rect x=\"38\" y=\"68\" width=\"164\" height=\"9\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.35\"/><rect x=\"46\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"64\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"82\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"100\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"118\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"136\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"154\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"172\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"190\" y=\"80\" width=\"7\" height=\"44\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"32\" y=\"126\" width=\"176\" height=\"8\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.3\"/><rect x=\"22\" y=\"136\" width=\"196\" height=\"10\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M22 24v46M8 34h28M8 34l-6 18h12zM36 34l-6 18h12z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M2 52q6 10 12 0M30 52q6 10 12 0\"/><path d=\"M182 18q12.0-9 24 0q12.0-9 24 0v26q-12.0-9-24 0q-12.0-9-24 0zM206 18v26\" fill=\"#fff\" fill-opacity=\"0.2\"/>", "geo": "<circle cx=\"168\" cy=\"66\" r=\"56\" fill=\"#fff\" fill-opacity=\"0.12\"/><ellipse cx=\"168\" cy=\"66\" rx=\"24\" ry=\"56\" transform=\"rotate(0 168 66)\"/><ellipse cx=\"168\" cy=\"66\" rx=\"56\" ry=\"20\" transform=\"rotate(0 168 66)\"/><path d=\"M112 66h112M168 10v112M126 30q42 16 84 0M126 102q42-16 84 0\"/><path d=\"M140 46q14-12 24-2t-6 16q-2 16-12 8t-6-22zM182 76q18-6 22 6t-10 20q-10-4-12-26z\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M2 148L44 76l22 34 20-28 40 66z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M33 95l11-19 12 19-7-4-5 6-5-6zM77 95l9-13 11 17-7-3-4 4-4-5z\" fill=\"#fff\" fill-opacity=\"0.8\"/><path d=\"M66 112q-10 14 8 20t0 16\" stroke-width=\"5\"/><circle cx=\"34\" cy=\"34\" r=\"22\"/><path d=\"M34 16l6 18-6 18-6-18z\" fill=\"#fff\" fill-opacity=\"0.6\"/><text x=\"34\" y=\"10\" font-size=\"10\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">N</text>", "math": "<path d=\"M120 146L226 146L120 62z\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M132 134h46l-46-37z\"/><path d=\"M128 146v-5\"/><path d=\"M138 146v-5\"/><path d=\"M148 146v-5\"/><path d=\"M158 146v-5\"/><path d=\"M168 146v-5\"/><path d=\"M178 146v-5\"/><path d=\"M188 146v-5\"/><path d=\"M198 146v-5\"/><path d=\"M208 146v-5\"/><path d=\"M218 146v-5\"/><path d=\"M20 148L52 50l32 98M31 115h42\" stroke-width=\"4\"/><circle cx=\"52\" cy=\"44\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.5\"/><text x=\"30\" y=\"42\" font-size=\"36\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">π</text><text x=\"100\" y=\"40\" font-size=\"34\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">√x</text><text x=\"158\" y=\"36\" font-size=\"40\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">∑</text><text x=\"212\" y=\"52\" font-size=\"36\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">÷</text><text x=\"96\" y=\"84\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">x²+y²</text><text x=\"212\" y=\"98\" font-size=\"30\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">%</text><text x=\"92\" y=\"124\" font-size=\"34\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">∞</text><rect x=\"160\" y=\"54\" width=\"34\" height=\"42\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.2\"/><circle cx=\"168\" cy=\"72\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"168\" cy=\"80\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"168\" cy=\"88\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"177\" cy=\"72\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"177\" cy=\"80\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"177\" cy=\"88\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"186\" cy=\"72\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"186\" cy=\"80\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"186\" cy=\"88\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><rect x=\"166\" y=\"59\" width=\"22\" height=\"7\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.5\"/>", "reason": "<path d=\"M110 34C90 14 58 30 64 52C42 56 40 90 60 96C50 118 76 140 96 128C102 146 122 140 122 124V44C122 28 114 28 110 34zM134 34C154 14 186 30 180 52C202 56 204 90 184 96C194 118 168 140 148 128C142 146 122 140 122 124\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M66 52q18 0 22 16M60 96q20-8 34 6M96 128q-2-18 14-24M178 52q-18 0-22 16M184 96q-20-8-34 6M148 128q2-18-14-24M82 40q10 8 24 6M162 40q-10 8-24 6\"/><path d=\"M6 108h16q-4-14 8-14t8 14h16v16q14-4 14 8t-14 8v8H6z\" fill=\"#fff\" fill-opacity=\"0.35\"/><circle cx=\"208\" cy=\"124\" r=\"15\" fill=\"#fff\" fill-opacity=\"0.15\"/><circle cx=\"208\" cy=\"124\" r=\"6.0\"/><path d=\"M223.0 124.0L229.0 124.0\" stroke-width=\"5\"/><path d=\"M220.1 132.8L225.0 136.3\" stroke-width=\"5\"/><path d=\"M212.6 138.3L214.5 144.0\" stroke-width=\"5\"/><path d=\"M203.4 138.3L201.5 144.0\" stroke-width=\"5\"/><path d=\"M195.9 132.8L191.0 136.3\" stroke-width=\"5\"/><path d=\"M193.0 124.0L187.0 124.0\" stroke-width=\"5\"/><path d=\"M195.9 115.2L191.0 111.7\" stroke-width=\"5\"/><path d=\"M203.4 109.7L201.5 104.0\" stroke-width=\"5\"/><path d=\"M212.6 109.7L214.5 104.0\" stroke-width=\"5\"/><path d=\"M220.1 115.2L225.0 111.7\" stroke-width=\"5\"/><circle cx=\"206\" cy=\"30\" r=\"17\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M198 46h16v10h-16z\" fill=\"#fff\" fill-opacity=\"0.5\"/><path d=\"M228.0 30.0L236.0 30.0\" stroke-width=\"1.5\"/><path d=\"M223.8 42.9L230.3 47.6\" stroke-width=\"1.5\"/><path d=\"M212.8 50.9L215.3 58.5\" stroke-width=\"1.5\"/><path d=\"M199.2 50.9L196.7 58.5\" stroke-width=\"1.5\"/><path d=\"M188.2 42.9L181.7 47.6\" stroke-width=\"1.5\"/><path d=\"M184.0 30.0L176.0 30.0\" stroke-width=\"1.5\"/><path d=\"M188.2 17.1L181.7 12.4\" stroke-width=\"1.5\"/><path d=\"M199.2 9.1L196.7 1.5\" stroke-width=\"1.5\"/><path d=\"M212.8 9.1L215.3 1.5\" stroke-width=\"1.5\"/><path d=\"M223.8 17.1L230.3 12.4\" stroke-width=\"1.5\"/><text x=\"30\" y=\"44\" font-size=\"46\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">?</text>", "eng": "<path d=\"M20 92q28.0-9 56 0q28.0-9 56 0v48q-28.0-9-56 0q-28.0-9-56 0zM76 92v48\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M32 106h30M32 118h30M88 106h30M88 118h30\"/><text x=\"46\" y=\"48\" font-size=\"46\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">A</text><text x=\"92\" y=\"70\" font-size=\"34\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.85\" stroke=\"none\" text-anchor=\"middle\">B</text><text x=\"128\" y=\"38\" font-size=\"30\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.7\" stroke=\"none\" text-anchor=\"middle\">C</text><path d=\"M134 140C160 96 190 46 224 12C228 62 204 100 146 118M140 132l60-78\" fill=\"#fff\" fill-opacity=\"0.25\"/><rect x=\"182\" y=\"116\" width=\"30\" height=\"28\" rx=\"6\" fill=\"#fff\" fill-opacity=\"0.35\"/><rect x=\"188\" y=\"108\" width=\"18\" height=\"9\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.5\"/><text x=\"178\" y=\"78\" font-size=\"30\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">“ ”</text>", "hindi": "<text x=\"44\" y=\"62\" font-size=\"56\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">अ</text><text x=\"98\" y=\"44\" font-size=\"38\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.85\" stroke=\"none\" text-anchor=\"middle\">क</text><text x=\"146\" y=\"70\" font-size=\"34\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.7\" stroke=\"none\" text-anchor=\"middle\">ज्ञ</text><text x=\"34\" y=\"104\" font-size=\"30\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.6\" stroke=\"none\" text-anchor=\"middle\">म</text><path d=\"M52 104q24.0-9 48 0q24.0-9 48 0v38q-24.0-9-48 0q-24.0-9-48 0zM100 104v38\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M64 118h26M64 128h26M112 118h26M112 128h26\"/><path d=\"M184 118q24-4 34-20q-6 40-34 40t-34-40q10 16 34 20z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M184 116q-16-18 0-40q16 22 0 40z\" fill=\"#fff\" fill-opacity=\"0.7\"/><path d=\"M210.0 94.0L218.0 94.0\" stroke-width=\"1.5\"/><path d=\"M206.5 107.0L213.4 111.0\" stroke-width=\"1.5\"/><path d=\"M197.0 116.5L201.0 123.4\" stroke-width=\"1.5\"/><path d=\"M184.0 120.0L184.0 128.0\" stroke-width=\"1.5\"/><path d=\"M171.0 116.5L167.0 123.4\" stroke-width=\"1.5\"/><path d=\"M161.5 107.0L154.6 111.0\" stroke-width=\"1.5\"/><path d=\"M158.0 94.0L150.0 94.0\" stroke-width=\"1.5\"/><path d=\"M161.5 81.0L154.6 77.0\" stroke-width=\"1.5\"/><path d=\"M171.0 71.5L167.0 64.6\" stroke-width=\"1.5\"/><path d=\"M184.0 68.0L184.0 60.0\" stroke-width=\"1.5\"/><path d=\"M197.0 71.5L201.0 64.6\" stroke-width=\"1.5\"/><path d=\"M206.5 81.0L213.4 77.0\" stroke-width=\"1.5\"/><ellipse cx=\"184\" cy=\"144\" rx=\"26\" ry=\"5\" transform=\"rotate(0 184 144)\" fill=\"#fff\" fill-opacity=\"0.3\"/>", "sans": "<text x=\"172\" y=\"88\" font-size=\"84\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">ॐ</text><circle cx=\"172\" cy=\"60\" r=\"50\"/><path d=\"M226.0 60.0L234.0 60.0\" stroke-width=\"1.5\"/><path d=\"M225.0 70.5L232.8 72.1\" stroke-width=\"1.5\"/><path d=\"M221.9 80.7L229.3 83.7\" stroke-width=\"1.5\"/><path d=\"M216.9 90.0L223.6 94.4\" stroke-width=\"1.5\"/><path d=\"M210.2 98.2L215.8 103.8\" stroke-width=\"1.5\"/><path d=\"M202.0 104.9L206.4 111.6\" stroke-width=\"1.5\"/><path d=\"M192.7 109.9L195.7 117.3\" stroke-width=\"1.5\"/><path d=\"M182.5 113.0L184.1 120.8\" stroke-width=\"1.5\"/><path d=\"M172.0 114.0L172.0 122.0\" stroke-width=\"1.5\"/><path d=\"M161.5 113.0L159.9 120.8\" stroke-width=\"1.5\"/><path d=\"M151.3 109.9L148.3 117.3\" stroke-width=\"1.5\"/><path d=\"M142.0 104.9L137.6 111.6\" stroke-width=\"1.5\"/><path d=\"M133.8 98.2L128.2 103.8\" stroke-width=\"1.5\"/><path d=\"M127.1 90.0L120.4 94.4\" stroke-width=\"1.5\"/><path d=\"M122.1 80.7L114.7 83.7\" stroke-width=\"1.5\"/><path d=\"M119.0 70.5L111.2 72.1\" stroke-width=\"1.5\"/><path d=\"M118.0 60.0L110.0 60.0\" stroke-width=\"1.5\"/><path d=\"M119.0 49.5L111.2 47.9\" stroke-width=\"1.5\"/><path d=\"M122.1 39.3L114.7 36.3\" stroke-width=\"1.5\"/><path d=\"M127.1 30.0L120.4 25.6\" stroke-width=\"1.5\"/><path d=\"M133.8 21.8L128.2 16.2\" stroke-width=\"1.5\"/><path d=\"M142.0 15.1L137.6 8.4\" stroke-width=\"1.5\"/><path d=\"M151.3 10.1L148.3 2.7\" stroke-width=\"1.5\"/><path d=\"M161.5 7.0L159.9 -0.8\" stroke-width=\"1.5\"/><path d=\"M172.0 6.0L172.0 -2.0\" stroke-width=\"1.5\"/><path d=\"M182.5 7.0L184.1 -0.8\" stroke-width=\"1.5\"/><path d=\"M192.7 10.1L195.7 2.7\" stroke-width=\"1.5\"/><path d=\"M202.0 15.1L206.4 8.4\" stroke-width=\"1.5\"/><path d=\"M210.2 21.8L215.8 16.2\" stroke-width=\"1.5\"/><path d=\"M216.9 30.0L223.6 25.6\" stroke-width=\"1.5\"/><path d=\"M221.9 39.3L229.3 36.3\" stroke-width=\"1.5\"/><path d=\"M225.0 49.5L232.8 47.9\" stroke-width=\"1.5\"/><rect x=\"14\" y=\"44\" width=\"96\" height=\"26\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"14\" y=\"76\" width=\"96\" height=\"26\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"14\" y=\"108\" width=\"96\" height=\"26\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M24 57h30M68 57h32\"/><path d=\"M24 89h30M68 89h32\"/><path d=\"M24 121h30M68 121h32\"/><circle cx=\"61\" cy=\"57\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"61\" cy=\"89\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"61\" cy=\"121\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.8\"/><ellipse cx=\"128\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(-70.4 128 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"150\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(-35.2 150 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"172\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(0.0 172 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"194\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(35.2 194 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"216\" cy=\"128\" rx=\"9\" ry=\"24\" transform=\"rotate(70.4 216 128)\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M112 148h120\"/>", "sci": "<path d=\"M60 22h34M66 22v40L32 128q-6 16 12 16h66q18 0 12-16L88 62V22\"/><path d=\"M46 102h62l14 26q6 16-12 16H44q-18 0-12-16z\" fill=\"#fff\" fill-opacity=\"0.35\"/><circle cx=\"66\" cy=\"114\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"86\" cy=\"126\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"72\" cy=\"88\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"80\" cy=\"72\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"76\" cy=\"8\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"172\" cy=\"52\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.8\"/><ellipse cx=\"172\" cy=\"52\" rx=\"44\" ry=\"15\" transform=\"rotate(0 172 52)\"/><ellipse cx=\"172\" cy=\"52\" rx=\"44\" ry=\"15\" transform=\"rotate(60 172 52)\"/><ellipse cx=\"172\" cy=\"52\" rx=\"44\" ry=\"15\" transform=\"rotate(120 172 52)\"/><path d=\"M150 144h70M184 144q28-30-2-52l-20 16M162 90l26 26M156 96l14-14 12 12-14 14z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M150 128h36\"/>", "phy": "<circle cx=\"160\" cy=\"66\" r=\"11\" fill=\"#fff\" fill-opacity=\"0.8\"/><ellipse cx=\"160\" cy=\"66\" rx=\"70\" ry=\"23\" transform=\"rotate(0 160 66)\"/><ellipse cx=\"160\" cy=\"66\" rx=\"70\" ry=\"23\" transform=\"rotate(60 160 66)\"/><ellipse cx=\"160\" cy=\"66\" rx=\"70\" ry=\"23\" transform=\"rotate(120 160 66)\"/><circle cx=\"230\" cy=\"66\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.9\"/><circle cx=\"125\" cy=\"6\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.9\"/><path d=\"M20 14h56M48 14l-22 70M48 14v76M48 14l22 70\"/><circle cx=\"26\" cy=\"88\" r=\"9\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"48\" cy=\"96\" r=\"9\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"70\" cy=\"88\" r=\"9\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M8 132q14-22 28 0t28 0t28 0t28 0\" stroke-width=\"3\"/><path d=\"M140 148v-22a20 20 0 0 1 40 0v22h-12v-22a8 8 0 0 0-16 0v22z\" fill=\"#fff\" fill-opacity=\"0.4\"/><text x=\"206\" y=\"136\" font-size=\"17\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">E=mc²</text>", "chem": "<path d=\"M24 30h32M30 30v36L8 122q-4 14 10 14h44q14 0 10-14L50 66V30\"/><path d=\"M18 104h44l10 18q4 14-10 14H18q-14 0-10-14z\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M92 40v74a11 11 0 0 0 22 0V40M88 40h30\"/><path d=\"M92 86h22v28a11 11 0 0 1-22 0z\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M128 40v74a11 11 0 0 0 22 0V40M124 40h30\"/><path d=\"M128 70h22v44a11 11 0 0 1-22 0z\" fill=\"#fff\" fill-opacity=\"0.4\"/><rect x=\"86\" y=\"130\" width=\"70\" height=\"7\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M180 40l22 13v26l-22 13-22-13V53zM180 40V18M202 79l20 12M158 79l-20 12\"/><circle cx=\"180\" cy=\"16\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"224\" cy=\"93\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"136\" cy=\"93\" r=\"7\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"180\" cy=\"66\" r=\"13\"/><text x=\"196\" y=\"136\" font-size=\"24\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">H₂O</text>", "bio": "<path d=\"M34 4C34 46 94 36 94 72S34 98 34 150M94 4C94 46 34 36 34 72S94 98 94 150\" stroke-width=\"4\"/><path d=\"M40 16H88\"/><path d=\"M46 30H82\"/><path d=\"M46 112H82\"/><path d=\"M40 128H88\"/><path d=\"M52 60H76\"/><path d=\"M52 86H76\"/><ellipse cx=\"170\" cy=\"58\" rx=\"52\" ry=\"42\" transform=\"rotate(0 170 58)\" fill=\"#fff\" fill-opacity=\"0.15\"/><circle cx=\"160\" cy=\"54\" r=\"17\" fill=\"#fff\" fill-opacity=\"0.35\"/><circle cx=\"160\" cy=\"54\" r=\"6\" fill=\"#fff\" fill-opacity=\"0.8\"/><ellipse cx=\"192\" cy=\"40\" rx=\"12\" ry=\"6\" transform=\"rotate(30 192 40)\" fill=\"#fff\" fill-opacity=\"0.5\"/><ellipse cx=\"194\" cy=\"78\" rx=\"13\" ry=\"6\" transform=\"rotate(-20 194 78)\" fill=\"#fff\" fill-opacity=\"0.5\"/><ellipse cx=\"150\" cy=\"86\" rx=\"11\" ry=\"5\" transform=\"rotate(0 150 86)\" fill=\"#fff\" fill-opacity=\"0.5\"/><path d=\"M150 146q0-34 60-40q-4 42-60 40zM150 146q26-18 44-30\" fill=\"#fff\" fill-opacity=\"0.3\"/>", "comp": "<rect x=\"48\" y=\"16\" width=\"144\" height=\"94\" rx=\"8\" fill=\"#fff\" fill-opacity=\"0.12\"/><rect x=\"56\" y=\"24\" width=\"128\" height=\"78\" rx=\"3\"/><path d=\"M92 46L72 63l20 17M148 46l20 17-20 17M132 40l-24 46\" stroke-width=\"4\"/><path d=\"M108 110v14h24v-14M84 126h72\"/><rect x=\"40\" y=\"132\" width=\"130\" height=\"18\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"48\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"48\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"61\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"61\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"74\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"74\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"87\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"87\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"100\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"100\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"113\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"113\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"126\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"126\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"139\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"139\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"152\" y=\"135\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><rect x=\"152\" y=\"143\" width=\"8\" height=\"4\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.7\"/><ellipse cx=\"194\" cy=\"141\" rx=\"13\" ry=\"9\" transform=\"rotate(0 194 141)\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M4 40h20v26h24M4 100h30V84h14M236 34h-22v30h-22M236 112h-26V88h-18\"/><circle cx=\"4\" cy=\"40\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"4\" cy=\"100\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"236\" cy=\"34\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.8\"/><circle cx=\"236\" cy=\"112\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.8\"/>", "ca": "<rect x=\"20\" y=\"22\" width=\"140\" height=\"118\" rx=\"6\" fill=\"#fff\" fill-opacity=\"0.15\"/><rect x=\"160\" y=\"46\" width=\"30\" height=\"94\" rx=\"6\" fill=\"#fff\" fill-opacity=\"0.1\"/><text x=\"90\" y=\"48\" font-size=\"24\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">समाचार</text><path d=\"M30 56h120\"/><rect x=\"30\" y=\"66\" width=\"56\" height=\"40\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M96 70h54\"/><path d=\"M96 82h54\"/><path d=\"M96 94h54\"/><path d=\"M96 104h54\"/><path d=\"M30 118h120\"/><path d=\"M30 130h120\"/><circle cx=\"206\" cy=\"38\" r=\"24\" fill=\"#fff\" fill-opacity=\"0.2\"/><ellipse cx=\"206\" cy=\"38\" rx=\"10\" ry=\"24\" transform=\"rotate(0 206 38)\"/><path d=\"M182 38h48\"/><path d=\"M206 96v48M192 144h28M196 92a14 14 0 0 1 20 0M188 84a26 26 0 0 1 36 0M180 76a38 38 0 0 1 52 0\"/><circle cx=\"206\" cy=\"100\" r=\"5\" fill=\"#fff\" fill-opacity=\"0.9\"/>", "eco": "<path d=\"M4 148H236\"/><rect x=\"20\" y=\"114\" width=\"22\" height=\"34\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.25\"/><rect x=\"52\" y=\"96\" width=\"22\" height=\"52\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.35\"/><rect x=\"84\" y=\"78\" width=\"22\" height=\"70\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.45\"/><rect x=\"116\" y=\"54\" width=\"22\" height=\"94\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.55\"/><path d=\"M14 104L60 76l30 8 52-50M122 32h22v22\" stroke-width=\"4\"/><circle cx=\"184\" cy=\"54\" r=\"34\" fill=\"#fff\" fill-opacity=\"0.2\"/><circle cx=\"184\" cy=\"54\" r=\"26\"/><text x=\"184\" y=\"68\" font-size=\"40\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">₹</text><ellipse cx=\"192\" cy=\"140\" rx=\"28\" ry=\"8\" transform=\"rotate(0 192 140)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"192\" cy=\"129\" rx=\"28\" ry=\"8\" transform=\"rotate(0 192 129)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"192\" cy=\"118\" rx=\"28\" ry=\"8\" transform=\"rotate(0 192 118)\" fill=\"#fff\" fill-opacity=\"0.3\"/><ellipse cx=\"192\" cy=\"107\" rx=\"28\" ry=\"8\" transform=\"rotate(0 192 107)\" fill=\"#fff\" fill-opacity=\"0.3\"/>", "env": "<circle cx=\"196\" cy=\"34\" r=\"18\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M219.0 34.0L228.0 34.0\" stroke-width=\"1.5\"/><path d=\"M216.7 44.0L224.8 47.9\" stroke-width=\"1.5\"/><path d=\"M210.3 52.0L216.0 59.0\" stroke-width=\"1.5\"/><path d=\"M201.1 56.4L203.1 65.2\" stroke-width=\"1.5\"/><path d=\"M190.9 56.4L188.9 65.2\" stroke-width=\"1.5\"/><path d=\"M181.7 52.0L176.0 59.0\" stroke-width=\"1.5\"/><path d=\"M175.3 44.0L167.2 47.9\" stroke-width=\"1.5\"/><path d=\"M173.0 34.0L164.0 34.0\" stroke-width=\"1.5\"/><path d=\"M175.3 24.0L167.2 20.1\" stroke-width=\"1.5\"/><path d=\"M181.7 16.0L176.0 9.0\" stroke-width=\"1.5\"/><path d=\"M190.9 11.6L188.9 2.8\" stroke-width=\"1.5\"/><path d=\"M201.1 11.6L203.1 2.8\" stroke-width=\"1.5\"/><path d=\"M210.3 16.0L216.0 9.0\" stroke-width=\"1.5\"/><path d=\"M216.7 24.0L224.8 20.1\" stroke-width=\"1.5\"/><path d=\"M92 32q4-14 18-10q8-14 22-4q14-2 14 14z\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M4 148H236\"/><path d=\"M54 148V96M54 118l-16-14M54 108l16-14\"/><circle cx=\"54\" cy=\"70\" r=\"34\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"32\" cy=\"88\" r=\"18\" fill=\"#fff\" fill-opacity=\"0.2\"/><circle cx=\"78\" cy=\"86\" r=\"20\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M112 148L134 96l22 52zM118 118l16-38 16 38z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M196 148q-44-18-22-64q40 10 22 64zM196 148q30-6 36-40q-30 0-36 40z\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M196 148q-4-34-16-52\"/><path d=\"M108 44q8-10 14 0q8-10 14 0\"/>", "sst": "<circle cx=\"120\" cy=\"40\" r=\"30\" fill=\"#fff\" fill-opacity=\"0.12\"/><ellipse cx=\"120\" cy=\"40\" rx=\"12\" ry=\"30\" transform=\"rotate(0 120 40)\"/><path d=\"M90 40h60M96 24h48M96 56h48\"/><circle cx=\"30\" cy=\"98\" r=\"8.8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M15.7 133.2q0-22 14.3-22t14.3 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"66\" cy=\"108\" r=\"8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M53 140q0-22 13-22t13 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"120\" cy=\"92\" r=\"12.0\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M100.5 140.0q0-22 19.5-22t19.5 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"174\" cy=\"108\" r=\"8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M161 140q0-22 13-22t13 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"210\" cy=\"98\" r=\"8.8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M195.7 133.2q0-22 14.3-22t14.3 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M30 76Q70 52 90 44M210 76Q170 52 150 44M120 72v8\"/><path d=\"M4 148H236\"/>", "teach": "<rect x=\"12\" y=\"14\" width=\"150\" height=\"88\" rx=\"5\" fill=\"#fff\" fill-opacity=\"0.12\"/><path d=\"M30 102l-10 46M144 102l10 46\"/><text x=\"64\" y=\"48\" font-size=\"22\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">अ आ इ</text><text x=\"58\" y=\"82\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">2+3=5</text><path d=\"M104 66l14-24 14 24zM142 30a12 12 0 1 0 .1 0\"/><circle cx=\"196\" cy=\"58\" r=\"12.8\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M175.2 109.2q0-22 20.8-22t20.8 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M180 92L150 62\" stroke-width=\"4\"/><circle cx=\"56\" cy=\"122\" r=\"6.4\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M45.6 147.6q0-22 10.4-22t10.4 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"100\" cy=\"122\" r=\"6.4\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M89.6 147.6q0-22 10.4-22t10.4 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"144\" cy=\"122\" r=\"6.4\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M133.6 147.6q0-22 10.4-22t10.4 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M186 26l26-10 26 10-26 10zM200 31v10q12 8 24 0V31M236 27v16\" fill=\"#fff\" fill-opacity=\"0.35\"/>", "child": "<circle cx=\"62\" cy=\"56\" r=\"28\" fill=\"#fff\" fill-opacity=\"0.2\"/><circle cx=\"52\" cy=\"52\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.9\"/><circle cx=\"72\" cy=\"52\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.9\"/><path d=\"M50 66q12 12 24 0M62 28q-2-14 12-14\"/><rect x=\"112\" y=\"108\" width=\"34\" height=\"34\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.35\"/><rect x=\"150\" y=\"108\" width=\"34\" height=\"34\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"131\" y=\"72\" width=\"34\" height=\"34\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.25\"/><text x=\"129\" y=\"132\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">क</text><text x=\"167\" y=\"132\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">B</text><text x=\"148\" y=\"96\" font-size=\"20\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">3</text><path d=\"M206 58q-24-14-16-34q10-18 16 2q6-20 16-2q8 20-16 34zM206 58q-10 20 4 34t-4 30\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"62\" cy=\"104\" r=\"10.4\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M45.099999999999994 145.6q0-22 16.900000000000002-22t16.900000000000002 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M130.0 17.0L133.4 25.3L142.4 26.0L135.6 31.8L137.6 40.5L130.0 35.9L122.4 40.5L124.4 31.8L117.6 26.0L126.6 25.3z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M166.0 40.0L168.1 45.1L173.6 45.5L169.4 49.1L170.7 54.5L166.0 51.6L161.3 54.5L162.6 49.1L158.4 45.5L163.9 45.1z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M4 148H236\"/>", "gk": "<circle cx=\"78\" cy=\"66\" r=\"44\" fill=\"#fff\" fill-opacity=\"0.15\"/><ellipse cx=\"78\" cy=\"66\" rx=\"18\" ry=\"44\" transform=\"rotate(0 78 66)\"/><path d=\"M34 66h88M78 22v88M46 36q32 14 64 0M46 96q32-14 64 0\"/><path d=\"M32 96a56 56 0 0 0 92 8M78 122v18M52 146h52\" stroke-width=\"4\"/><path d=\"M160 40h50v24q-2 28-25 30q-23-2-25-30zM160 48h-14q0 24 20 26M210 48h14q0 24-20 26M185 94v24M164 134h42v-16h-42z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M185.0 47.0L188.4 55.3L197.4 56.0L190.6 61.8L192.6 70.5L185.0 65.8L177.4 70.5L179.4 61.8L172.6 56.0L181.6 55.3z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M130.0 10.0L132.6 16.4L139.5 16.9L134.3 21.4L135.9 28.1L130.0 24.5L124.1 28.1L125.7 21.4L120.5 16.9L127.4 16.4z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M222.0 9.0L223.9 13.5L228.7 13.8L225.0 17.0L226.1 21.7L222.0 19.1L217.9 21.7L219.0 17.0L215.3 13.8L220.1 13.5z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M226.0 103.0L228.4 108.7L234.6 109.2L229.9 113.3L231.3 119.3L226.0 116.0L220.7 119.3L222.1 113.3L217.4 109.2L223.6 108.7z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><text x=\"140\" y=\"132\" font-size=\"38\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">?</text>", "life": "<circle cx=\"70\" cy=\"76\" r=\"54\" fill=\"#fff\" fill-opacity=\"0.12\"/><circle cx=\"70\" cy=\"76\" r=\"44\"/><path d=\"M70 32l13 44-13 44-13-44z\" fill=\"#fff\" fill-opacity=\"0.5\"/><circle cx=\"70\" cy=\"76\" r=\"6\" fill=\"#fff\" fill-opacity=\"0.9\"/><text x=\"70\" y=\"28\" font-size=\"12\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">N</text><path d=\"M116.0 76.0L123.0 76.0\" stroke-width=\"1.5\"/><path d=\"M112.5 93.6L119.0 96.3\" stroke-width=\"1.5\"/><path d=\"M102.5 108.5L107.5 113.5\" stroke-width=\"1.5\"/><path d=\"M87.6 118.5L90.3 125.0\" stroke-width=\"1.5\"/><path d=\"M70.0 122.0L70.0 129.0\" stroke-width=\"1.5\"/><path d=\"M52.4 118.5L49.7 125.0\" stroke-width=\"1.5\"/><path d=\"M37.5 108.5L32.5 113.5\" stroke-width=\"1.5\"/><path d=\"M27.5 93.6L21.0 96.3\" stroke-width=\"1.5\"/><path d=\"M24.0 76.0L17.0 76.0\" stroke-width=\"1.5\"/><path d=\"M27.5 58.4L21.0 55.7\" stroke-width=\"1.5\"/><path d=\"M37.5 43.5L32.5 38.5\" stroke-width=\"1.5\"/><path d=\"M52.4 33.5L49.7 27.0\" stroke-width=\"1.5\"/><path d=\"M70.0 30.0L70.0 23.0\" stroke-width=\"1.5\"/><path d=\"M87.6 33.5L90.3 27.0\" stroke-width=\"1.5\"/><path d=\"M102.5 43.5L107.5 38.5\" stroke-width=\"1.5\"/><path d=\"M112.5 58.4L119.0 55.7\" stroke-width=\"1.5\"/><path d=\"M126 146h28v-26h28v-26h28V68h28\" fill=\"#fff\" fill-opacity=\"0.2\" stroke-width=\"4\"/><path d=\"M208 68V36l24 9-24 9\" fill=\"#fff\" fill-opacity=\"0.6\"/><circle cx=\"167\" cy=\"62\" r=\"7.2\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M155.3 90.8q0-22 11.700000000000001-22t11.700000000000001 22z\" fill=\"#fff\" fill-opacity=\"0.25\"/><circle cx=\"150\" cy=\"30\" r=\"18\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M172.0 30.0L179.0 30.0\" stroke-width=\"1.5\"/><path d=\"M165.6 45.6L170.5 50.5\" stroke-width=\"1.5\"/><path d=\"M150.0 52.0L150.0 59.0\" stroke-width=\"1.5\"/><path d=\"M134.4 45.6L129.5 50.5\" stroke-width=\"1.5\"/><path d=\"M128.0 30.0L121.0 30.0\" stroke-width=\"1.5\"/><path d=\"M134.4 14.4L129.5 9.5\" stroke-width=\"1.5\"/><path d=\"M150.0 8.0L150.0 1.0\" stroke-width=\"1.5\"/><path d=\"M165.6 14.4L170.5 9.5\" stroke-width=\"1.5\"/>", "anc": "<circle cx=\"204\" cy=\"30\" r=\"16\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M4 148H236\"/><path d=\"M10 148L62 64l52 84z\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M62 64v84M22 128h80M34 108h56M46 90h32\"/><path d=\"M128 70h46q-6 8-4 14q24 20 10 46q-6 12-20 12h-18q-14 0-20-12q-14-26 10-46q2-6-4-14z\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M120 104q31 12 62 0M122 118l12 10 12-10 12 10 12-10 10 8\"/><path d=\"M196 148v-70h36v70M190 78h48M192 66h44v12h-44z\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M204 78v70M214 78v70M224 78v70\"/><text x=\"54\" y=\"40\" font-size=\"22\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"0.8\" stroke=\"none\" text-anchor=\"middle\">𑀅 𑀓</text>", "med": "<path d=\"M100 30q4-14 18-10q8-14 22-4q14-2 14 14z\" fill=\"#fff\" fill-opacity=\"0.18\"/><path d=\"M4 148H236\"/><rect x=\"66\" y=\"98\" width=\"108\" height=\"50\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.15\"/><path d=\"M90 98Q70 66 96 52Q114 44 120 28Q126 44 144 52Q170 66 150 98z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M120 28V12\"/><circle cx=\"120\" cy=\"10\" r=\"3\" fill=\"#fff\" fill-opacity=\"0.9\"/><path d=\"M104 148v-28q4-16 16-18q12 2 16 18v28z\" fill=\"#fff\" fill-opacity=\"0.4\"/><path d=\"M30 148V52h12v96\"/><path d=\"M27 52q9-20 18 0zM27 82h18M27 116h18\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M198 148V52h12v96\"/><path d=\"M195 52q9-20 18 0zM195 82h18M195 116h18\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M70 98q14-24 28 0M142 98q14-24 28 0\" fill=\"#fff\" fill-opacity=\"0.25\"/><path d=\"M16 34a14 14 0 1 0 14 20a18 18 0 0 1-14-20z\" fill=\"#fff\" fill-opacity=\"0.7\"/>", "mod": "<path d=\"M4 146H236\"/><path d=\"M8 138h224M20 138l-6 12M52 138l-6 12M84 138l-6 12M116 138l-6 12M148 138l-6 12M180 138l-6 12M212 138l-6 12\"/><rect x=\"30\" y=\"76\" width=\"72\" height=\"38\" rx=\"10\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"102\" y=\"52\" width=\"48\" height=\"62\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.25\"/><rect x=\"110\" y=\"62\" width=\"32\" height=\"22\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.4\"/><rect x=\"36\" y=\"48\" width=\"16\" height=\"28\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.35\"/><path d=\"M30 100L14 126h16z\" fill=\"#fff\" fill-opacity=\"0.4\"/><rect x=\"30\" y=\"112\" width=\"124\" height=\"10\" rx=\"2\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"50\" cy=\"126\" r=\"12\"/><circle cx=\"50\" cy=\"126\" r=\"1.92\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M51.9 126.0L62.0 126.0\" stroke-width=\"1.2\"/><path d=\"M51.4 127.4L58.5 134.5\" stroke-width=\"1.2\"/><path d=\"M50.0 127.9L50.0 138.0\" stroke-width=\"1.2\"/><path d=\"M48.6 127.4L41.5 134.5\" stroke-width=\"1.2\"/><path d=\"M48.1 126.0L38.0 126.0\" stroke-width=\"1.2\"/><path d=\"M48.6 124.6L41.5 117.5\" stroke-width=\"1.2\"/><path d=\"M50.0 124.1L50.0 114.0\" stroke-width=\"1.2\"/><path d=\"M51.4 124.6L58.5 117.5\" stroke-width=\"1.2\"/><circle cx=\"82\" cy=\"126\" r=\"12\"/><circle cx=\"82\" cy=\"126\" r=\"1.92\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M83.9 126.0L94.0 126.0\" stroke-width=\"1.2\"/><path d=\"M83.4 127.4L90.5 134.5\" stroke-width=\"1.2\"/><path d=\"M82.0 127.9L82.0 138.0\" stroke-width=\"1.2\"/><path d=\"M80.6 127.4L73.5 134.5\" stroke-width=\"1.2\"/><path d=\"M80.1 126.0L70.0 126.0\" stroke-width=\"1.2\"/><path d=\"M80.6 124.6L73.5 117.5\" stroke-width=\"1.2\"/><path d=\"M82.0 124.1L82.0 114.0\" stroke-width=\"1.2\"/><path d=\"M83.4 124.6L90.5 117.5\" stroke-width=\"1.2\"/><circle cx=\"128\" cy=\"126\" r=\"12\"/><circle cx=\"128\" cy=\"126\" r=\"1.92\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M129.9 126.0L140.0 126.0\" stroke-width=\"1.2\"/><path d=\"M129.4 127.4L136.5 134.5\" stroke-width=\"1.2\"/><path d=\"M128.0 127.9L128.0 138.0\" stroke-width=\"1.2\"/><path d=\"M126.6 127.4L119.5 134.5\" stroke-width=\"1.2\"/><path d=\"M126.1 126.0L116.0 126.0\" stroke-width=\"1.2\"/><path d=\"M126.6 124.6L119.5 117.5\" stroke-width=\"1.2\"/><path d=\"M128.0 124.1L128.0 114.0\" stroke-width=\"1.2\"/><path d=\"M129.4 124.6L136.5 117.5\" stroke-width=\"1.2\"/><rect x=\"160\" y=\"80\" width=\"70\" height=\"42\" rx=\"4\" fill=\"#fff\" fill-opacity=\"0.2\"/><rect x=\"170\" y=\"90\" width=\"18\" height=\"16\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.4\"/><rect x=\"202\" y=\"90\" width=\"18\" height=\"16\" rx=\"1\" fill=\"#fff\" fill-opacity=\"0.4\"/><circle cx=\"176\" cy=\"128\" r=\"8\"/><circle cx=\"176\" cy=\"128\" r=\"1.28\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M177.3 128.0L184.0 128.0\" stroke-width=\"1.2\"/><path d=\"M176.9 128.9L181.7 133.7\" stroke-width=\"1.2\"/><path d=\"M176.0 129.3L176.0 136.0\" stroke-width=\"1.2\"/><path d=\"M175.1 128.9L170.3 133.7\" stroke-width=\"1.2\"/><path d=\"M174.7 128.0L168.0 128.0\" stroke-width=\"1.2\"/><path d=\"M175.1 127.1L170.3 122.3\" stroke-width=\"1.2\"/><path d=\"M176.0 126.7L176.0 120.0\" stroke-width=\"1.2\"/><path d=\"M176.9 127.1L181.7 122.3\" stroke-width=\"1.2\"/><circle cx=\"214\" cy=\"128\" r=\"8\"/><circle cx=\"214\" cy=\"128\" r=\"1.28\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M215.3 128.0L222.0 128.0\" stroke-width=\"1.2\"/><path d=\"M214.9 128.9L219.7 133.7\" stroke-width=\"1.2\"/><path d=\"M214.0 129.3L214.0 136.0\" stroke-width=\"1.2\"/><path d=\"M213.1 128.9L208.3 133.7\" stroke-width=\"1.2\"/><path d=\"M212.7 128.0L206.0 128.0\" stroke-width=\"1.2\"/><path d=\"M213.1 127.1L208.3 122.3\" stroke-width=\"1.2\"/><path d=\"M214.0 126.7L214.0 120.0\" stroke-width=\"1.2\"/><path d=\"M214.9 127.1L219.7 122.3\" stroke-width=\"1.2\"/><path d=\"M150 112h10\"/><circle cx=\"46\" cy=\"34\" r=\"10\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"66\" cy=\"22\" r=\"13\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"92\" cy=\"16\" r=\"9\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"114\" cy=\"12\" r=\"6\" fill=\"#fff\" fill-opacity=\"0.3\"/><circle cx=\"200\" cy=\"36\" r=\"18\" fill=\"#fff\" fill-opacity=\"0.15\"/><circle cx=\"200\" cy=\"36\" r=\"7.2\"/><path d=\"M218.0 36.0L224.0 36.0\" stroke-width=\"5\"/><path d=\"M214.6 46.6L219.4 50.1\" stroke-width=\"5\"/><path d=\"M205.6 53.1L207.4 58.8\" stroke-width=\"5\"/><path d=\"M194.4 53.1L192.6 58.8\" stroke-width=\"5\"/><path d=\"M185.4 46.6L180.6 50.1\" stroke-width=\"5\"/><path d=\"M182.0 36.0L176.0 36.0\" stroke-width=\"5\"/><path d=\"M185.4 25.4L180.6 21.9\" stroke-width=\"5\"/><path d=\"M194.4 18.9L192.6 13.2\" stroke-width=\"5\"/><path d=\"M205.6 18.9L207.4 13.2\" stroke-width=\"5\"/><path d=\"M214.6 25.4L219.4 21.9\" stroke-width=\"5\"/>", "inm": "<path d=\"M30 150V10\"/><circle cx=\"30\" cy=\"8\" r=\"4\" fill=\"#fff\" fill-opacity=\"0.9\"/><path d=\"M30 14q30-10 56 0t56 0v24q-30 10-56 0t-56 0z\" fill=\"#fff\" fill-opacity=\"0.65\"/><path d=\"M30 38q30-10 56 0t56 0v24q-30 10-56 0t-56 0z\" fill=\"#fff\" fill-opacity=\"0.3\"/><path d=\"M30 62q30-10 56 0t56 0v24q-30 10-56 0t-56 0z\" fill=\"#fff\" fill-opacity=\"0.12\"/><circle cx=\"86\" cy=\"50\" r=\"10\"/><circle cx=\"86\" cy=\"50\" r=\"1.6\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M87.6 50.0L96.0 50.0\" stroke-width=\"1.2\"/><path d=\"M87.5 50.4L95.7 52.6\" stroke-width=\"1.2\"/><path d=\"M87.4 50.8L94.7 55.0\" stroke-width=\"1.2\"/><path d=\"M87.1 51.1L93.1 57.1\" stroke-width=\"1.2\"/><path d=\"M86.8 51.4L91.0 58.7\" stroke-width=\"1.2\"/><path d=\"M86.4 51.5L88.6 59.7\" stroke-width=\"1.2\"/><path d=\"M86.0 51.6L86.0 60.0\" stroke-width=\"1.2\"/><path d=\"M85.6 51.5L83.4 59.7\" stroke-width=\"1.2\"/><path d=\"M85.2 51.4L81.0 58.7\" stroke-width=\"1.2\"/><path d=\"M84.9 51.1L78.9 57.1\" stroke-width=\"1.2\"/><path d=\"M84.6 50.8L77.3 55.0\" stroke-width=\"1.2\"/><path d=\"M84.5 50.4L76.3 52.6\" stroke-width=\"1.2\"/><path d=\"M84.4 50.0L76.0 50.0\" stroke-width=\"1.2\"/><path d=\"M84.5 49.6L76.3 47.4\" stroke-width=\"1.2\"/><path d=\"M84.6 49.2L77.3 45.0\" stroke-width=\"1.2\"/><path d=\"M84.9 48.9L78.9 42.9\" stroke-width=\"1.2\"/><path d=\"M85.2 48.6L81.0 41.3\" stroke-width=\"1.2\"/><path d=\"M85.6 48.5L83.4 40.3\" stroke-width=\"1.2\"/><path d=\"M86.0 48.4L86.0 40.0\" stroke-width=\"1.2\"/><path d=\"M86.4 48.5L88.6 40.3\" stroke-width=\"1.2\"/><path d=\"M86.8 48.6L91.0 41.3\" stroke-width=\"1.2\"/><path d=\"M87.1 48.9L93.1 42.9\" stroke-width=\"1.2\"/><path d=\"M87.4 49.2L94.7 45.0\" stroke-width=\"1.2\"/><path d=\"M87.5 49.6L95.7 47.4\" stroke-width=\"1.2\"/><circle cx=\"180\" cy=\"92\" r=\"42\"/><circle cx=\"180\" cy=\"92\" r=\"6.72\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M186.7 92.0L222.0 92.0\" stroke-width=\"1.2\"/><path d=\"M186.2 94.6L218.8 108.1\" stroke-width=\"1.2\"/><path d=\"M184.8 96.8L209.7 121.7\" stroke-width=\"1.2\"/><path d=\"M182.6 98.2L196.1 130.8\" stroke-width=\"1.2\"/><path d=\"M180.0 98.7L180.0 134.0\" stroke-width=\"1.2\"/><path d=\"M177.4 98.2L163.9 130.8\" stroke-width=\"1.2\"/><path d=\"M175.2 96.8L150.3 121.7\" stroke-width=\"1.2\"/><path d=\"M173.8 94.6L141.2 108.1\" stroke-width=\"1.2\"/><path d=\"M173.3 92.0L138.0 92.0\" stroke-width=\"1.2\"/><path d=\"M173.8 89.4L141.2 75.9\" stroke-width=\"1.2\"/><path d=\"M175.2 87.2L150.3 62.3\" stroke-width=\"1.2\"/><path d=\"M177.4 85.8L163.9 53.2\" stroke-width=\"1.2\"/><path d=\"M180.0 85.3L180.0 50.0\" stroke-width=\"1.2\"/><path d=\"M182.6 85.8L196.1 53.2\" stroke-width=\"1.2\"/><path d=\"M184.8 87.2L209.7 62.3\" stroke-width=\"1.2\"/><path d=\"M186.2 89.4L218.8 75.9\" stroke-width=\"1.2\"/><circle cx=\"104\" cy=\"122\" r=\"18\"/><circle cx=\"104\" cy=\"122\" r=\"2.88\" fill=\"#fff\" fill-opacity=\"0.6\"/><path d=\"M106.9 122.0L122.0 122.0\" stroke-width=\"1.2\"/><path d=\"M106.3 123.7L118.6 132.6\" stroke-width=\"1.2\"/><path d=\"M104.9 124.7L109.6 139.1\" stroke-width=\"1.2\"/><path d=\"M103.1 124.7L98.4 139.1\" stroke-width=\"1.2\"/><path d=\"M101.7 123.7L89.4 132.6\" stroke-width=\"1.2\"/><path d=\"M101.1 122.0L86.0 122.0\" stroke-width=\"1.2\"/><path d=\"M101.7 120.3L89.4 111.4\" stroke-width=\"1.2\"/><path d=\"M103.1 119.3L98.4 104.9\" stroke-width=\"1.2\"/><path d=\"M104.9 119.3L109.6 104.9\" stroke-width=\"1.2\"/><path d=\"M106.3 120.3L118.6 111.4\" stroke-width=\"1.2\"/><path d=\"M104 104L180 50M104 140l76-6M50 148h186M180 134v14M104 140v8M122 122l20-10\" stroke-width=\"3\"/><text x=\"194\" y=\"34\" font-size=\"24\" font-family=\"serif\" font-weight=\"bold\" fill=\"#fff\" fill-opacity=\"1\" stroke=\"none\" text-anchor=\"middle\">1947</text>", "old": "<path d=\"M24 44h70l14 16h108v86H24z\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M24 74h192\"/><rect x=\"56\" y=\"24\" width=\"110\" height=\"36\" rx=\"3\" fill=\"#fff\" fill-opacity=\"0.15\"/><path d=\"M68 36h70M68 46h50\"/><path d=\"M72 96q24.0-9 48 0q24.0-9 48 0v34q-24.0-9-48 0q-24.0-9-48 0zM120 96v34\" fill=\"#fff\" fill-opacity=\"0.2\"/>", "custom": "<path d=\"M34 70q43.0-9 86 0q43.0-9 86 0v70q-43.0-9-86 0q-43.0-9-86 0zM120 70v70\" fill=\"#fff\" fill-opacity=\"0.2\"/><path d=\"M52 90h52M52 106h52M52 122h40M136 90h52M136 106h52M136 122h40\"/><path d=\"M120.0 14.0L124.8 25.4L137.1 26.4L127.7 34.5L130.6 46.6L120.0 40.1L109.4 46.6L112.3 34.5L102.9 26.4L115.2 25.4z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M58.0 32.0L60.6 38.4L67.5 38.9L62.3 43.4L63.9 50.1L58.0 46.5L52.1 50.1L53.7 43.4L48.5 38.9L55.4 38.4z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><path d=\"M186.0 34.0L189.2 41.6L197.4 42.3L191.1 47.7L193.1 55.7L186.0 51.4L178.9 55.7L180.9 47.7L174.6 42.3L182.8 41.6z\" fill=\"#fff\" fill-opacity=\"0.8\" stroke-width=\"1\"/><circle cx=\"204\" cy=\"128\" r=\"0\"/><path d=\"M204 148l24-84 10 3-24 84-12 8z\" fill=\"#fff\" fill-opacity=\"0.35\"/>"};
+const HUE={history:22,his:22,anc:34,med:8,mod:262,inm:150,polity:224,pol:224,geo:188,math:242,reason:272,eng:338,hindi:4,sci:162,comp:202,ca:28,phy:228,chem:302,bio:132,eco:44,econ:44,env:104,sst:352,sans:18,teach:256,child:318,gk:208,life:82,pyq:14};
+const ARTKEY={his:'history',pol:'polity',econ:'eco'};
+/* one pin control for every subject card */
+function addPin(t,k,redraw){
+  const on=J('pins',[]).includes(k),pin=el('span','📌','pin'+(on?' on':''));
+  t.dataset.k=k;t.querySelector('.pin')?.remove();
+  pin.tabIndex=0;pin.setAttribute('role','button');pin.setAttribute('aria-label',on?'Unpin':'Pin');pin.setAttribute('aria-pressed',on);
+  pin.onclick=e=>{e.stopPropagation();set('pins',JSON.stringify(on?J('pins',[]).filter(x=>x!==k):[...J('pins',[]),k]));redraw()};
+  pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pin.click()}};
+  t.append(pin);
+}
+const pinFirst=l=>{const p=J('pins',[]);return l.sort((a,b)=>p.includes(b.dataset.k)-p.includes(a.dataset.k))};
 const ART={};
 for(const k in DRAW)ART[k]='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" width="480" height="312"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+DRAW[k]+'</g></svg>');
-function deco(e,k){const p=get('bg'+k);e.classList.toggle('photo',!!p);const u=p||ART[k]||ART.custom;if(u)e.style.setProperty('--art','url("'+u+'")')}
+function deco(e,k){e.style.setProperty('--h',HUE[k]??214);const p=get('bg'+k);e.classList.toggle('photo',!!p);const u=p||ART[k]||ART.custom;if(u)e.style.setProperty('--art','url("'+u+'")')}
 function photoButton(key,hero){
   return document.createTextNode(''); // option removed; photos already set still show
   const lab=el('label','🖼️ Change background photo','btn'),f=el('input');f.type='file';f.accept='image/*';f.hidden=true;lab.append(f);
@@ -402,7 +415,9 @@ async function sharePdf(f){
 }
 function item(name,open,del,extra,rec){
   const d=el('div','','row item'),x=el('button','🗑','del'),o=el('button','','open',open),m=name.match(/^\s*(\d+)[.\s_-]+(.+)$/);
-  o.append(el('span',m?String(+m[1]):'📘','num'),el('span',m?m[2]:name));
+  const num=el('span',m?String(+m[1]):'','num');
+  if(!m)num.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" width="20" height="20"><path d="M5 4h13v16H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h11"/></svg>';
+  o.append(num,el('span',m?m[2]:name));
   x.setAttribute('aria-label','Delete');
   x.onclick=async()=>{if(!x.classList.contains('ask')){x.classList.add('ask');x.textContent='Delete for sure?';return}await del()};
   d.rec=rec;d.append(o,...(extra?[extra]:[]));
@@ -504,7 +519,7 @@ function askSubject(files){
 }
 async function home(){
   view++;chapter=null;const [key,name,icon,hasClass]=subject;document.body.dataset.s=key;$('title').textContent='Padhai Basta';say('');
-  const hero=el('div','','hero '+key),tag=nameTag(key,name);tag.firstChild.prepend(icon+' ');hero.append(tag);deco(hero,key);
+  const hero=el('div','','hero '+key),tag=nameTag(key,name);hero.append(tag);deco(hero,key);
   const top=[el('button',subject[4]||key==='sci'?'Science':'All subjects','plain',subject[4]||key==='sci'?science:shelf),hero];
   if(key!=='old')top.push(photoButton(key,hero));
   if(hasClass){const ch=el('div','','row chips');for(let k=6;k<=10;k++)ch.append(el('button',String(k),k===cls?'on':'',()=>{cls=k;part=null;home()}));ch.append(el('button','Other notes',cls===0?'on':'',()=>{cls=0;part=null;home()}));top.push(ch)}
@@ -534,7 +549,7 @@ async function home(){
   if(key.startsWith('u:')&&!mine.length)top.push(el('button','Delete this empty subject','plain',()=>{S.splice(S.indexOf(subject),1);set('subs',JSON.stringify(J('subs',[]).filter(x=>x[0]!==key)));shelf()}));
   if(key==='history'&&part){const h=HP.find(x=>x[0]===part);top.splice(top.length-2,0,el('button','← '+h[1],'plain',()=>{part=null;home()}));$('top').replaceChildren(...top)}
   const grid=el('div','','grid');
-  if(cards)grid.append(...HP.map(h=>{const b=el('button','','tile '+h[0],()=>{part=h[0];home()});b.append(el('b',h[2]),nameTag(h[0],h[1],' · '+mine.filter(c=>partOf(c,pdfs)===h[0]).length));deco(b,h[0]);return b}));
+  if(cards)grid.append(...pinFirst(HP.map(h=>{const b=el('button','','tile '+h[0],()=>{part=h[0];home()}),n=mine.filter(c=>partOf(c,pdfs)===h[0]).length;b.append(nameTag(h[0],h[1]),el('small',n?n+(n===1?' chapter':' chapters'):'No chapter yet','count plainc'));deco(b,h[0]);addPin(b,'h:'+h[0],home);return b})));
   all.sort(byName);
   $('list').replaceChildren(...(cards?[grid]:[]),...all.map(c=>item(label(c),()=>openCh(c),async()=>{
     await delCh(c);await home();autoSync()},null,{ch:c})));
@@ -1077,12 +1092,10 @@ async function rankTiles(me){
   for(const f of pdfs){let k=sOf.get(f.ch);if(k===undefined)continue;if(S.some(x=>x[0]===k&&x[4]))k='sci';count[k]=(count[k]||0)+1}
   const pins=J('pins',[]),tiles=[...grid.querySelectorAll('.tile[data-k]')];
   for(const t of tiles){
-    const k=t.dataset.k,on=pins.includes(k);
-    t.querySelector('.count')?.remove();t.querySelector('.pin')?.remove();
-    const pin=el('span','📌','pin'+(on?' on':''));pin.tabIndex=0;pin.setAttribute('aria-label',on?'Unpin':'Pin');pin.setAttribute('role','button');pin.setAttribute('aria-pressed',on);
-    pin.onclick=e=>{e.stopPropagation();set('pins',JSON.stringify(on?J('pins',[]).filter(x=>x!==k):[...J('pins',[]),k]));rankTiles(view)};
-    pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pin.click()}};
-    t.append(el('small',String(count[k]||0),'count'),pin);
+    const k=t.dataset.k;
+    t.querySelector('.count')?.remove();
+    t.append(el('small',String(count[k]||0),'count'));
+    addPin(t,k,()=>rankTiles(view));
   }
   const order=S.map(x=>x[0]);
   tiles.sort((a,b)=>{const x=a.dataset.k,y=b.dataset.k;return pins.includes(y)-pins.includes(x)||(count[y]||0)-(count[x]||0)||order.indexOf(x)-order.indexOf(y)});
@@ -1710,6 +1723,15 @@ qzLater(5000);
 #list .hero2 button{background:#fff;color:#0f6b55}
 #list #bq .pal button.on,#list #bq .grow.on{background:var(--main);color:var(--on)}
 #list #bq .wide{margin-top:8px}
+#bqsets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}#top #bqsets button{min-width:0;padding:0 4px!important;white-space:nowrap}
+#bq .acc2{display:flex;gap:10px;align-items:center}#bq .acc2 small{display:block;color:var(--soft)}#bq .acc2>b{font-size:1.15rem}#bq .hc[data-a]{cursor:pointer}#list #bq .hgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}#list #bq .hc .row{display:flex;flex-wrap:wrap;gap:8px}#list #bq .hc .row>button{flex:1 1 130px;min-width:0;height:auto!important;min-height:46px!important;padding:8px 10px!important;white-space:normal;line-height:1.25!important;text-align:center}
+#list #bq .sc-head{display:flex;align-items:center;gap:16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:10px}
+#list #bq .sc-head .ring{flex:none;width:104px;height:104px;margin:0;font-size:1.45rem}#list #bq .sc-head .ring span{width:84px;height:84px;background:var(--card)}
+#list #bq .sc-info{min-width:0;flex:1}#list #bq .sc-info h2{margin:0;font-size:1.15rem}#list #bq .sc-info small{display:block;color:var(--soft);overflow-wrap:anywhere}#list #bq .sc-info .tags{justify-content:flex-start;gap:6px;margin:10px 0 0}#list #bq .sc-info .tags span{padding:3px 10px}
+#list #bq .sc-stats{display:flex;gap:8px;margin-bottom:12px}#list #bq .sc-stats .stat{min-width:0}#list #bq .sc-stats .stat b{display:block;font-size:1.35rem}
+#list #bq .sc-act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#list #bq .sc-act button{width:100%;min-width:0;margin:0;height:auto!important;min-height:48px!important;padding:8px 10px!important;white-space:normal}
+#list #bq .sc-act .sc-next,#list #bq .sc-act .full{grid-column:1/-1}
 </style>
 <script>
 /* NCERT MCQ: GitHub ka basta-quiz.json. Sirf k===true sawal. Purana PDF quiz "My PDFs" tab mein. */
@@ -1853,8 +1875,11 @@ function home(){
       +`<div class="seg">${['NCERT','Bihar','UP'].map(b=>`<button data-a="board" data-v="${b}" class="${b===board?'on':''}">${b}</button>`).join('')}</div>`
     :hero(count(all)+' Qs',kind==='pdf'?'Extracted from PDFs':'Made from theory','<button data-a="old">Manage</button>')
       +`<div class="seg">${[['pdf','Direct MCQ'],['theory','Theory based']].map(x=>`<button data-a="kind" data-v="${x[0]}" class="${kind===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
-  box.innerHTML=tabs()+top+(keys.length?`<h3>Subjects</h3><div class="grid">${keys.map(k=>`<button style="--c1:${tint(k)[0]};--c2:${tint(k)[1]}" class="sub ${count(all.filter(c=>c.s===k))?'':'none'}" ${count(all.filter(c=>c.s===k))?'':'disabled'} data-a="sub" data-v="${esc(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="${(SUBS[k]||SUBS.sst)[1]}"/></svg><b>${esc(nameOf(k))}</b><small>${count(all.filter(c=>c.s===k))?count(all.filter(c=>c.s===k))+' Qs':'Coming soon'}</small></button>`).join('')}</div>`
+  const pins=J('pins',[]);keys.sort((x,y)=>pins.includes('q:'+y)-pins.includes('q:'+x));
+  box.innerHTML=tabs()+top+(keys.length?`<h3>Subjects</h3><div class="grid">${keys.map(k=>{const n=count(all.filter(c=>c.s===k)),art=ART[ARTKEY[k]||k]||ART.custom;
+    return`<button class="sub tile ${n?'':'soon'}" style="--h:${HUE[k]??214};--art:url('${art}')" data-a="sub" data-v="${esc(k)}" aria-disabled="${!n}"><span class="name"><strong>${esc(nameOf(k))}</strong></span><small class="count plainc">${n?n+' Qs':'Coming soon'}</small></button>`}).join('')}</div>`
     :'<div class="dash">No questions here yet.</div>');
+  box.querySelectorAll('.tile.sub').forEach(t=>addPin(t,'q:'+t.dataset.v,home));
 }
 const shown=()=>chapters().filter(c=>c.s===sub&&(tab==='pdf'||cls==='All'||c.cls==cls));
 function list(){
@@ -1864,19 +1889,66 @@ function list(){
     return`<button class="ln" data-a="open" data-v="${esc(c.key)}"><i class="no">${c.name.match(/\d+/)?.[0]||i+1}</i><span class="grow"><b>${esc(c.name.replace(/^अध्याय\s*\d+\s*[–:-]\s*/,''))}</b><small>${[sets>1?sets+' tests':'',bestTag(c.key)].filter(Boolean).join(' · ')}</small></span><small class="qn">${c.qs.length} Qs</small><span class="rg" style="--p:${pc}%"><i>${pc}%</i></span></button>`}).join('')}</div>`).join('')||'<div class="dash">No chapter found.</div>';
 }
 /* ---- dashboard: har test ka record ---- */
-const wrongAll=()=>[...new Map(read('bq:h',[]).flatMap(h=>h.qs).filter(q=>P[q.id]===0).map(q=>[q.id,q])).values()];
+const isRev=x=>x.src==='Mock'||x.src==='Revision';
+/* history; purani entries mein re-attempt ka nishan yahin lagta hai: same test dobara = re-attempt */
+const hist=()=>{const h=read('bq:h',[]);for(const x of h)if(x.re===undefined)x.re=!isRev(x)&&h.some(y=>y.key===x.key&&y.t<x.t)?1:0;return h};
+/* jagah kam pade to purane re-attempt pehle hatein, normal test ka record bacha rahe */
+const trim=(h,max=60)=>{h.sort((a,b)=>b.t-a.t);while(h.length>max){let i=h.length-1;while(i>0&&!h[i].re)i--;h.splice(i||h.length-1,1)}return h};
+const saveH=h=>{trim(h);while(!save('bq:h',h)&&h.length>1)trim(h,h.length-1)};
+/* har sawal ka sabse naya haal: 1 sahi, 0 galat, -1 skip */
+const latest=(h,skips=true)=>{const m=new Map();for(const x of [...h].sort((a,b)=>a.t-b.t))x.qs.forEach((q,n)=>{const a=x.ans[n],r=a>=0?(a===q.a?1:0):-1;if(r>=0||skips||!m.has(q.id))m.set(q.id,{q,r})});return[...m.values()]};
+/* subject ke sawal ka haal poori history se: kahin bhi (Mock, Daily, upar wala button) sahi kiya to gina jaye */
+const scope=(l,skips=true)=>{const ids=new Set(l.flatMap(x=>x.qs.map(q=>q.id)));return latest(hist(),skips).filter(v=>ids.has(v.q.id))};
+const pending=h=>scope(h).filter(v=>v.r!==1).map(v=>v.q);
+const wrongAll=()=>pending(hist());
+let dtab='test';
+const dtabs=()=>`<div class="seg" style="margin-bottom:12px">${[['test','Test progress'],['read','Reading progress']].map(x=>`<button data-a="dtab" data-v="${x[0]}" class="${dtab===x[0]?'on':''}" aria-pressed="${dtab===x[0]}">${x[1]}</button>`).join('')}</div>`;
+let dsub='',rtab='normal';
+const group=x=>x.src==='Full'?'Full tests':x.sk?nameOf(x.sk):isRev(x)?'Mock and revision':'Other';
+const total=(l,k)=>l.reduce((n,x)=>n+x[k],0);
+const pct=(c,n)=>n?Math.round(c/n*100):0;
+const legend=(c,w,sk)=>`<div class="leg">${[['Correct',c,'ok'],['Wrong',w,'no'],['Skipped',sk,'sk']].map(x=>`<span class="${x[2]}"><b>${x[1]}</b>${x[0]}</span>`).join('')}</div>`;
+const meter=(c,w,sk)=>`<div class="meter"><i class="ok" style="flex:${c}"></i><i class="no" style="flex:${w}"></i><i class="sk" style="flex:${sk}"></i></div>`;
+function summary(h){
+  const first=h.filter(x=>!x.re),again=h.length-first.length,c=total(first,'c'),w=total(first,'w'),N=total(first,'n'),now=scope(h),n=r=>now.filter(v=>v.r===r).length;
+  return`<div class="sum"><span class="rg" style="--p:${pct(c,N)}%"><i>${pct(c,N)}%</i></span><div><b>Score</b><small>Normal: ${first.length} ${first.length===1?'test':'tests'}</small></div>${legend(c,w,total(first,'s'))}</div>`
+  +(again?`<div class="dash acc2"><span class="grow"><b>After re-attempt</b><small>${again} re-${again===1?'attempt':'attempts'} · ${n(1)} correct, ${n(0)} wrong, ${n(-1)} skipped</small></span><b>${pct(n(1),now.length)}%</b></div>`:'');
+}
+function rec(x,i){
+  const at=new Date(x.t),p=x.pct??Math.round(x.c/x.n*100);
+  return`<div class="hc"><div class="hh"><div class="day"><b>${at.getDate()}</b>${at.toLocaleDateString('en-IN',{month:'short'})}</div><div class="grow"><strong>${esc(x.name)}</strong><small>${x.src} · ${x.n} questions · ${at.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</small></div><em class="${p>=60?'ok':'no'}">${p}%</em></div>
+  ${meter(x.c,x.w,x.s)}${legend(x.c,x.w,x.s)}
+  <div class="row"><button class="plain grow" data-a="again" data-v="${i}">Re-attempt</button>${x.w+x.s?`<button class="plain grow" data-a="bad" data-v="${i}">Wrong + skipped (${x.w+x.s})</button>`:''}</div></div>`;
+}
+function subCard(name,l){
+  const first=l.filter(x=>!x.re),c=total(first,'c'),w=total(first,'w'),sk=total(first,'s'),left=pending(l).length,v=esc(name);
+  return`<div class="hc" data-a="dsub" data-v="${v}"><div class="hh"><div class="grow"><strong>${v}</strong><small>${first.length} ${first.length===1?'test':'tests'} · ${total(first,'n')} questions${l.length>first.length?' · '+(l.length-first.length)+' re-attempt'+(l.length-first.length>1?'s':''):''}</small></div><em class="${pct(c,total(first,'n'))>=60?'ok':'no'}">${pct(c,total(first,'n'))}%</em></div>
+  ${meter(c,w,sk)}${legend(c,w,sk)}
+  <div class="row"><button class="plain grow" data-a="subagain" data-v="${v}">Re-attempt</button>${left?`<button class="plain grow" data-a="subbad" data-v="${v}">Wrong + skipped (${left})</button>`:''}</div>
+  <div class="row"><button class="pri grow" data-a="dsub" data-v="${v}">Chapter-wise record</button></div></div>`;
+}
+/* poore subject ke sawal ek saath */
+function subRun(name,onlyLeft){
+  const l=hist().filter(x=>group(x)===name),qs=onlyLeft?pending(l):latest(l).map(v=>v.q);if(!qs.length)return;
+  begin({key:'sub:'+name,src:'Revision',name:name+(onlyLeft?' · wrong + skipped':' · re-attempt'),s:l.find(x=>x.sk)?.sk,re:1,qs},qs);
+}
 function dash(){
-  const h=read('bq:h',[]),sum=k=>h.reduce((n,x)=>n+x[k],0),c=sum('c'),w=sum('w'),bad=wrongAll().length;
-  const pc=c+w?Math.round(c/(c+w)*100):0;
-  box.innerHTML=`<div class="sum"><span class="rg" style="--p:${pc}%"><i>${pc}%</i></span><div><b>Accuracy</b><small>${h.length} ${h.length===1?'test':'tests'} taken</small></div>
-  <div class="leg">${[['Correct',c,'ok'],['Wrong',w,'no'],['Skipped',sum('s'),'sk']].map(x=>`<span class="${x[2]}"><b>${x[1]}</b>${x[0]}</span>`).join('')}</div></div>
-  <div class="dg"><button class="pri" data-a="wrongs" ${bad?'':'disabled'}>${ic('x')}Wrong answers (${bad})</button><button class="pri" data-a="daily">${ic('cal')}Daily 10</button><button class="plain" data-a="mock">${ic('clock')}Mock test</button><button class="plain" data-a="reports">${ic('flag')}Reported (${Object.keys(X).length})</button></div>
+  const h=hist(),mine=h.filter(x=>group(x)===dsub);
+  if(dsub&&dtab==='test'&&mine.length){
+    const shownList=mine.filter(x=>!!x.re===(rtab==='re')).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})||b.t-a.t);
+    box.innerHTML=`<div class="row"><button class="plain" data-a="dback" aria-label="Back">←</button><b class="grow">${esc(dsub)}</b></div>${summary(mine)}
+    <div class="seg" style="margin-bottom:12px">${[['normal','Normal test'],['re','Re-attempt']].map(x=>`<button data-a="rtab" data-v="${x[0]}" class="${rtab===x[0]?'on':''}" aria-pressed="${rtab===x[0]}">${x[1]}</button>`).join('')}</div>
+    <div class="hgrid">${shownList.map(x=>rec(x,h.indexOf(x))).join('')||`<div class="dash">${rtab==='re'?'No re-attempt yet.':'No normal test record here.'}</div>`}</div>`;
+    return;
+  }
+  dsub='';
+  if(dtab==='read'){box.innerHTML=dtabs()+'<div id="bqrp"></div>';stats(box.querySelector('#bqrp'));return}
+  const bad=wrongAll().length,by=new Map();
+  for(const x of h){const k=group(x);if(!by.has(k))by.set(k,[]);by.get(k).push(x)}
+  box.innerHTML=dtabs()+summary(h)+`
+  <div class="dg"><button class="pri" data-a="wrongs" ${bad?'':'disabled'}>${ic('x')}Wrong + skipped (${bad})</button><button class="pri" data-a="daily">${ic('cal')}Daily 10</button><button class="plain" data-a="mock">${ic('clock')}Mock test</button><button class="plain" data-a="reports">${ic('flag')}Reported (${Object.keys(X).length})</button></div>
   ${weak(h)}${due().length?`<button class="wide pri" data-a="revise">Revise today (${due().length})</button>`:''}<button class="wide plain" data-a="oldhist">Old PDF quiz attempts</button><h3>Test history</h3>`
-  +'<div class="hgrid">'+(h.map((x,i)=>{const at=new Date(x.t),p=x.pct??Math.round(x.c/x.n*100);return`<div class="hc"><div class="hh"><div class="day"><b>${at.getDate()}</b>${at.toLocaleDateString('en-IN',{month:'short'})}</div><div class="grow"><strong>${esc(x.name)}</strong><small>${x.src} · ${x.n} questions · ${at.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</small></div><em class="${p>=60?'ok':'no'}">${p}%</em></div>
-  <div class="meter"><i class="ok" style="flex:${x.c}"></i><i class="no" style="flex:${x.w}"></i><i class="sk" style="flex:${x.s}"></i></div>
-  <div class="leg"><span class="ok"><b>${x.c}</b>Correct</span><span class="no"><b>${x.w}</b>Wrong</span><span class="sk"><b>${x.s}</b>Skipped</span></div>
-  <div class="row"><button class="plain grow" data-a="again" data-v="${i}">Re-attempt</button>${x.w?`<button class="plain grow" data-a="bad" data-v="${i}">Practise ${x.w} wrong</button>`:''}</div></div>`}).join('')||'<div class="dash">Finish a quiz and it will appear here.</div>')+'</div>'+'<h3>Reading progress</h3><div id="bqrp"></div>';
-  stats(box.querySelector('#bqrp'));
+  +'<div class="hgrid">'+([...by].map(([k,l])=>subCard(k,l)).join('')||'<div class="dash">Finish a quiz and it will appear here.</div>')+'</div>';
 }
 function sheet(html){closeSheet();box.insertAdjacentHTML('beforeend',`<div class="shade" data-a="close"><div class="sheet">${html}</div></div>`)}
 const closeSheet=()=>box.querySelector('.shade')?.remove();
@@ -1929,12 +2001,14 @@ function result(){
   delete R[Z.ch.key];save('bq:r',R);
   localStorage.removeItem('bq:last');
   if(Z.mock){qs.forEach((q,n)=>{if(ans[n]>=0)P[q.id]=ans[n]===q.a?1:0});save('bq:p',P);Z.mock=0}
-  if(!Z.saved){Z.saved=1;save('bq:h',[{t:Date.now(),src:Z.ch.src,key:Z.ch.key,name:Z.ch.name,sk:Z.ch.s,cls:Z.ch.cls,c,w,s:qs.length-c-w,n:qs.length,qs,ans,pct},...read('bq:h',[])].slice(0,40))}
-  box.innerHTML=`<div class="qz-end"><h2>Score Card</h2><small>${esc(Z.ch.name)}</small><div class="ring" style="background:conic-gradient(var(--main) ${pct}%,var(--line) 0)"><span>${pct}%</span></div>
-  <div class="tags"><span>Score <b>${+sc.toFixed(2)} / ${qs.length}</b></span>${neg?'<span>Negative <b>−1/3</b></span>':''}${BEST[Z.ch.key]!=null?'<span>Best <b>'+BEST[Z.ch.key]+'%</b></span>':''}</div>
-  <div class="row">${[['Correct',c,'g'],['Wrong',w,'r'],['Skipped',qs.length-c-w,'y']].map(x=>`<div class="stat ${x[2]}"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
-  ${table()}
-  ${[['review','Review Wrong Answers',w],['retake','Retake Chapter',1],['nextch','Next Chapter →',nextCh()]].map(x=>`<button class="${x[0]==='nextch'?'':'plain'}" data-a="${x[0]}" style="width:100%;margin:5px 0" ${x[2]?'':'disabled'}>${x[1]}</button>`).join('')}<button class="plain" data-a="home" style="width:100%">Back to list</button></div>`;
+  if(!Z.saved){Z.saved=1;if(Z.ch.daily)setDone(Z.ch);const old=hist();saveH([{re:Z.ch.re||(!isRev(Z.ch)&&old.some(x=>x.key===Z.ch.key))?1:0,t:Date.now(),src:Z.ch.src,key:Z.ch.key,name:Z.ch.name,sk:Z.ch.s,cls:Z.ch.cls,c,w,s:qs.length-c-w,n:qs.length,qs,ans,pct},...old])}
+  const left=qs.length-c,many=bySub(qs).size>1,nx=nextCh();
+  const act=[left&&['review','Wrong + skipped ('+left+')'],['retake','Retake test'],!many&&['sec','View answers'],['home','Back to list']].filter(Boolean);
+  box.innerHTML=`<div class="qz-end sc"><div class="sc-head"><div class="ring" style="background:conic-gradient(var(--main) ${pct}%,var(--line) 0)"><span>${pct}%</span></div><div class="sc-info"><h2>Score Card</h2><small>${esc(Z.ch.name)}</small>
+  <div class="tags"><span>Score <b>${+sc.toFixed(2)} / ${qs.length}</b></span>${neg?'<span>Negative <b>−1/3</b></span>':''}${BEST[Z.ch.key]!=null?'<span>Best <b>'+BEST[Z.ch.key]+'%</b></span>':''}</div></div></div>
+  <div class="sc-stats">${[['Correct',c,'g'],['Wrong',w,'r'],['Skipped',qs.length-c-w,'y']].map(x=>`<div class="stat ${x[2]}"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
+  ${many?table():''}
+  <div class="sc-act">${nx?'<button class="sc-next" data-a="nextch">Next Chapter →</button>':''}${act.map((x,n)=>`<button class="plain${act.length%2&&n===act.length-1?' full':''}" data-a="${x[0]}"${x[0]==='sec'?' data-v=""':''}>${x[1]}</button>`).join('')}</div></div>`;
   scrollTo(0,0);backup();
 }
 const nextCh=()=>{const l=chapters(Z.ch.src).filter(c=>c.s===Z.ch.s&&c.cls===Z.ch.cls);return l[l.findIndex(c=>c.key===Z.ch.key)+1]};
@@ -1946,8 +2020,13 @@ box.onclick=e=>{
   else if(a==='old'){inOld=true;quizHome()}
   else if(a==='sync')sync();
   else if(a==='board'){board=v;sub='';home()}
-  else if(a==='sub'){sub=v;cls='All';find='';home();scrollTo(0,0)}
+  else if(a==='sub'){if(el.getAttribute('aria-disabled')==='true')return;sub=v;cls='All';find='';home();scrollTo(0,0)}
   else if(a==='back'){sub='';home()}
+  else if(a==='dtab'){dtab=v;dsub='';home()}
+  else if(a==='dsub'){dsub=v;rtab='normal';home();scrollTo(0,0)}
+  else if(a==='dback'){dsub='';home()}
+  else if(a==='rtab'){rtab=v;home()}
+  else if(a==='subagain'||a==='subbad')subRun(v,a==='subbad');
   else if(a==='tab'){tab=v;sub='';find='';home()}
   else if(a==='kind'){kind=v;home()}
   else if(a==='mix'){mix=!mix;quick()}
@@ -1964,7 +2043,7 @@ box.onclick=e=>{
   else if(a==='mn'){mn=+v;box.querySelectorAll('[data-a="mn"]').forEach(b=>b.classList.toggle('on',b===el))}
   else if(a==='mgo'){const qs=every().filter(c=>picked.has(c.key)).flatMap(c=>c.qs).sort(()=>Math.random()-.5).slice(0,mn);if(!qs.length)return;begin({key:'mock',src:'Mock',name:'Mock test',qs},qs);Z.mock=1;Z.end=Date.now()+qs.length*40000;quiz();clearInterval(tick);tick=setInterval(()=>{if(!Z?.mock||!box.isConnected)return clearInterval(tick);const t=box.querySelector('#bqt');if(t)t.textContent=left();if(Date.now()>=Z.end)result()},1000)}
   else if(a==='wrongs')begin({key:'wrongs',src:'Revision',name:'Wrong answers',qs:wrongAll()},wrongAll());
-  else if(a==='again'||a==='bad'){const x=read('bq:h',[])[+v],qs=a==='bad'?x.qs.filter((q,n)=>x.ans[n]>=0&&x.ans[n]!==q.a):x.qs;begin({key:x.key,src:x.src,name:x.name,s:x.sk,cls:x.cls,qs},qs)}
+  else if(a==='again'||a==='bad'){const x=read('bq:h',[])[+v],qs=a==='bad'?x.qs.filter((q,n)=>x.ans[n]!==q.a):x.qs;begin({key:x.key,src:x.src,name:x.name,s:x.sk,cls:x.cls,re:1,qs},qs)}
   else if(a==='cls'){cls=v;home()}
   else if(a==='open'){pick=shown().find(c=>c.key===v);mode='all';setNo=0;from=null;quick()}
   else if(a==='link'){linkB=v;linkSheet()}
@@ -1991,7 +2070,7 @@ box.onclick=e=>{
   else if(a==='next')go(Z.i+1);
   else if(a==='skip'){if(!(Z.i in Z.ans))Z.ans[Z.i]=-1;go(Z.i+1)}
   else if(a==='home'){if(from){box.remove();openCh(from)}else home()}
-  else if(a==='review')begin(Z.ch,Z.qs.filter((q,n)=>Z.ans[n]>=0&&Z.ans[n]!==q.a));
+  else if(a==='review')begin({...Z.ch,re:1},Z.qs.filter((q,n)=>Z.ans[n]!==q.a));
   else if(a==='retake')begin(Z.ch,Z.ch.qs);
   else if(a==='nextch'){const c=nextCh();begin(c,c.qs)}
 };
@@ -2012,24 +2091,88 @@ function daily(){
   begin({key:'daily',src:'Revision',name:'Daily revision',qs},qs);
 }
 function weak(h){
-  const m={};for(const x of h){const r=m[x.name]||(m[x.name]=[0,0]);r[0]+=x.w;r[1]+=x.c+x.w}
-  const l=Object.entries(m).filter(x=>x[1][0]).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]).slice(0,3);
-  return l.length?'<h3>Weak chapters</h3>'+l.map(x=>`<div class="dash"><strong>${esc(x[0])}</strong><div class="meter"><i class="no" style="flex:${x[1][0]}"></i><i class="ok" style="flex:${x[1][1]-x[1][0]}"></i></div><span class="nums"><i class="bad">${x[1][0]} wrong</i><i>of ${x[1][1]} tried</i></span></div>`).join(''):'';
+  const m=new Map();for(const x of h){if(x.re||isRev(x)||x.src==='Daily set')continue;if(!m.has(x.name))m.set(x.name,[]);m.get(x.name).push(x)}
+  const l=[...m].map(([k,v])=>{const q=scope(v);return[k,q.filter(y=>y.r!==1).length,q.length]}).filter(x=>x[1]).sort((a,b)=>b[1]/b[2]-a[1]/a[2]).slice(0,3);
+  return l.length?'<h3>Weak chapters</h3>'+l.map(x=>`<div class="dash"><strong>${esc(x[0])}</strong><div class="meter"><i class="no" style="flex:${x[1]}"></i><i class="ok" style="flex:${x[2]-x[1]}"></i></div><span class="nums"><i class="bad">${x[1]} wrong + skipped</i><i>of ${x[2]} questions</i></span></div>`).join(''):'';
 }
 /* ---- cloud backup: PDF quiz wale Drive sync ke saath (board='_bk' se chhupa rehta hai) ---- */
 async function backup(){try{await qzPut({id:'bq-backup',n:'',s:'',ch:'',board:'_bk',full:false,done:true,skip:0,q:[],data:{p:P,b:B,x:X,h:read('bq:h',[])}});qzSync()?.catch(()=>{})}catch(e){}}
 async function restore(){try{const d=(await qzGet('bq-backup'))?.data;if(!d)return;
   for(const[t,src,k]of[[P,d.p,'bq:p'],[X,d.x,'bq:x'],[B,localStorage.getItem('bq:b')?{}:d.b,'bq:b']]){for(const i in src)if(!(i in t))t[i]=src[i];save(k,t)}
-  save('bq:h',[...new Map([...d.h,...read('bq:h',[])].map(x=>[x.t,x])).values()].sort((a,b)=>b.t-a.t).slice(0,40))}catch(e){}}
+  saveH([...new Map([...d.h,...read('bq:h',[])].map(x=>[x.t,x])).values()])}catch(e){}}
 /* ---- phone ka back button ---- */
-const deep=()=>box.isConnected&&(Z||sub||box.querySelector('.shade'));
+const deep=()=>box.isConnected&&(Z||sub||(tab==='dash'&&dsub)||box.querySelector('.shade'));
 const guard=()=>{if(deep()&&!history.state?.bq)history.pushState({bq:1},'')};
 document.addEventListener('click',()=>setTimeout(guard));
-addEventListener('popstate',()=>{if(!deep())return;if(box.querySelector('.shade'))closeSheet();else if(Z)home();else{sub='';home()}guard()});
+addEventListener('popstate',()=>{if(!deep())return;if(box.querySelector('.shade'))closeSheet();else if(Z)home();else{sub='';dsub='';home()}guard()});
 /* ---- Home, Exam, Important par bhi wahi header card ---- */
 const card=(title,line)=>{const d=el('div','','hero2');d.innerHTML=`<div><strong>${title}</strong><small>${line}</small></div>`;return d};
 const due=()=>{const seen=new Set(),out=[];read('bq:h',[]).forEach((x,i)=>{if(seen.has(x.key)||x.src==='Mock'||x.src==='Revision')return;seen.add(x.key);if(x.pct<60&&Date.now()-x.t>=3*864e5)out.push({x,i})});return out};
 window.testSelf=async c=>{await openCh(c);box.scrollIntoView({behavior:'smooth'})};
+/* ---- Full Test ke niche: History / Polity / Current ke 30-30 sawal ---- */
+const SETS=[['his','History'],['pol','Polity'],['ca','Current']];
+const GANDHI=/गांधी|गाँधी|सत्याग्रह|असहयोग|सविनय अवज्ञा|भारत छोड़ो|स्वतंत्रता (सेनानी|संग्राम|आंदोलन)|क्रांतिकारी|भगत सिंह|सुभाष|चंपारण|दांडी|gandhi|freedom (fighter|struggle|movement)/i;
+const OLDHIS=/प्राचीन|मध्यकाल|ancient|medieval/i,MODERN=/आधुनिक|modern/i;
+const MON=['january|जनवरी','february|फरवरी|फ़रवरी','march|मार्च','april|अप्रैल','may|मई','june|जून','july|जुलाई','august|अगस्त','september|सितंबर|सितम्बर','october|अक्टूबर|अक्तूबर','november|नवंबर|नवम्बर','december|दिसंबर|दिसम्बर'];
+/* naam se tareekh: "July 2026", "जुलाई 2026", "2026-07-15", "15-07-2026" */
+function when(t){
+  let best=0,m;const put=(y,mo,d=1)=>{if(mo>=1&&mo<=12)best=Math.max(best,y*10000+mo*100+d)};
+  for(const x of t.matchAll(/(20\d\d)[-_./](\d{1,2})(?:[-_./](\d{1,2}))?(?!\d)/g))put(+x[1],+x[2],+x[3]||1);
+  for(const x of t.matchAll(/(?<!\d)(\d{1,2})[-_./](\d{1,2})[-_./](20\d\d)/g))put(+x[3],+x[2],+x[1]);
+  MON.forEach((n,i)=>{const re=new RegExp('(?:(\\d{1,2})(?:st|nd|rd|th)?[\\s_-]*)?(?:'+n+'|'+(/^[a-z]/.test(n)?n.slice(0,3)+'(?![a-z])':n)+")[\\s_,'’.-]*(20\\d\\d)",'gi');while(m=re.exec(t))put(+m[2],i+1,+m[1]||1)});
+  return best;
+}
+function setPool(k){
+  const seen=new Set(),out=[],add=(q,tag,sub,d=0)=>{const h=hash(q.t+q.o.join('|'));if(seen.has(h))return;seen.add(h);out.push({q:{id:q.id,t:q.t,o:q.o,a:q.a,e:q.e,sub},tag,d,h})};
+  const keep=board;
+  for(const b of ['NCERT','Bihar','UP']){board=b;for(const c of chapters('NCERT')){
+    if(k==='his'){const world=b==='NCERT'&&(c.cls===9||c.cls===10)&&c.s==='his',bihar=b==='Bihar'&&c.s==='his';
+      for(const q of c.qs){if(world)add(q,'world','History');else if(bihar)add(q,'bihar','History');else if(['his','sst','gk'].includes(c.s)&&GANDHI.test(q.t))add(q,'gandhi','History')}}
+    else if(k==='pol'&&b==='NCERT'&&c.cls>=8&&c.cls<=10&&c.s==='pol')c.qs.forEach(q=>add(q,'pol','Polity'));
+    else if(k==='ca'&&(c.s==='ca'||isCA(c.name)))c.qs.forEach(q=>add(q,'ca','Current Affairs',when(c.name)));
+  }}
+  board=keep;
+  if(k!=='pol')for(const r of[...pdf,...(k==='ca'?data:[])]){
+    if(r.id==='demo10')continue;
+    for(const x of r.q||[]){
+      if(!x.o?.[x.a]||x.ai===-1||(r.board&&x.k!==true))continue;
+      const q={...x,id:(r.board?r.id:'p')+':'+hash(x.t+x.o.join('|'))},name=[x.c,r.ch,r.n].filter(Boolean).join(' ');
+      const sk=subKey((r.full||!r.s||r.s==='pyq'?x.s:r.s)||x.s||'gk');
+      if(k==='ca'){if(sk==='ca'||x.s==='ca'||isCA(name))add(q,'ca','Current Affairs',when(name))}
+      else if(sk==='his'||sk==='history'){if(GANDHI.test(x.t))add(q,'gandhi','History');else if(MODERN.test(name)||!OLDHIS.test(name))add(q,'modern','History')}
+      else if(sk==='gk'&&GANDHI.test(x.t))add(q,'gandhi','History');
+    }
+  }
+  return out;
+}
+const mixUp=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 30 sawal chuno: pehle wo jo abhi tak nahi aaye; history mein chaaron hisson se barabar */
+function choose(k,pool,used){
+  let fresh=pool.filter(x=>!used.has(x.h));
+  /* naye 30 se kam bache: pehle bache hue sab, phir purane se poore karo */
+  if(fresh.length<Math.min(30,pool.length)){used.clear();const got=new Set(fresh);return mixUp([...fresh,...choose(k,pool.filter(x=>!got.has(x)),new Set()).slice(0,30-fresh.length)])}
+  if(k==='ca'){const rank=x=>x.d>=20260701?2:x.d?0:1;return mixUp([...fresh]).sort((a,b)=>rank(b)-rank(a)||(rank(a)===2?0:b.d-a.d)).slice(0,30)}
+  const groups=[...new Set(fresh.map(x=>x.tag))].map(t=>mixUp(fresh.filter(x=>x.tag===t))),out=[];
+  while(out.length<30&&groups.some(g=>g.length))for(const g of mixUp(groups))if(g.length&&out.length<30)out.push(g.pop());
+  return out;
+}
+async function openSet(k,title,btn){
+  btn.disabled=true;btn.textContent='Loading…';
+  await load();if(!data.length)await sync();
+  const all=read('bq:set',{}),st=all[k]||(all[k]={used:[]}),pool=setPool(k),used=new Set(st.used),byH=new Map(pool.map(x=>[x.h,x]));
+  /* jab tak test poora na ho, wahi 30 sawal rahenge */
+  let pick30=(st.cur||[]).map(h=>byH.get(h)).filter(Boolean);
+  if(!pick30.length||pick30.length!==st.cur.length){pick30=choose(k,pool,used);st.cur=pick30.map(x=>x.h);st.key='set:'+k+':'+Date.now();st.used=[...used]}
+  btn.disabled=false;btn.textContent=title+' 30';
+  if(!pick30.length){delete st.cur;save('bq:set',all);btn.textContent='No questions';setTimeout(()=>btn.textContent=title+' 30',2000);return}
+  save('bq:set',all);
+  const qs=pick30.map(x=>x.q),ch={key:st.key,src:'Daily set',name:title+' · '+qs.length+' questions',s:k,daily:k,qs},r=R[ch.key];
+  tab='ncert';sub='';inOld=false;Z=null;screen('Quiz');$('list').append(box);
+  begin(ch,qs,r?.ans||{},r?Math.min(r.i,qs.length-1):0);
+}
+/* test poora hua: ye sawal 'aa chuke', agli baar naye */
+function setDone(ch){const all=read('bq:set',{}),st=all[ch.daily];if(!st||st.key!==ch.key)return;st.used=[...new Set([...st.used,...st.cur])].slice(-3000);delete st.cur;save('bq:set',all)}
+function setRow(){const row=el('div','','');row.id='bqsets';row.append(...SETS.map(([k,t])=>{const b=el('button',t+' 30','plain',()=>openSet(k,t,b));return b}));return row}
 async function today(){
   await load();if(!data.length)sync();if($('title').textContent!=='Padhai Basta'||$('bqtoday'))return;
   const d=el('div','','xboard');d.id='bqtoday';
@@ -2037,7 +2180,7 @@ async function today(){
   d.innerHTML=up.length?up.map(x=>`<button class="xm"><b>${x.left||'Today'}</b><span>${x.left?(x.left===1?'day left':'days left'):'exam day'}${x.guess?' (estimate)':''}</span><strong>${esc(x.n)}</strong><small>${x.at.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></button>`).join(''):'<button class="xm"><strong>No upcoming exam</strong><small>Tap to add your exam date</small></button>';
   d.onclick=()=>exams();$('top').prepend(d);
   const n=fulls().length,fc=el('button','','fullcard',()=>{tab='full';sub='';inOld=false;screen('Quiz');$('list').append(box);home()});
-  fc.innerHTML=`<b>Full Tests</b><small>${n?n+' ready · PYQ and full papers':'PYQ and 70+ question PDFs'}</small>`;d.after(fc);
+  fc.innerHTML=`<b>Full Tests</b><small>${n?n+' ready · PYQ and full papers':'PYQ and 70+ question PDFs'}</small>`;d.after(fc);fc.after(setRow());
 }
 const oldShelf=shelf;shelf=function(){const r=oldShelf.apply(this,arguments);today();return r};today();
 /* PDF chapter page: usi class/subject/chapter ke test */
@@ -2112,6 +2255,58 @@ let ptab='pdf',pcls=0,psub='';
 const clsOf=c=>+(c.c||c.name.match(/class\s*(\d+)/i)?.[1]||0);
 const rawChapters=chapters;
 chapters=function(src=tab==='pdf'?'PDF':'NCERT'){if(src!=='NCERT')return rawChapters(src);if(!CM.has(board))CM.set(board,rawChapters('NCERT'));return CM.get(board)};
+/* ---- My PDFs: chhote-chhote topic milakar bade chapter ---- */
+const TOPICS={
+his:[['बिहार का इतिहास',/bihar|बिहार/i],['विश्व इतिहास',/world|विश्व|french|फ्रां|\brevolution\b|industrial|औद्योगिक|napoleon|नेपोलियन|cold war|europe|italy|global|international|geographical/i],
+ ['प्राचीन भारत',/ancient|प्राचीन|indus|harapp|सिंधु|हड़प्पा|vedic|वैदिक|maury|मौर्य|gupta|गुप्त|buddh|बौद्ध|jain|जैन|harsha|human evolution/i],
+ ['मध्यकालीन भारत',/medieval|मध्यकाल|sultanate|सल्तनत|mughal|मुगल|chola|चोल|south indian/i],
+ ['1857 और जन विद्रोह',/1857|tribal|peasant|किसान|kisan|revolt|विद्रोह|uprising/i],
+ ['गांधी युग',/gandh|गांधी|cooperation|असहयोग|disobedience|सविनय|quit india|भारत छोड़ो|champaran|चंपारण|khilafat|jallianwala|round table|simon/i],
+ ['क्रांतिकारी आंदोलन',/revolutionar|क्रांतिकार|conspiracy|\bINA\b|subhas|national army/i],
+ ['समाज सुधार, प्रेस और साहित्य',/reform|renaissance|press|newspaper|journal|print|literature|books|education|quotes|women/i],
+ ['कांग्रेस और राष्ट्रीय आंदोलन',/congress|\bINC\b|national|freedom|राष्ट्र|swadeshi|swaraj|home rule|surat|partition|league|lahore|mission|mountbatten|independence/i],
+ ['अंग्रेजी शासन और आधुनिक भारत',/british|colonial|viceroy|land|modern|आधुनिक|constitution|संविधान/i]],
+pol:[['करेंट अफेयर्स',/current|करेंट/i],['चुनाव और राजनीतिक दल',/elect|franchise|suffrage|\bpart(y|ies)\b|pressure|दल|निर्वाचन/i],
+ ['अधिकार, कर्तव्य और नीति निदेशक तत्व',/rights|duties|writ|DPSP|directive|liberty|\bRTI\b|information|अधिकार/i],['न्यायपालिका',/judic|court|justice|न्याय/i],
+ ['संसद और कानून',/parliament|\bbills?\b|budget|legislat|संसद/i],['कार्यपालिका',/president|cabinet|executive|governor|union government|appointment|civil service/i],
+ ['संघ, राज्य और स्थानीय शासन',/federal|centre|union list|\bstates?\b|local|panchayat|finance commission|integration/i],
+ ['संविधान और उसका निर्माण',/constitu|preamble|schedule|basic structure|amendment|article|संविधान/i],
+ ['राजनीतिक सिद्धांत',/political|theory|thought|philosophy|ideolog|fascism|utilitarian|contract|origin of state|comparative|motivation|research/i],
+ ['लोकतंत्र और समाज',/democra|लोकतंत्र|power sharing|secular|plural|divers|social|movement|आंदोलन|citizen|nation/i],
+ ['प्रशासन, योजना और आयोग',/administration|planning|scheme|committee|commission|staff|institution|interim/i]],
+bio:[['कोशिका और ऊतक',/cell|tissue|कोशिका|ऊतक|biomolec/i],['रोग और स्वास्थ्य',/disease|health|रोग/i],['पादप जगत',/plant|agricult|पौध|पादप/i],
+ ['जनन और आनुवंशिकी',/reproduc|genetic|hered|evolution|जनन/i],['पर्यावरण और पारितंत्र',/eco|environment|wildlife|पर्यावरण|पारितंत्र|succession/i],
+ ['मानव शरीर',/human|digest|circulat|excret|nervous|endocrine|respirat|heart|eye|control|life process|anatomy|नियंत्रण|उत्सर्जन/i],['जीव जगत',/animal|living|micro|biology/i]],
+sci:[['रसायन विज्ञान',/chem|acid|अम्ल|क्षार|धातु|metal|पदार्थ|परमाणु|material|रासायन|fuel/i],['अंतरिक्ष और तकनीक',/space|technology|अंतरिक्ष/i],
+ ['पर्यावरण और संसाधन',/environment|ecosystem|natural|mineral|resource|source|पर्यावरण/i],
+ ['भौतिक विज्ञान',/physic|प्रकाश|light|विद्युत|electric|चुंबक|magnet|कार्य|ऊर्जा|energy|गुरुत्व|gravit|heat|unit|radiation/i],
+ ['जीव विज्ञान',/life|human|disease|medical|agricult|उत्सर्जन|कोशिका|bio/i]],
+hindi:[['अपठित गद्यांश',/अपठित/],['अलंकार, रस, छंद और काव्यशास्त्र',/अलंकार|^रस$|छंद|काव्य|शब्द.?शक्ति|poetics/i],
+ ['संधि, समास और शब्द रचना',/संधि|समास|उपसर्ग|प्रत्यय|तत्सम|शब्द रचना/],
+ ['शब्द भंडार और मुहावरे',/पर्याय|विलोम|अनेक|शब्दार्थ|शब्दावली|मुहावर|लोकोक्ति|भंडार|शब्दकोश|श्रुति|वाक्यांश|idiom/i],
+ ['व्याकरण और शुद्धि',/संज्ञा|सर्वनाम|विशेषण|क्रिया|कारक|लिंग|वचन|अव्यय|वाच्य|पदबंध|शब्द.?(भेद|विचार)|वर्ण|वर्तनी|वाक्य|विराम|व्याकरण|grammar/i],
+ ['हिंदी साहित्य',/साहित्य|काल|युग|कवि|कहानी|उपन्यास|तुलसी|सूर|पत्रकार|literature/i],
+ ['भाषा और राजभाषा',/भाषा|बोली|लिपि|language|पत्र|संक्षेपण/i]]};
+function tidyTopics(list){
+  const m=new Map();
+  for(const c of list){
+    const plain=c.name.replace(/^[#\s]+/,'').replace(/[\s~]+$/,''),n=c.qs.length;
+    /* asli unit/PDF wale chapter apne naam se hi rahen */
+    const own=/unit\s*wise|ch\d\d_|class notes|pdf/i.test(plain)&&n>=5;
+    const ca=isCA(plain),hit=!own&&!ca&&n<30&&(TOPICS[c.s]||[]).find(t=>t[1].test(plain));
+    const name=ca?'करेंट अफेयर्स':own?plain:hit?hit[0]:n>=10?plain:'अन्य मिले-जुले सवाल';
+    const k=c.s+'|'+name.toLowerCase();
+    if(!m.has(k))m.set(k,{...c,name,key:['PDF',kind,c.s,name].join('|'),qs:new Map()});
+    for(const q of c.qs)m.get(k).qs.set(q.id,q);
+  }
+  /* jodne ke baad bhi 5 se kam bache to 'मिले-जुले' mein */
+  for(const[k,c] of[...m]){if(c.qs.size>=5||c.name==='अन्य मिले-जुले सवाल')continue;const o=c.s+'|अन्य मिले-जुले सवाल';
+    if(!m.has(o))m.set(o,{...c,name:'अन्य मिले-जुले सवाल',key:['PDF',kind,c.s,'अन्य मिले-जुले सवाल'].join('|'),qs:new Map()});
+    for(const[id,q] of c.qs)m.get(o).qs.set(id,q);m.delete(k)}
+  return[...m.values()].map(c=>({...c,qs:[...c.qs.values()]})).sort((a,b)=>a.name.localeCompare(b.name,'hi',{numeric:true}));
+}
+const splitChapters=chapters;
+chapters=function(src=tab==='pdf'?'PDF':'NCERT'){const l=splitChapters(src);return src==='PDF'?tidyTopics(l):l};
 /* ek subject ki saari class ke test: ek baar banao, phir yaad rakho */
 function subjectTests(sk){
   const ck=sk+'|'+pdf.reduce((n,r)=>n+(r.q||[]).length,0);
@@ -2164,13 +2359,13 @@ function subjectTabs(){
 const po=new MutationObserver(subjectTabs);po.observe($('list'),{childList:true});po.observe($('top'),{childList:true});
 /* menu icons, khali screens, emoji saaf */
 document.querySelectorAll('nav button').forEach((b,n)=>{const i=b.querySelector('.ico');if(i)i.innerHTML=ic(['home','exam','quiz','star','chart'][n])});
-const tidy=()=>{const g=$('msg'),e=/No exam|mark a page/.test(g.textContent);if(g.classList.contains('empty')!==e)g.classList.toggle('empty',e);
+const tidy=()=>{const g=$('msg'),e=/No exam|mark a page|No PDF in this chapter|create the first chapter|Nothing found/.test(g.textContent);if(g.classList.contains('empty')!==e)g.classList.toggle('empty',e);
   if(/mark a page/.test(g.textContent)&&!g.querySelector('button'))g.append(el('button','Browse books','',()=>shelf()));
   document.querySelectorAll('.tile .count').forEach(c=>{if(c.textContent.trim()==='0'){c.textContent='Coming soon';c.closest('.tile').classList.add('soon')}});
   document.querySelectorAll('#top .dash small').forEach(x=>{const t=x.textContent.replace(/^[^A-Za-z]+/,'');if(t!==x.textContent)x.textContent=t})};
 new MutationObserver(tidy).observe(document.querySelector('main'),{childList:true,subtree:true,characterData:true});tidy();
 /* Progress tab = Dashboard */
-document.addEventListener('click',e=>{if(!e.target.closest('nav button')?.textContent.includes('Progress'))return;e.stopPropagation();tab='dash';sub='';inOld=false;screen('Progress');$('list').append(box);load().then(home)},true);
+document.addEventListener('click',e=>{if(!e.target.closest('nav button')?.textContent.includes('Progress'))return;e.stopPropagation();tab='dash';sub='';dsub='';Z=null;inOld=false;screen('Progress');$('list').append(box);load().then(home)},true);
 /* Quiz tab ab yahan khulta hai; PDF wale andar ke Back button purane tab par hi laute */
 let inOld=false;
 quizHome=async()=>{
@@ -2381,6 +2576,173 @@ html body{background:var(--bg)!important;letter-spacing:.005em}
  main:has(.sum){max-width:960px!important}
 }
 </style>
+<style id="ds">
+/* ===== single design system: colours, cards, buttons ===== */
+:root{--bg:#fbfaf7;--card:#fff;--ink:#23252b;--soft:#6d707a;--main:#0f766e;--on:#fff;--line:#e9e6df;--tab:#f0a92e;--brass:#c2701c;--hero:#115e59;--shadow:0 1px 3px #00000012;--ok:#1f7a52;--no:#bd4438;--sk:#b57d14}
+:root[data-theme="dark"]{--bg:#111514;--card:#1a201f;--ink:#ecefed;--soft:#9aa5a2;--main:#5ecabd;--on:#062522;--line:#29322f;--brass:#e9a95a;--hero:#14403c;--shadow:none;--ok:#59c493;--no:#ee8175;--sk:#e3b04d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111514;--card:#1a201f;--ink:#ecefed;--soft:#9aa5a2;--main:#5ecabd;--on:#062522;--line:#29322f;--brass:#e9a95a;--hero:#14403c;--shadow:none;--ok:#59c493;--no:#ee8175;--sk:#e3b04d}}
+:root[data-theme="dark"] :is(.qz-opt.ok,.qz-opt.no,.pal button.g,.pal button.r){color:#fff}
+
+/* subject card: one design on Home, Science, History and Quiz */
+:root main .tile:not(.addtile),:root main #list #bq .grid button.tile.sub,:root main .hero{background:linear-gradient(145deg,hsl(var(--h,214) 48% 40%),hsl(var(--h,214) 56% 22%))!important;filter:none;color:#fff;border:0!important;border-radius:18px!important;box-shadow:var(--shadow)!important}
+:root main .tile,:root main #list #bq .grid button.tile{position:relative;overflow:hidden;isolation:isolate;display:block!important;height:128px!important;min-height:128px!important;margin:0!important;text-align:left}
+:root main .tile::after{inset:8px 4px 34px 30%!important;background-position:right top!important;background-size:contain!important;opacity:.34!important}
+:root main .tile.photo::after{inset:0!important;background-size:cover!important;background-position:center!important;opacity:.5!important}
+:root main .tile::before{background:linear-gradient(0deg,#0008,transparent 62%)!important}
+:root main .tile[data-k]>span.name{left:12px;right:10px;bottom:30px!important;max-width:none!important}
+:root main .tile[data-k]>span.name strong{font:700 1rem/1.25 'Baloo 2',system-ui,sans-serif}
+:root main .tile[data-k]>.count{position:absolute!important;z-index:1;left:12px!important;right:auto!important;bottom:10px!important;top:auto!important;background:none!important;padding:0!important;margin:0;font:500 .8rem/1.3 system-ui,sans-serif!important;color:#ffffffd9!important;text-shadow:none}
+:root main .tile[data-k]:not(.soon)>.count:not(.plainc)::after{content:" PDF"}
+:root main .tile.soon{filter:saturate(.4)!important;opacity:.72!important}
+:root main .tile .pin{right:8px!important;top:8px!important;background:#0007!important;border:1px solid #ffffff55!important;font-size:1rem!important;place-items:center}
+:root main .tile .pin.on{background:#ffd45c!important;border-color:#fff!important}
+:root main .tile.addtile{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:2px dashed var(--line)!important;border-radius:18px!important;background:var(--card)!important;color:var(--soft)!important}
+:root main .tile.addtile b{background:var(--main)!important;color:var(--on)!important}
+:root main .tile.form{height:auto!important;display:grid!important}
+
+/* subject banner: same look as the card, only bigger */
+:root main .hero{height:140px;min-height:140px!important;padding:16px!important;display:flex;align-items:flex-end}
+:root main .hero::after{inset:10px 10px 10px 40%!important;background-size:contain!important;background-position:right center!important;opacity:.35!important}
+:root main .hero.photo::after{inset:0!important;background-size:cover!important;opacity:.5!important}
+:root main .hero>span.name{align-self:flex-end;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+:root main .hero>span.name strong{font:700 1.6rem/1.2 'Baloo 2',system-ui,sans-serif}
+
+/* back button, section headings, secondary actions */
+:root main #top .row>button.back{margin:0!important}
+:root main #top button.back{display:inline-flex!important;width:auto!important;height:38px!important;min-height:38px!important;border-radius:999px!important;margin:0 8px 12px 0!important;color:var(--soft)}
+:root main #top .row>button.back{margin:0!important}
+:root main #top button.back::before{content:"‹";font-size:1.35rem;line-height:1}
+:root main h2,:root main #bq h3{font-size:1rem;font-weight:700;margin:18px 4px 10px}
+:root main .chips{gap:8px}
+:root main .row.chips>button{min-height:52px!important;height:52px!important;border-radius:14px!important;display:flex!important;align-items:center;justify-content:center;gap:5px;font-size:1.15rem!important}
+:root main .row.chips>button:last-child{font-size:.9rem!important;white-space:nowrap}
+:root main .row.chips>button:last-child::before{content:none}
+:root main #top>label.btn{background:color-mix(in srgb,var(--main) 11%,var(--card))!important;color:var(--main)!important;border:1px dashed color-mix(in srgb,var(--main) 45%,transparent)!important}
+
+/* list cards: chapter, PDF, important page, test */
+:root main .row.item{border:1px solid var(--line)!important;border-radius:18px!important;background:var(--card);box-shadow:var(--shadow)!important}
+:root main .item>.open{min-height:46px;font-weight:600}
+:root main .num{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--main) 13%,transparent)!important;color:var(--main)!important}
+:root main :is(.dash,.ft,.grp,.tgrp,.qz-card,.sum,.hc){border-radius:18px!important;box-shadow:var(--shadow)!important}
+
+/* messages and empty screens as cards, not loose text */
+:root #msg:empty{display:none}
+:root #msg:not(.empty){background:color-mix(in srgb,var(--main) 10%,var(--card));color:var(--ink);border-radius:14px;padding:10px 14px;font-size:.9rem;margin:0 0 12px}
+:root #msg.empty{margin:8px 0 14px;padding:26px 20px;border:2px dashed var(--line);border-radius:18px;background:var(--card);color:var(--soft);text-align:center}
+:root #msg.empty::before{content:"";display:block;width:44px;height:44px;margin:0 auto 10px;border-radius:14px;background:color-mix(in srgb,var(--main) 14%,transparent)}
+
+/* green leftovers to the new palette */
+:root .pg-ring{background:radial-gradient(closest-side,var(--hero) 76%,transparent 78%),conic-gradient(#ffd45c calc(var(--p)*1%),#ffffff2b 0)!important}
+:root :is(.hero2,.pg-hero,.xm){color:#fff!important}
+:root .xm b{color:#ffd98a}
+:root main #list #bq .hero2>button,:root main #top .hero2>button{background:#fff!important;color:#115e59!important}
+
+/* bottom bar shows where you are */
+:root nav button.on{outline:0!important;color:var(--main)!important;background:color-mix(in srgb,var(--main) 12%,transparent)!important}
+
+/* pastel cards: halka rang, gehra naam */
+:root{--cbg:72% 91%;--cink:55% 20%;--artf:brightness(0)}
+:root[data-theme="dark"]{--cbg:28% 19%;--cink:60% 88%;--artf:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--cbg:28% 19%;--cink:60% 88%;--artf:none}}
+:root main .tile:not(.addtile),:root main #list #bq .grid button.tile.sub,:root main .hero{background:hsl(var(--h,214) var(--cbg))!important}
+:root main .tile[data-k]>span.name strong,:root main .tile[data-k]>.count,:root main .hero>span.name strong{color:hsl(var(--h,214) var(--cink))!important;text-shadow:none!important}
+:root main .tile::before,:root main .hero::before{display:none!important}
+:root main .tile:not(.photo)::after,:root main .hero:not(.photo)::after{filter:var(--artf);opacity:.3!important}
+:root main .tile.photo::after,:root main .hero.photo::after{opacity:.22!important}
+</style>
+<style id="skin">
+html:root{--bg:#f3f8f8;--card:#fff;--ink:#16213e;--soft:#737d93;--main:#ee541c;--on:#fff;--line:#e8eef1;--hero:#fff;--band:#bfe0df;--brass:#ee541c;--tint:70% 93%;--stroke:55% 42%;--shadow:0 6px 18px #1c3a4a14}
+html:root[data-theme="dark"]{--bg:#0f1626;--card:#19223a;--ink:#eef1fa;--soft:#9aa3bd;--main:#ff7038;--on:#1c0d05;--line:#28324d;--hero:#19223a;--band:#143b45;--brass:#ff7038;--tint:32% 22%;--stroke:65% 76%;--shadow:none}
+@media(prefers-color-scheme:dark){html:root:not([data-theme="light"]){--bg:#0f1626;--card:#19223a;--ink:#eef1fa;--soft:#9aa3bd;--main:#ff7038;--on:#1c0d05;--line:#28324d;--hero:#19223a;--band:#143b45;--brass:#ff7038;--tint:32% 22%;--stroke:65% 76%;--shadow:none}}
+body{position:relative}
+body::before{content:"";position:absolute;left:0;right:0;top:0;height:118px;background:var(--band);border-radius:0 0 28px 28px;z-index:-1}
+.head h1{font-weight:800}
+html:root .hacts button,html:root .hacts #reload{border:0!important;box-shadow:var(--shadow)!important;border-radius:999px!important}
+
+/* subject card: safed card, upar rang ka khaana, neeche naam aur badge */
+html:root main .tile:not(.addtile),html:root main #list #bq .grid button.tile.sub{background:var(--card)!important;height:152px!important;min-height:152px!important;border:0!important;box-shadow:var(--shadow)!important}
+html:root main .tile:not(.addtile)::before,html:root main #list #bq .grid button.tile.sub::before{display:block!important;content:""!important;position:absolute!important;inset:8px 8px auto 8px!important;height:80px!important;border-radius:14px!important;background:hsl(var(--h,214) var(--tint))!important;z-index:-1}
+html:root main .tile:not(.addtile):not(.photo)::after,html:root main #list #bq .grid button.tile.sub:not(.photo)::after{inset:12px 14px auto 14px!important;height:72px!important;background:hsl(var(--h,214) var(--stroke))!important;-webkit-mask:var(--art) center/contain no-repeat;mask:var(--art) center/contain no-repeat;filter:none!important;opacity:.8!important}
+html:root main .tile:not(.addtile).photo::after,html:root main #list #bq .grid button.tile.sub.photo::after{inset:8px 8px auto 8px!important;height:80px!important;border-radius:14px;opacity:1!important}
+html:root main .tile[data-k]>span.name{bottom:34px!important}
+html:root main .tile[data-k]>span.name strong{color:var(--ink)!important;font-size:.95rem!important}
+html:root main .tile[data-k]>.count{bottom:9px!important;color:hsl(var(--h,214) var(--stroke))!important;background:hsl(var(--h,214) var(--tint))!important;padding:2px 10px!important;border-radius:999px;font-weight:700!important;font-size:.72rem!important}
+html:root main .tile.soon[data-k]>.count{top:auto!important;left:12px!important}
+html:root main .tile.soon{opacity:.75!important}
+
+/* subject banner */
+html:root main .hero{background:var(--card)!important;height:112px;min-height:112px!important;box-shadow:var(--shadow)!important}
+html:root main .hero::before{display:block!important;content:""!important;position:absolute!important;inset:10px 10px 10px 52%!important;border-radius:14px!important;background:hsl(var(--h,214) var(--tint))!important;z-index:-1}
+html:root main .hero:not(.photo)::after{inset:16px 18px 16px 55%!important;background:hsl(var(--h,214) var(--stroke))!important;-webkit-mask:var(--art) center/contain no-repeat;mask:var(--art) center/contain no-repeat;filter:none!important;opacity:.85!important}
+html:root main .hero>span.name{align-self:center}
+html:root main .hero>span.name strong{color:var(--ink)!important}
+
+/* countdown, sync, progress cards: safed */
+html:root :is(.hero2,.pg-hero),html:root main #top .xboard>button.xm{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--shadow)!important}
+html:root main .xm b{color:var(--main)!important}
+html:root main .xm span,html:root main .xm small,html:root .hero2 small,html:root .pg-sum span{color:var(--soft)!important;opacity:1}
+html:root main #list #bq .hero2>button,html:root main #top .hero2>button,html:root main #list .hero2>button{background:var(--main)!important;color:var(--on)!important;border-radius:999px!important}
+html:root .pg-ring{background:radial-gradient(closest-side,var(--card) 76%,transparent 78%),conic-gradient(var(--main) calc(var(--p)*1%),var(--line) 0)!important}
+html:root main #top button.fullcard{border:0!important;border-left:4px solid var(--main)!important;box-shadow:var(--shadow)!important}
+
+/* rows, tabs, buttons */
+html:root main :is(.row.item,.dash,.ft,.grp,.tgrp,.qz-card,.sum,.hc){border:0!important;box-shadow:var(--shadow)!important}
+html:root main #top>div:has(>.two){border:0;box-shadow:var(--shadow)}
+html:root main :is(.seg,.pseg){background:var(--card)!important;border:0!important;box-shadow:var(--shadow)}
+html:root main #top :is(.row.chips)>button:not(.on){border:0!important;box-shadow:var(--shadow)!important}
+html:root main :is(#top,#list) :is(button,label.btn):not(.tile,.dash,.open,.ch,.sub,.qz-opt,.trow,.ln,.ft,.xm,.fullcard){border-radius:999px!important}
+html:root main .num{background:color-mix(in srgb,var(--main) 13%,transparent)!important}
+
+html:root main #list #bq .dg button{border-radius:18px!important}
+html:root #list:not(:has(canvas)){overflow:visible}
+/* neeche ka menu */
+html:root nav{border:0!important;border-radius:24px 24px 0 0;box-shadow:0 -6px 22px #1c3a4a1a!important}
+html:root nav button.on{background:none!important;color:var(--main)!important;font-weight:700}
+html:root nav button.on .ico{background:color-mix(in srgb,var(--main) 14%,transparent);border-radius:999px;padding:0 14px}
+</style>
+<style id="v5">
+/* patti sirf header tak, taaki koi button ya card na kate */
+body::before{height:calc(64px + env(safe-area-inset-top,0px))!important;border-radius:0 0 22px 22px!important}
+.head{margin-bottom:22px!important}
+/* chalu sawal: naarangi, baaki theme jaisa */
+html:root main #list #bq .pal button.cur{background:var(--main)!important;color:var(--on)!important;border-color:var(--main)!important;outline:0!important}
+#bq .qz-card small b{display:inline-block;padding:1px 10px;border-radius:999px;background:color-mix(in srgb,var(--main) 13%,transparent);color:var(--main)}
+/* medium screen: sawal poori chaudai me, number panel neeche */
+@media(min-width:600px) and (max-width:899px){
+ html:root main:has(.qwrap){max-width:680px!important}
+ html:root #bq .qwrap{display:block}
+ html:root #bq .qwrap .qz{padding-bottom:0}
+ html:root #bq .side{position:static;max-height:none;margin-top:14px;border:0;box-shadow:var(--shadow)}
+ html:root #bq .side .pal{grid-template-columns:repeat(10,1fr)}
+}
+/* lamba test ho to neeche ke button panel ko na dhakein */
+#list:has(.qz-foot){padding-bottom:90px}
+</style>
+<style id="v6">
+html:root[data-theme="dark"]{--bg:#25503c;--card:#2e5c47;--ink:#fbf8e1;--soft:#c3d3bd;--main:#c5d1f7;--on:#1d3f30;--line:#6f917c;--hero:#2e5c47;--band:#1e4332;--brass:#e6b47a;--tint:28% 23%;--stroke:80% 86%;--shadow:none;--ok:#8fe3bd;--no:#ffaea6;--sk:#f2c27e}
+@media(prefers-color-scheme:dark){html:root:not([data-theme="light"]){--bg:#25503c;--card:#2e5c47;--ink:#fbf8e1;--soft:#c3d3bd;--main:#c5d1f7;--on:#1d3f30;--line:#6f917c;--hero:#2e5c47;--band:#1e4332;--brass:#e6b47a;--tint:28% 23%;--stroke:80% 86%;--shadow:none;--ok:#8fe3bd;--no:#ffaea6;--sk:#f2c27e}}
+html:root[data-theme="dark"] body::before{border-bottom:1px solid var(--line)}
+@media(prefers-color-scheme:dark){html:root:not([data-theme="light"]) body::before{border-bottom:1px solid var(--line)}}
+html:root[data-theme="dark"] nav{box-shadow:none!important;border-top:1px solid var(--line)!important}
+@media(prefers-color-scheme:dark){html:root:not([data-theme="light"]) nav{box-shadow:none!important;border-top:1px solid var(--line)!important}}
+html:root[data-theme="dark"] main #top>label.btn,html:root[data-theme="dark"] main #top>button[class*="pdf"]{background:var(--card)!important;border-color:#c5d1f7!important}
+@media(prefers-color-scheme:dark){html:root:not([data-theme="light"]) main #top>label.btn,html:root:not([data-theme="light"]) main #top>button[class*="pdf"]{background:var(--card)!important;border-color:#c5d1f7!important}}
+</style>
+<script>
+/* sirf dikhawat: back button pehchano aur neeche active tab dikhao */
+(()=>{
+const mark=()=>{
+  document.querySelectorAll('#top button.plain').forEach(b=>{if(['Back','All subjects','Science'].includes(b.textContent))b.classList.add('back')});
+  const i={'My Exams':1,'New exam':1,'Edit exam':1,'Quiz':2,'Quiz settings':2,'My attempts':2,'Paste questions':2,'Important pages':3,'Progress':4,'My progress':4}[$('title').textContent]||0;
+  document.querySelectorAll('nav button').forEach((b,n)=>b.classList.toggle('on',n===i));
+};
+new MutationObserver(mark).observe(document.querySelector('main'),{childList:true,subtree:true,characterData:true});mark();
+})();
+</script>
+<script>/* phone ka status bar theme ke rang ka */
+(()=>{const r=document.documentElement,q=matchMedia('(prefers-color-scheme:dark)'),m=document.querySelector('meta[name="theme-color"]');
+const f=()=>m.content=(r.dataset.theme?r.dataset.theme==='dark':q.matches)?'#1d1f24':'#bfe0df';
+new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['data-theme']});q.addEventListener('change',f);f()})();</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>
 // ---- header: theme, login/sync, logout ----
