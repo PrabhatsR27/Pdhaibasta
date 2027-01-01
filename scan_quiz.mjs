@@ -37,6 +37,7 @@ const MAX_BATCHES_PER_RUN = 150;
 const MAX_SKIP_PER_PDF = 2000;
 const MAX_RUN_MS = 20 * 60 * 1000;
 const MAX_EMPTY_STREAK = 2;
+const LOW_YIELD_RECHECK_THRESHOLD = 15; // <15 Qs wale done PDFs ek baar re-check honge
 const RUN_START = Date.now();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -115,7 +116,7 @@ async function saveQuizToDrive(token, quizFileId, byId) {
 }
 
 // ==========================================
-// GEMINI FILES API UPLOAD (supports >20MB PDFs)
+// GEMINI FILES API UPLOAD (supports >20MB / 40MB+ PDFs)
 // ==========================================
 async function uploadToGeminiFiles(pdfBuffer, displayName, apiKey) {
   const size = pdfBuffer.byteLength;
@@ -186,7 +187,6 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000, pdfContext = 
     const currentKey = API_KEYS[keyIdx];
     let keyExhausted = false;
 
-    // Agar pdfContext diya hai, to active key ke liye file_uri ensure karein
     let requestBody = body;
     if (pdfContext) {
       if (!pdfContext.cache.has(keyIdx)) {
@@ -341,7 +341,7 @@ ${JSON.stringify(payload)}`;
 const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
 async function main() {
-  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API enabled].`);
+  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API + Low-Yield Recheck enabled].`);
   const token = await getAccessToken();
 
   const found = await listDrive(token, "trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
@@ -359,11 +359,15 @@ async function main() {
 
   let initialDone = 0;
   let initialPending = 0;
+  let initialRecheck = 0;
   for (const f of pdfs) {
     const nm = f.name.replace(/\.pdf$/i, '');
     const qr = byName.get(nm);
-    if (qr && qr.done) {
+    if (qr && qr.done && (qr.q.length >= LOW_YIELD_RECHECK_THRESHOLD || qr.recheckDone)) {
       initialDone++;
+    } else if (qr && qr.done && qr.q.length < LOW_YIELD_RECHECK_THRESHOLD && !qr.recheckDone) {
+      initialRecheck++;
+      initialPending++;
     } else {
       initialPending++;
     }
@@ -372,6 +376,7 @@ async function main() {
   console.log(`========================================`);
   console.log(`📊 Total PDFs on Drive : ${totalPdfs}`);
   console.log(`✅ Already Done        : ${initialDone}`);
+  console.log(`🔍 Low-Yield Recheck   : ${initialRecheck}`);
   console.log(`⏳ Pending to Scan     : ${initialPending}`);
   console.log(`========================================`);
 
@@ -410,7 +415,8 @@ async function main() {
     const name = f.name.replace(/\.pdf$/i, '');
     const quickRec = byName.get(name);
 
-    if (quickRec && quickRec.done) {
+    // STRICT ONE-TIME SKIP (done AND ya to >=15 Qs hain ya ek baar recheck ho chuke hain)
+    if (quickRec && quickRec.done && (quickRec.q.length >= LOW_YIELD_RECHECK_THRESHOLD || quickRec.recheckDone)) {
       fastSkipped++;
       continue;
     }
@@ -420,10 +426,19 @@ async function main() {
     const hash = crypto.createHash('sha256').update(pdfBuffer).digest('hex').slice(0, 32);
     let rec = byId.get(hash);
 
-    if (rec && rec.done) {
+    if (rec && rec.done && (rec.q.length >= LOW_YIELD_RECHECK_THRESHOLD || rec.recheckDone)) {
       console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [DUPLICATE of "${rec.n}"] Skipping: ${name}`);
       fastSkipped++;
       continue;
+    }
+
+    // Agar done tha par <15 Qs the, to ek baar reset karke recheck karein
+    if (rec && rec.done && rec.q.length < LOW_YIELD_RECHECK_THRESHOLD && !rec.recheckDone) {
+      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [LOW-YIELD RECHECK] ${rec.n} (savedSoFar: ${rec.q.length})`);
+      rec.done = false;
+      rec.recheckDone = true;
+      rec.skip = 0;
+      rec.tries = 0;
     }
 
     let meta = {};
@@ -436,6 +451,7 @@ async function main() {
         ch: meta.ch || name,
         full: meta.s === 'pyq' || QZFULL.test(f.name + ' ' + (meta.ch || '')),
         done: false,
+        recheckDone: false,
         skip: 0,
         tries: 0,
         q: [],
