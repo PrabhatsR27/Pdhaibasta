@@ -27,17 +27,16 @@ if (API_KEYS.length === 0) {
   throw new Error('No Gemini API key found in environment variables.');
 }
 
-
 const API = 'https://www.googleapis.com/drive/v3/files';
 const QZ_URL = 'https://generativelanguage.googleapis.com/v1beta/';
+const FILES_UPLOAD_URL = 'https://generativelanguage.googleapis.com/upload/v1beta/files';
 const QZFULL = /(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|paper)|mock[ _-]*test|previous[ _-]*year)([^a-z]|$)/i;
-const ANSWER_KEY_RE = /(final[ _-]*a(n)?swer|a(n)?swer[ _-]*key)/i;
 const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','comp','ca','phy','chem','bio','eco','env','sst','sans','teach','child','gk','life'];
 
-const MAX_BATCHES_PER_RUN = 150;        // Flexible high cap — asal mein 20-min timer se rukega
-const MAX_SKIP_PER_PDF = 2000;          // Bade PDFs ke liye limit 500 se badha kar 2000
-const MAX_RUN_MS = 20 * 60 * 1000;      // 20 minute internal timer (25 min GitHub timeout se pehle safely band)
-const MAX_EMPTY_STREAK = 2;             // Lagatar 2 batches mein 0 naye Qs aayein to PDF complete maan kar aage badhe
+const MAX_BATCHES_PER_RUN = 150;
+const MAX_SKIP_PER_PDF = 2000;
+const MAX_RUN_MS = 20 * 60 * 1000;
+const MAX_EMPTY_STREAK = 2;
 const RUN_START = Date.now();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -115,14 +114,99 @@ async function saveQuizToDrive(token, quizFileId, byId) {
   return quizFileId;
 }
 
-async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
+// ==========================================
+// GEMINI FILES API UPLOAD (supports >20MB PDFs)
+// ==========================================
+async function uploadToGeminiFiles(pdfBuffer, displayName, apiKey) {
+  const size = pdfBuffer.byteLength;
+  const startRes = await fetch(FILES_UPLOAD_URL, {
+    method: 'POST',
+    headers: {
+      'x-goog-api-key': apiKey,
+      'X-Goog-Upload-Protocol': 'resumable',
+      'X-Goog-Upload-Command': 'start',
+      'X-Goog-Upload-Header-Content-Length': String(size),
+      'X-Goog-Upload-Header-Content-Type': 'application/pdf',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ file: { display_name: displayName } })
+  });
+
+  if (!startRes.ok) {
+    throw new Error(`Files API start failed (${startRes.status}): ${await startRes.text()}`);
+  }
+
+  const uploadUrl = startRes.headers.get('x-goog-upload-url');
+  if (!uploadUrl) {
+    throw new Error('Files API did not return x-goog-upload-url');
+  }
+
+  const uploadRes = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Length': String(size),
+      'X-Goog-Upload-Offset': '0',
+      'X-Goog-Upload-Command': 'upload, finalize'
+    },
+    body: pdfBuffer
+  });
+
+  if (!uploadRes.ok) {
+    throw new Error(`Files API upload failed (${uploadRes.status}): ${await uploadRes.text()}`);
+  }
+
+  const info = await uploadRes.json();
+  let file = info.file || info;
+
+  // Wait briefly if state is PROCESSING
+  let waits = 0;
+  while (file.state === 'PROCESSING' && waits < 12) {
+    await sleep(3000);
+    waits++;
+    const checkRes = await fetch(`${QZ_URL}${file.name}`, {
+      headers: { 'x-goog-api-key': apiKey }
+    });
+    if (checkRes.ok) {
+      file = await checkRes.json();
+    }
+  }
+  if (file.state === 'FAILED') {
+    throw new Error(`Files API processing failed for ${displayName}`);
+  }
+
+  return file;
+}
+
+async function geminiCall(body, { retries = 2, baseDelayMs = 4000, pdfContext = null } = {}) {
   const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
   let lastErr;
 
   for (let kTry = 0; kTry < API_KEYS.length; kTry++) {
     const keyIdx = (activeKeyIndex + kTry) % API_KEYS.length;
     const currentKey = API_KEYS[keyIdx];
-    let keyExhausted = false; // Sirf limit/quota (429) ya invalid key (403) par true hoga
+    let keyExhausted = false;
+
+    // Agar pdfContext diya hai, to active key ke liye file_uri ensure karein
+    let requestBody = body;
+    if (pdfContext) {
+      if (!pdfContext.cache.has(keyIdx)) {
+        console.log(` -> [${elapsedStr()}] Uploading PDF to Gemini Files API (Key #${keyIdx + 1})...`);
+        const file = await uploadToGeminiFiles(pdfContext.buffer, pdfContext.name, currentKey);
+        pdfContext.cache.set(keyIdx, file.uri);
+      }
+      const fileUri = pdfContext.cache.get(keyIdx);
+      requestBody = {
+        ...body,
+        contents: [
+          {
+            parts: [
+              { file_data: { mime_type: 'application/pdf', file_uri: fileUri } },
+              { text: pdfContext.prompt }
+            ]
+          }
+        ]
+      };
+    }
 
     for (const m of models) {
       for (let attempt = 1; attempt <= retries; attempt++) {
@@ -130,7 +214,7 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
           const r = await fetch(`${QZ_URL}models/${m}:generateContent`, {
             method: 'POST',
             headers: { 'x-goog-api-key': currentKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify(requestBody)
           });
           const j = await r.json().catch(() => ({}));
           if (r.ok) {
@@ -141,7 +225,6 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
 
           const errMsg = j.error?.message || '';
 
-          // 429 (Limit/Quota Exceeded) ya 403 (Key invalid/blocked) -> Turant 2nd key par switch
           if (r.status === 429 || r.status === 403) {
             lastErr = new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
             lastErr.isTemporary = r.status === 429;
@@ -150,14 +233,12 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
             break;
           }
 
-          // 404 (model available nahi) -> Sirf next model try karega, key switch nahi hogi
           if (r.status === 404) {
             lastErr = new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
             console.warn(` -> [${elapsedStr()}] ${m} not found (404), trying next model on same key...`);
             break;
           }
 
-          // Server busy (500/503) -> Same key par retry karega
           if (isRetryableStatus(r.status, errMsg)) {
             lastErr = new Error(`${m} (Key #${keyIdx + 1}): ${r.status} ${errMsg}`);
             lastErr.isTemporary = true;
@@ -197,7 +278,6 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000 } = {}) {
   throw lastErr;
 }
 
-// Blind fact-check: bina PDF aur bina purane answer hint ke sirf sawal + options se verify karta hai
 async function verifyQuestions(items) {
   if (!items.length) return items;
 
@@ -261,10 +341,9 @@ ${JSON.stringify(payload)}`;
 const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
 async function main() {
-  console.log(`Loaded ${API_KEYS.length} Gemini API key(s).`);
+  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API enabled].`);
   const token = await getAccessToken();
 
-  // 1. Existing basta-quiz.json uthayein
   const found = await listDrive(token, "trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
   let quizFileId = found[0]?.id || null;
   let data = { v: 1, src: [] };
@@ -273,23 +352,17 @@ async function main() {
   }
 
   const byId = new Map((data.src || []).map(r => [r.id, r]));
-  // Fast lookup taaki download karne se pehle hi completed PDFs skip ho jayein
   const byName = new Map((data.src || []).map(r => [r.n, r]));
 
-  // 2. Drive se Padhai Basta ke PDFs uthayein
   const pdfs = await listDrive(token, "trashed=false and appProperties has { key='basta' and value='1' }");
   const totalPdfs = pdfs.length;
 
-  // Shuruat mein hi count nikal lein
   let initialDone = 0;
-  let initialSkippedOther = 0;
   let initialPending = 0;
   for (const f of pdfs) {
     const nm = f.name.replace(/\.pdf$/i, '');
     const qr = byName.get(nm);
-    if (+f.size > 20_000_000 || ANSWER_KEY_RE.test(nm)) {
-      initialSkippedOther++;
-    } else if (qr && qr.done) {
+    if (qr && qr.done) {
       initialDone++;
     } else {
       initialPending++;
@@ -299,7 +372,6 @@ async function main() {
   console.log(`========================================`);
   console.log(`📊 Total PDFs on Drive : ${totalPdfs}`);
   console.log(`✅ Already Done        : ${initialDone}`);
-  console.log(`⏭️  Answer-Key / >20MB  : ${initialSkippedOther}`);
   console.log(`⏳ Pending to Scan     : ${initialPending}`);
   console.log(`========================================`);
 
@@ -334,38 +406,22 @@ async function main() {
       console.log(`[${elapsedStr()}] Stopping safely (batches: ${batchesThisRun}/${MAX_BATCHES_PER_RUN}, timeUp: ${isTimeUp()})`);
       break;
     }
-    if (+f.size > 20_000_000) {
-      fastSkipped++;
-      continue;
-    }
 
     const name = f.name.replace(/\.pdf$/i, '');
     const quickRec = byName.get(name);
 
-    // STRICT ONE-TIME SKIP: Agar pehle complete ho chuka hai (done === true), to dubara kabhi mat dekho
     if (quickRec && quickRec.done) {
       fastSkipped++;
       continue;
     }
 
-    // Answer-Key PDFs ko seedha done mark karke skip karein
-    if (ANSWER_KEY_RE.test(name)) {
-      if (quickRec) {
-        quickRec.done = true;
-        quickRec.u = Date.now();
-        anyUpdated = true;
-      }
-      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [SKIP Answer-Key] ${name}`);
-      fastSkipped++;
-      continue;
-    }
-
     const blob = await (await driveApi(`${API}/${f.id}?alt=media`, token)).arrayBuffer();
-    const hash = crypto.createHash('sha256').update(Buffer.from(blob)).digest('hex').slice(0, 32);
+    const pdfBuffer = Buffer.from(blob);
+    const hash = crypto.createHash('sha256').update(pdfBuffer).digest('hex').slice(0, 32);
     let rec = byId.get(hash);
 
-    // STRICT ONE-TIME SKIP (hash check)
     if (rec && rec.done) {
+      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [DUPLICATE of "${rec.n}"] Skipping: ${name}`);
       fastSkipped++;
       continue;
     }
@@ -389,21 +445,20 @@ async function main() {
       byName.set(name, rec);
     }
 
-    const b64 = Buffer.from(blob).toString('base64');
     const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
     let emptyStreak = 0;
+    const pdfUriCache = new Map(); // keyIdx -> file_uri
 
-    // Jab tak ye ek PDF poora done na ho jaye, tab tak next PDF par nahi jayega
     while (!rec.done && batchesThisRun < MAX_BATCHES_PER_RUN && !isTimeUp()) {
       console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Scanning: ${rec.n} (skip: ${rec.skip}, full: ${rec.full}, savedSoFar: ${rec.q.length})`);
 
       try {
         const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 60. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
 
-        const j = await geminiCall({
-          contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: b64 } }, { text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 }
-        });
+        const j = await geminiCall(
+          { generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 } },
+          { pdfContext: { buffer: pdfBuffer, name: rec.n, prompt, cache: pdfUriCache } }
+        );
 
         const part = JSON.parse(j.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join(''));
         const validRaw = part.filter(x => x.question && Array.isArray(x.options) && x.options.length >= 2 && x.answer >= 0 && x.answer < x.options.length);
@@ -469,7 +524,7 @@ async function main() {
   console.log(`🏁 Run Complete in ${elapsedStr()}`);
   console.log(`📦 Batches this run    : ${batchesThisRun}`);
   console.log(`🆕 Completed this run  : ${completedThisRun}`);
-  console.log(`✅ Total Done so far   : ${finalDone} / ${totalPdfs - initialSkippedOther} (Total PDFs: ${totalPdfs})`);
+  console.log(`✅ Total Done so far   : ${finalDone} / ${totalPdfs}`);
   console.log(`⏳ Remaining Pending   : ${finalPending}`);
   console.log(`⏭️  Fast-skipped        : ${fastSkipped}`);
   console.log(`========================================`);
