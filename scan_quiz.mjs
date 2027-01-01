@@ -35,12 +35,36 @@ const QZFULL = /(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|
 const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','comp','ca','phy','chem','bio','eco','env','sst','sans','teach','child','gk','life'];
 
 const MAX_BATCHES_PER_RUN = 150;
-const MAX_SKIP_PER_PDF = 2000;
+const MAX_SKIP_PER_PDF = 5000; // Bade PDFs/chunks ke liye limit 2000 se 5000
 const MAX_RUN_MS = 20 * 60 * 1000;
 const MAX_EMPTY_STREAK = 2;
 const LOW_YIELD_RECHECK_THRESHOLD = 15; // <15 Qs wale done PDFs ek baar re-check honge
 const PAGES_PER_CHUNK = 120; // Ek baar mein max 120 pages bhejega (1M token limit se kaafi neeche)
 const RUN_START = Date.now();
+
+// Strict Audit Check: Kaun sa PDF dubara scan hona chahiye
+function getRecheckReason(rec) {
+  if (!rec || !rec.done) return null;
+
+  // 1. Error se ruka tha -> hamesha retry karega (resume from last offset/skip)
+  if (rec.stopReason === 'error_max_tries') return 'error_retry';
+
+  // 2. Agar ek baar recheck ho chuka hai to dubara nahi (infinite loop guard)
+  if (rec.recheckDone) return null;
+
+  // 3. max_skip limit se ruka tha
+  if (rec.stopReason === 'max_skip') return 'max_skip_resume';
+
+  // 4. empty_streak (lagatar 0 fresh Qs) se band hua tha
+  if (rec.stopReason === 'empty_streak') return 'empty_streak_audit';
+
+  // 5. Low-yield (<15 Qs)
+  if ((rec.q?.length || 0) < LOW_YIELD_RECHECK_THRESHOLD) return 'low_yield_audit';
+
+  return null;
+}
+
+const isCleanDone = (rec) => !!(rec && rec.done && !getRecheckReason(rec));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const elapsedStr = () => {
@@ -125,7 +149,6 @@ async function slicePdfChunk(pdfBuffer, startPage, chunkSize) {
   const totalPages = srcDoc.getPageCount();
   const endPage = Math.min(startPage + chunkSize, totalPages);
 
-  // Agar PDF chhota hai to bina split kiye wahi return karein
   if (startPage === 0 && endPage >= totalPages) {
     return { buffer: pdfBuffer, totalPages, startPage, endPage, isFull: true };
   }
@@ -191,7 +214,6 @@ async function uploadToGeminiFiles(pdfBuffer, displayName, apiKey) {
   const info = await uploadRes.json();
   let file = info.file || info;
 
-  // Wait briefly if state is PROCESSING
   let waits = 0;
   while (file.state === 'PROCESSING' && waits < 12) {
     await sleep(3000);
@@ -373,7 +395,7 @@ ${JSON.stringify(payload)}`;
 const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
 async function main() {
-  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API + Auto Page-Chunking (${PAGES_PER_CHUNK}p) + Low-Yield Recheck].`);
+  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API + Auto Page-Chunking (${PAGES_PER_CHUNK}p) + Full Auto-Audit].`);
   const token = await getAccessToken();
 
   const found = await listDrive(token, "trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
@@ -391,25 +413,30 @@ async function main() {
 
   let initialDone = 0;
   let initialPending = 0;
-  let initialRecheck = 0;
+  const qStats = { error_retry: 0, max_skip_resume: 0, empty_streak_audit: 0, low_yield_audit: 0, fresh: 0 };
+
   for (const f of pdfs) {
     const nm = f.name.replace(/\.pdf$/i, '');
     const qr = byName.get(nm);
-    if (qr && qr.done && (qr.q.length >= LOW_YIELD_RECHECK_THRESHOLD || qr.recheckDone)) {
+    if (isCleanDone(qr)) {
       initialDone++;
-    } else if (qr && qr.done && qr.q.length < LOW_YIELD_RECHECK_THRESHOLD && !qr.recheckDone) {
-      initialRecheck++;
-      initialPending++;
     } else {
       initialPending++;
+      const reason = getRecheckReason(qr);
+      if (reason && qStats[reason] !== undefined) qStats[reason]++;
+      else qStats.fresh++;
     }
   }
 
   console.log(`========================================`);
   console.log(`📊 Total PDFs on Drive : ${totalPdfs}`);
-  console.log(`✅ Already Done        : ${initialDone}`);
-  console.log(`🔍 Low-Yield Recheck   : ${initialRecheck}`);
-  console.log(`⏳ Pending to Scan     : ${initialPending}`);
+  console.log(`✅ Clean Done          : ${initialDone}`);
+  console.log(`⏳ Pending Total       : ${initialPending}`);
+  console.log(`   ├─ Fresh / In-prog  : ${qStats.fresh}`);
+  console.log(`   ├─ Error Retry      : ${qStats.error_retry}`);
+  console.log(`   ├─ Max-Skip Resume  : ${qStats.max_skip_resume}`);
+  console.log(`   ├─ Empty-Streak Aud : ${qStats.empty_streak_audit}`);
+  console.log(`   └─ Low-Yield (<15Q) : ${qStats.low_yield_audit}`);
   console.log(`========================================`);
 
   let batchesThisRun = 0;
@@ -447,8 +474,8 @@ async function main() {
     const name = f.name.replace(/\.pdf$/i, '');
     const quickRec = byName.get(name);
 
-    // STRICT ONE-TIME SKIP (done AND ya to >=15 Qs hain ya ek baar recheck ho chuke hain)
-    if (quickRec && quickRec.done && (quickRec.q.length >= LOW_YIELD_RECHECK_THRESHOLD || quickRec.recheckDone)) {
+    // STRICT SKIP: Sirf clean done files skip hongi
+    if (isCleanDone(quickRec)) {
       fastSkipped++;
       continue;
     }
@@ -458,20 +485,32 @@ async function main() {
     const hash = crypto.createHash('sha256').update(pdfBuffer).digest('hex').slice(0, 32);
     let rec = byId.get(hash);
 
-    if (rec && rec.done && (rec.q.length >= LOW_YIELD_RECHECK_THRESHOLD || rec.recheckDone)) {
+    if (isCleanDone(rec)) {
       console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [DUPLICATE of "${rec.n}"] Skipping: ${name}`);
       fastSkipped++;
       continue;
     }
 
-    // Agar done tha par <15 Qs the, to ek baar reset karke recheck karein
-    if (rec && rec.done && rec.q.length < LOW_YIELD_RECHECK_THRESHOLD && !rec.recheckDone) {
-      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [LOW-YIELD RECHECK] ${rec.n} (savedSoFar: ${rec.q.length})`);
-      rec.done = false;
-      rec.recheckDone = true;
-      rec.skip = 0;
-      rec.pageOffset = 0;
-      rec.tries = 0;
+    // Sabhi non-clean reasons (error, max_skip, empty_streak, low_yield) ko handle karein
+    const recheckReason = getRecheckReason(rec);
+    if (recheckReason) {
+      if (recheckReason === 'error_retry' || recheckReason === 'max_skip_resume') {
+        // Jahan ruka tha (pageOffset / skip) wahin se resume karega
+        console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [AUTO-RESUME: ${recheckReason}] ${rec.n} (pageOffset: ${rec.pageOffset || 0}, skip: ${rec.skip || 0}, savedSoFar: ${rec.q.length})`);
+        rec.done = false;
+        rec.tries = 0;
+        if (recheckReason === 'max_skip_resume') rec.recheckDone = true;
+        rec.stopReason = recheckReason;
+      } else {
+        // empty_streak_audit / low_yield_audit -> Ek baar fresh skip: 0 se re-check
+        console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [AUTO-AUDIT: ${recheckReason}] ${rec.n} (savedSoFar: ${rec.q.length})`);
+        rec.done = false;
+        rec.recheckDone = true;
+        rec.skip = 0;
+        rec.pageOffset = 0;
+        rec.tries = 0;
+        rec.stopReason = recheckReason;
+      }
     }
 
     let meta = {};
@@ -485,6 +524,7 @@ async function main() {
         full: meta.s === 'pyq' || QZFULL.test(f.name + ' ' + (meta.ch || '')),
         done: false,
         recheckDone: false,
+        stopReason: '',
         skip: 0,
         pageOffset: 0,
         tries: 0,
@@ -541,6 +581,7 @@ async function main() {
             rec.pageOffset = chunk.endPage;
             rec.skip = 0;
             rec.tries = 0;
+            rec.stopReason = 'chunk_done';
             rec.u = Date.now();
             batchesThisRun++;
             anyUpdated = true;
@@ -549,6 +590,10 @@ async function main() {
             break;
           } else {
             rec.done = true;
+            rec.stopReason =
+              part.length === 0 ? 'end_of_pdf'
+              : emptyStreak >= MAX_EMPTY_STREAK ? 'empty_streak'
+              : 'max_skip';
             completedThisRun++;
           }
         }
@@ -559,12 +604,13 @@ async function main() {
         anyUpdated = true;
 
         quizFileId = await saveQuizToDrive(token, quizFileId, byId);
-        console.log(` -> [${elapsedStr()}] Added ${fresh} Qs (Total: ${rec.q.length}), done=${rec.done} [Saved to Drive]`);
+        console.log(` -> [${elapsedStr()}] Added ${fresh} Qs (Total: ${rec.q.length}), done=${rec.done}${rec.stopReason ? ` (${rec.stopReason})` : ''} [Saved to Drive]`);
       } catch (e) {
         if (!e.isTemporary) {
           rec.tries = (rec.tries || 0) + 1;
           if (rec.tries >= 3) {
             rec.done = true;
+            rec.stopReason = 'error_max_tries';
             completedThisRun++;
           }
         }
@@ -584,6 +630,13 @@ async function main() {
     quizFileId = await saveQuizToDrive(token, quizFileId, byId);
   }
 
+  const byReason = { end_of_pdf: 0, empty_streak: 0, max_skip: 0, error_max_tries: 0, unknown: 0 };
+  for (const r of byId.values()) {
+    if (!r.done) continue;
+    const key = byReason[r.stopReason] !== undefined ? r.stopReason : 'unknown';
+    byReason[key]++;
+  }
+
   console.log(`========================================`);
   console.log(`🏁 Run Complete in ${elapsedStr()}`);
   console.log(`📦 Batches this run    : ${batchesThisRun}`);
@@ -591,6 +644,7 @@ async function main() {
   console.log(`✅ Total Done so far   : ${finalDone} / ${totalPdfs}`);
   console.log(`⏳ Remaining Pending   : ${finalPending}`);
   console.log(`⏭️  Fast-skipped        : ${fastSkipped}`);
+  console.log(`📌 Done Breakdown      : end=${byReason.end_of_pdf}, empty=${byReason.empty_streak}, maxSkip=${byReason.max_skip}, err=${byReason.error_max_tries}, old=${byReason.unknown}`);
   console.log(`========================================`);
 }
 
