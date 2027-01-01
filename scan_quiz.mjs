@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { PDFDocument } from 'pdf-lib';
 
 const {
   GEMINI_API_KEY,
@@ -38,6 +39,7 @@ const MAX_SKIP_PER_PDF = 2000;
 const MAX_RUN_MS = 20 * 60 * 1000;
 const MAX_EMPTY_STREAK = 2;
 const LOW_YIELD_RECHECK_THRESHOLD = 15; // <15 Qs wale done PDFs ek baar re-check honge
+const PAGES_PER_CHUNK = 120; // Ek baar mein max 120 pages bhejega (1M token limit se kaafi neeche)
 const RUN_START = Date.now();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -116,6 +118,36 @@ async function saveQuizToDrive(token, quizFileId, byId) {
 }
 
 // ==========================================
+// PDF PAGE-CHUNKING (prevents 1M token limit errors)
+// ==========================================
+async function slicePdfChunk(pdfBuffer, startPage, chunkSize) {
+  const srcDoc = await PDFDocument.load(pdfBuffer, { ignoreEncryption: true });
+  const totalPages = srcDoc.getPageCount();
+  const endPage = Math.min(startPage + chunkSize, totalPages);
+
+  // Agar PDF chhota hai to bina split kiye wahi return karein
+  if (startPage === 0 && endPage >= totalPages) {
+    return { buffer: pdfBuffer, totalPages, startPage, endPage, isFull: true };
+  }
+
+  const outDoc = await PDFDocument.create();
+  const pageIndices = [];
+  for (let p = startPage; p < endPage; p++) pageIndices.push(p);
+
+  const copied = await outDoc.copyPages(srcDoc, pageIndices);
+  copied.forEach((page) => outDoc.addPage(page));
+  const bytes = await outDoc.save();
+
+  return {
+    buffer: Buffer.from(bytes),
+    totalPages,
+    startPage,
+    endPage,
+    isFull: false
+  };
+}
+
+// ==========================================
 // GEMINI FILES API UPLOAD (supports >20MB / 40MB+ PDFs)
 // ==========================================
 async function uploadToGeminiFiles(pdfBuffer, displayName, apiKey) {
@@ -190,7 +222,7 @@ async function geminiCall(body, { retries = 2, baseDelayMs = 4000, pdfContext = 
     let requestBody = body;
     if (pdfContext) {
       if (!pdfContext.cache.has(keyIdx)) {
-        console.log(` -> [${elapsedStr()}] Uploading PDF to Gemini Files API (Key #${keyIdx + 1})...`);
+        console.log(` -> [${elapsedStr()}] Uploading PDF chunk to Gemini Files API (Key #${keyIdx + 1})...`);
         const file = await uploadToGeminiFiles(pdfContext.buffer, pdfContext.name, currentKey);
         pdfContext.cache.set(keyIdx, file.uri);
       }
@@ -341,7 +373,7 @@ ${JSON.stringify(payload)}`;
 const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
 async function main() {
-  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API + Low-Yield Recheck enabled].`);
+  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API + Auto Page-Chunking (${PAGES_PER_CHUNK}p) + Low-Yield Recheck].`);
   const token = await getAccessToken();
 
   const found = await listDrive(token, "trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
@@ -438,6 +470,7 @@ async function main() {
       rec.done = false;
       rec.recheckDone = true;
       rec.skip = 0;
+      rec.pageOffset = 0;
       rec.tries = 0;
     }
 
@@ -453,6 +486,7 @@ async function main() {
         done: false,
         recheckDone: false,
         skip: 0,
+        pageOffset: 0,
         tries: 0,
         q: [],
         u: Date.now()
@@ -461,19 +495,23 @@ async function main() {
       byName.set(name, rec);
     }
 
+    if (typeof rec.pageOffset !== 'number') rec.pageOffset = 0;
+    const chunk = await slicePdfChunk(pdfBuffer, rec.pageOffset, PAGES_PER_CHUNK);
     const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
     let emptyStreak = 0;
     const pdfUriCache = new Map(); // keyIdx -> file_uri
 
+    console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Chunk pages ${chunk.startPage + 1}-${chunk.endPage} / ${chunk.totalPages} : ${rec.n}`);
+
     while (!rec.done && batchesThisRun < MAX_BATCHES_PER_RUN && !isTimeUp()) {
-      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Scanning: ${rec.n} (skip: ${rec.skip}, full: ${rec.full}, savedSoFar: ${rec.q.length})`);
+      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Scanning: ${rec.n} [pages ${chunk.startPage + 1}-${chunk.endPage}/${chunk.totalPages}] (skip: ${rec.skip}, savedSoFar: ${rec.q.length})`);
 
       try {
         const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 60. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
 
         const j = await geminiCall(
           { generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 } },
-          { pdfContext: { buffer: pdfBuffer, name: rec.n, prompt, cache: pdfUriCache } }
+          { pdfContext: { buffer: chunk.buffer, name: `${rec.n}_p${chunk.startPage + 1}-${chunk.endPage}`, prompt, cache: pdfUriCache } }
         );
 
         const part = JSON.parse(j.candidates[0].content.parts.filter(p => p.text && !p.thought).map(p => p.text).join(''));
@@ -494,15 +532,25 @@ async function main() {
         }
 
         rec.skip += part.length;
-        if (fresh === 0) {
-          emptyStreak++;
-        } else {
-          emptyStreak = 0;
-        }
+        if (fresh === 0) emptyStreak++;
+        else emptyStreak = 0;
 
+        // Current chunk khatam hone ki condition
         if (part.length === 0 || emptyStreak >= MAX_EMPTY_STREAK || rec.skip >= MAX_SKIP_PER_PDF) {
-          rec.done = true;
-          completedThisRun++;
+          if (chunk.endPage < chunk.totalPages) {
+            rec.pageOffset = chunk.endPage;
+            rec.skip = 0;
+            rec.tries = 0;
+            rec.u = Date.now();
+            batchesThisRun++;
+            anyUpdated = true;
+            quizFileId = await saveQuizToDrive(token, quizFileId, byId);
+            console.log(` -> [${elapsedStr()}] Chunk ${chunk.startPage + 1}-${chunk.endPage} finished! Next chunk starts at page ${rec.pageOffset + 1}/${chunk.totalPages} [Saved to Drive]`);
+            break;
+          } else {
+            rec.done = true;
+            completedThisRun++;
+          }
         }
 
         rec.tries = 0;
