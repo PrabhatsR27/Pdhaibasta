@@ -1375,16 +1375,16 @@ async function qzApi(path,body){
   if(!r.ok){const e=new Error(j.error?.message||'Error '+r.status);e.status=r.status;throw e}
   return j;
 }
+const QZ_MODELS=['gemini-3.1-flash-lite','gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3-flash-preview','gemini-flash-latest'];
+const qzSkip=e=>[429,503,404].includes(e.status);
+async function qzGenModel(model,body){return await qzApi('models/'+model+':generateContent',body)}
 async function qzGen(body){
-  const model=get('gmodel')||'gemini-flash-latest';
-  try{return await qzApi('models/'+model+':generateContent',body)}
-  catch(e){
-    if(e.status!==404)throw e;
-    const list=(await qzApi('models?pageSize=200')).models||[];
-    const m=list.map(x=>x.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n)&&n!==model).sort().pop();
-    if(!m)throw e;
-    set('gmodel',m);return qzApi('models/'+m+':generateContent',body);
+  let lastErr;
+  for(const m of new Set([get('gmodel'),...QZ_MODELS].filter(Boolean))){
+    try{const j=await qzGenModel(m,body);set('gmodel',m);return j}
+    catch(e){if(!qzSkip(e))throw e;lastErr=e}
   }
+  throw lastErr;
 }
 const qzHash=async blob=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);
 const qzB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
@@ -1891,7 +1891,16 @@ async function setAnswer(q,a,e){
 }
 async function aiCheck(q){
   if(!get('gkey'))return{msg:'Pehle Gemini key daalein.'};
-  const j=await inTime(qzGen({contents:[{parts:[{text:'Solve this Indian school or competitive exam MCQ carefully. Give correct as the 0-based option index, or -1 if no option or more than one option is correct or the question is unclear. sure is true only if you are certain. why is a short explanation in Hindi. '+JSON.stringify({question:q.t,options:q.o})}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'OBJECT',properties:{correct:{type:'INTEGER'},sure:{type:'BOOLEAN'},why:{type:'STRING'}},required:['correct','sure','why']}}}));
+  const body={contents:[{parts:[{text:'Solve this Indian school or competitive exam MCQ carefully. Give correct as the 0-based option index, or -1 if no option or more than one option is correct or the question is unclear. sure is true only if you are certain. why is a short explanation in Hindi. '+JSON.stringify({question:q.t,options:q.o})}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'OBJECT',properties:{correct:{type:'INTEGER'},sure:{type:'BOOLEAN'},why:{type:'STRING'}},required:['correct','sure','why']}}};
+  const checkModels=['gemini-3.6-flash','gemini-4-hydrogen','gemini-3-flash-preview','gemini-3.1-flash-lite'];
+  let j,lastErr;
+  for(const m of checkModels){
+    /* Gemini 4 temperature par 400 de sakta hai, isliye wahan nahi bhejte */
+    const b=m.startsWith('gemini-4')?{...body,generationConfig:{...body.generationConfig,temperature:undefined}}:body;
+    try{j=await inTime(qzGenModel(m,b));break}
+    catch(e){if(!qzSkip(e))throw e;lastErr=e}
+  }
+  if(!j)throw lastErr;
   const x=JSON.parse(j.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join(''));
   const L=n=>'ABCD'[n]||n+1,old=q.a,oldE=q.e;
   if(!x.sure||!q.o[x.correct])return{msg:'⚠️ AI ko pakka nahi, jawab nahi badla. '+x.why};
@@ -2750,11 +2759,12 @@ const inTime=p=>Promise.race([p,new Promise((ok,no)=>setTimeout(()=>no(Error('Ge
 let sortTimer=0,sortList=null,sortFor=null,sortKind='';
 function sortText(){
   if(!get('gkey'))return'';
-  if(sortErr)return`Sorting ruki: ${esc(sortErr)}${sortErr==='phone storage full'?'':' · 5 sec me khud retry'} · ${sortLeft} bache <button class="pri" data-a="resort">Retry</button>`;
+  if(sortErr)return`Sorting ruki: ${esc(sortErr)}${sortErr==='phone storage full'?'':' · 15 sec me khud retry'} · ${sortLeft} bache <button class="pri" data-a="resort">Retry</button>`;
   if(sorting)return`◌ Sorting chal rahi hai… ${sortLeft} bache`;
   return sortList&&!sortLeft?'✓ Sorting poori':'';
 }
 function paintSort(){const e=box.querySelector('#bqsort');if(e){const t=sortText();e.innerHTML=t;e.hidden=!t}}
+const PARALLEL_MODELS=['gemini-3.1-flash-lite','gemini-3.5-flash-lite'];
 async function aiFix(){
   if(sorting||!get('gkey')||Date.now()<sortWait)return;
   clearTimeout(sortTimer);sortErr='';
@@ -2768,22 +2778,38 @@ async function aiFix(){
   sorting=true;paintSort();
   const list=FIX.map((f,i)=>i+' = '+f.sec+' > '+f.name).join('\n');
   try{
-    for(let a=0;a<l.length;a+=40){
-      const part=l.slice(a,a+40);
-      const j=await inTime(qzGen({contents:[{parts:[{text:'Put each exam question into exactly one chapter, judging by its meaning. c is the chapter number, or -1 if none fits (maths, language, current affairs, computer and so on). Chapters:\n'+list+'\nQuestions:\n'+JSON.stringify(part.map((x,i)=>({i,q:x.q.t.slice(0,400),o:x.q.o.join(' | ').slice(0,200),from:x.ch})))}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{i:{type:'INTEGER'},c:{type:'INTEGER'}},required:['i','c']}}}}));
+    const BATCH=20,STEP=BATCH*PARALLEL_MODELS.length;
+    let lastErr;
+    for(let a=0;a<l.length;a+=STEP){
+      if(a)await qzSleep(4500);
+      const jobs=PARALLEL_MODELS.map((model,k)=>{
+        const part=l.slice(a+k*BATCH,a+(k+1)*BATCH);
+        if(!part.length)return null;
+        return inTime(qzGenModel(model,{contents:[{parts:[{text:'Put each exam question into exactly one chapter, judging by its meaning. c is the chapter number, or -1 if none fits (maths, language, current affairs, computer and so on). Chapters:\n'+list+'\nQuestions:\n'+JSON.stringify(part.map((x,i)=>({i,q:x.q.t.slice(0,400),o:x.q.o.join(' | ').slice(0,200),from:x.ch})))}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{i:{type:'INTEGER'},c:{type:'INTEGER'}},required:['i','c']}}}})).then(j=>({part,j})).catch(e=>({err:e}));
+      }).filter(Boolean);
+      const done=await Promise.all(jobs);
       const now=read('bq:ai2',{});
-      for(const x of JSON.parse(j.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('')))if(part[x.i])now[part[x.i].q.id]=FIX[x.c]?idOf(FIX[x.c]):'';
+      let saved=0;
+      for(const {part,j,err} of done){
+        if(err){lastErr=err;continue}
+        try{
+          for(const x of JSON.parse(j.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('')))if(part[x.i]){now[part[x.i].q.id]=FIX[x.c]?idOf(FIX[x.c]):'';saved++}
+        }catch(e){lastErr=e}
+      }
+      if(!saved)throw lastErr||Error('Gemini ne jawab nahi diya');
       if(!save('bq:ai2',now)){sortErr='phone storage full';break}
-      sortErr='';
-      sortLeft=Math.max(0,l.length-a-40);FC.delete(pdf);
+      sortLeft=l.filter(x=>!(x.q.id in now)).length;FC.delete(pdf);
       paintSort();
-      await qzSleep(6000);
     }
-    if(!sortErr){backup();if(!Z&&box.isConnected&&tab==='pdf'&&!sub&&!box.querySelector('.shade'))setTimeout(home,50)}
+    if(!sortErr){
+      backup();if(!Z&&box.isConnected&&tab==='pdf'&&!sub&&!box.querySelector('.shade'))setTimeout(home,50);
+      /* jo batch fail hua uske sawal agle retry me */
+      if(sortLeft)sortErr=lastErr?.status===429?'Gemini quota khatam':String(lastErr?.message||'kuch sawal bache').slice(0,90);
+    }
   }catch(e){sortErr=e.status===429?'Gemini quota khatam':String(e.message).slice(0,90)}
   sorting=false;
-  /* error par 5 sec me khud dobara; storage full ho to nahi, warna quota bekaar jayega */
-  if(sortErr&&sortErr!=='phone storage full'){sortWait=0;sortTimer=setTimeout(aiFix,5000)}
+  /* error par 15 sec me khud dobara; storage full ho to nahi, warna quota bekaar jayega */
+  if(sortErr&&sortErr!=='phone storage full'){sortWait=0;sortTimer=setTimeout(aiFix,15000)}
   paintSort();
 }
 function fixedChapters(l){
