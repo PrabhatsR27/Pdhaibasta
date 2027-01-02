@@ -42,6 +42,38 @@ const LOW_YIELD_RECHECK_THRESHOLD = 15; // <15 Qs wale done PDFs ek baar re-chec
 const PAGES_PER_CHUNK = 120; // Ek baar mein max 120 pages bhejega (1M token limit se kaafi neeche)
 const RUN_START = Date.now();
 
+// [subject, section, chapters] : naam index.html se hu-b-hu milne chahiye
+const CH = [
+  ['his', 'प्राचीन भारत', 'इतिहास के स्रोत|पाषाण काल|सिंधु सभ्यता|ऋग्वैदिक काल|उत्तर वैदिक काल|महाजनपद|बौद्ध धर्म|जैन धर्म|मौर्य साम्राज्य|मौर्योत्तर काल|गुप्त साम्राज्य|हर्ष और बाद का काल|संगम काल'],
+  ['his', 'मध्यकालीन भारत', 'राजपूत|चोल और दक्षिण भारत|अरब-तुर्क आक्रमण|गुलाम और खिलजी वंश|तुगलक से लोदी|विजयनगर-बहमनी|भक्ति-सूफी|बाबर से शेरशाह|अकबर से औरंगजेब|मराठा'],
+  ['his', 'आधुनिक भारत', 'यूरोपीय आगमन|कंपनी का विस्तार|भूमि और आर्थिक नीति|गवर्नर-वायसराय|1857 का विद्रोह|किसान-जनजातीय विद्रोह|समाज सुधार|प्रेस-शिक्षा|कांग्रेस और उदारवादी|स्वदेशी और गरम दल|गांधी: असहयोग|सविनय अवज्ञा|भारत छोड़ो से आज़ादी|क्रांतिकारी|बिहार का इतिहास|विश्व इतिहास'],
+  ['pol', 'राजव्यवस्था', 'संविधान निर्माण|प्रस्तावना-अनुसूची|संघ और नागरिकता|मौलिक अधिकार|नीति निदेशक-कर्तव्य|राष्ट्रपति-उपराष्ट्रपति|प्रधानमंत्री-मंत्रिपरिषद|संसद|राज्य सरकार|सर्वोच्च न्यायालय|उच्च-अधीनस्थ न्यायालय|पंचायत-नगरपालिका|चुनाव-दल|आयोग|केंद्र-राज्य संबंध|आपातकाल|संविधान संशोधन'],
+  ['geo', 'भूगोल', 'सौरमंडल|पृथ्वी की गतियाँ|भू-आकृतियाँ|वायुमंडल|महासागर|महाद्वीप|भारत की स्थिति|पर्वत-पठार-मैदान|नदियाँ|जलवायु|मिट्टी|वन-वन्यजीव|कृषि|खनिज-ऊर्जा|उद्योग|परिवहन|जनसंख्या|बिहार का भूगोल'],
+  ['sci', 'भौतिकी', 'मापन|गति|बल|गुरुत्व|कार्य-ऊर्जा|दाब|ऊष्मा|ध्वनि|प्रकाश|विद्युत|चुंबकत्व|आधुनिक भौतिकी|अंतरिक्ष'],
+  ['sci', 'रसायन विज्ञान', 'पदार्थ|परमाणु संरचना|आवर्त सारणी|रासायनिक बंधन|अभिक्रिया|अम्ल-क्षार-लवण|धातु-अधातु|कार्बन यौगिक|ईंधन|दैनिक रसायन'],
+  ['sci', 'जीव विज्ञान', 'कोशिका|ऊतक|वर्गीकरण|पाचन-पोषण|श्वसन-रक्त|उत्सर्जन|तंत्रिका-हार्मोन|कंकाल-ज्ञानेंद्रियाँ|रोग|पौधे|जनन|आनुवंशिकी|पर्यावरण'],
+  ['gk', 'स्टैटिक GK', 'महत्वपूर्ण दिवस-थीम|पुरस्कार-सम्मान|पुस्तकें-लेखक|अंतरराष्ट्रीय संगठन-मुख्यालय|खेल-खिलाड़ी-शब्दावली|कला-संस्कृति-नृत्य-त्योहार|प्रमुख संस्थान-अनुसंधान केंद्र|प्रथम-सर्वाधिक-सबसे बड़ा|कंप्यूटर-प्रौद्योगिकी|बिहार-यूपी विशेष GK'],
+  ['ca', 'करेंट अफेयर्स', 'नियुक्तियाँ-चर्चित व्यक्ति|पुरस्कार-सम्मान (CA)|खेल समसामयिकी|सरकारी योजनाएँ-नीतियाँ|सूचकांक-रिपोर्ट-रैंकिंग|सैन्य अभ्यास-रक्षा|सम्मेलन-समझौते-बैठकें|विज्ञान-अंतरिक्ष-प्रौद्योगिकी|अर्थव्यवस्था-बजट-बैंकिंग|राष्ट्रीय-अंतरराष्ट्रीय घटनाक्रम|बिहार-यूपी करेंट अफेयर्स|निधन-पुस्तकें-दिवस (CA)']
+];
+
+const TAG_SUBS = ['his', 'pol', 'geo', 'sci', 'gk', 'ca', 'eco', 'env', 'math', 'reason', 'hindi', 'eng', 'sans', 'comp', 'teach', 'child', 'life'];
+const FIXED = CH.flatMap(([s, sec, l]) => l.split('|').map(c => s + '|' + sec + '|' + c));
+const FIXED_NAMES = new Set(FIXED.map(v => { const p = v.split('|'); return p[0] + '|' + p[2]; }));
+
+// Gemini ke jawab se x.g aur x.m banao; galat ho to khali chhodo, tag_chapters.mjs baad mein lagayega
+function tagFields(x) {
+  const p = String(x.tag || '').split('|').map(v => v.trim());
+  const out = {};
+  const s = p[0].toLowerCase(), ch = p[p.length - 1];
+  if (p.length >= 2 && TAG_SUBS.includes(s) && ch) {
+    if (FIXED_NAMES.has(s + '|' + ch)) out.g = s + '|' + ch;
+    else if (p.length === 3 && p[1]) out.g = s + '|' + p[1] + '|' + ch;
+  }
+  const m = String(x.month || '').trim();
+  if (/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(m)) out.m = m;
+  return out;
+}
+
 // Strict Audit Check: Kaun sa PDF dubara scan hona chahiye
 function getRecheckReason(rec) {
   if (!rec || !rec.done) return null;
@@ -123,8 +155,23 @@ async function listDrive(token, q) {
 }
 
 async function saveQuizToDrive(token, quizFileId, byId) {
-  const body = JSON.stringify({ v: 1, src: [...byId.values()] });
-  if (!quizFileId) {
+  let src = [...byId.values()];
+  if (quizFileId) {
+    // taaza file padho; sirf is run mein badle record milao
+    const latest = await (await driveApi(`${API}/${quizFileId}?alt=media`, token)).json();
+    const out = new Map(latest.src.map(r => [r.id, r]));
+    const key = x => x.t + x.o.join('|');
+    for (const r of src) {
+      if (!(r.u >= RUN_START)) continue;
+      const old = out.get(r.id);
+      if (!old) { out.set(r.id, r); continue; }
+      const qs = new Map(old.q.map(x => [key(x), x]));
+      for (const x of r.q) if (!qs.has(key(x))) qs.set(key(x), x);
+      const { done, recheckDone, recheckP1Done, stopReason, skip, pageOffset, tries, u } = r;
+      out.set(r.id, { ...old, done, recheckDone, recheckP1Done, stopReason, skip, pageOffset, tries, u, q: [...qs.values()] });
+    }
+    src = [...out.values()];
+  } else {
     const dirs = await listDrive(token, "trashed=false and appProperties has { key='bastaDir' and value='1' }");
     const meta = { name: 'basta-quiz.json', parents: dirs[0] ? [dirs[0].id] : [], appProperties: { bastaQuiz: '1' } };
     quizFileId = (await (await driveApi(API, token, {
@@ -136,7 +183,7 @@ async function saveQuizToDrive(token, quizFileId, byId) {
   await driveApi(`https://www.googleapis.com/upload/drive/v3/files/${quizFileId}?uploadType=media`, token, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-    body
+    body: JSON.stringify({ v: 1, src })
   });
   return quizFileId;
 }
@@ -402,7 +449,8 @@ async function main() {
   let quizFileId = found[0]?.id || null;
   let data = { v: 1, src: [] };
   if (quizFileId) {
-    data = await (await driveApi(`${API}/${quizFileId}?alt=media`, token)).json().catch(() => ({ v: 1, src: [] }));
+    // file na padhi ja sake to run yahin ruke, warna purane sawal mit sakte hain
+    data = await (await driveApi(`${API}/${quizFileId}?alt=media`, token)).json();
   }
 
   const byId = new Map((data.src || []).map(r => [r.id, r]));
@@ -444,6 +492,13 @@ async function main() {
   let anyUpdated = false;
   let fastSkipped = 0;
 
+  // fixed chapter + pehle se bane naye naam
+  const known = new Set(FIXED);
+  for (const r of byId.values()) {
+    if (r.board) continue;
+    for (const x of r.q || []) if (x.g?.split('|').length === 3) known.add(x.g);
+  }
+
   const S1 = { type: 'STRING' };
   const schema = {
     type: 'ARRAY',
@@ -456,9 +511,11 @@ async function main() {
         fromKey: { type: 'BOOLEAN' },
         explain: S1,
         subject: { type: 'STRING', enum: SUB_KEYS },
-        topic: S1
+        topic: S1,
+        tag: S1,
+        month: S1
       },
-      required: ['question', 'options', 'answer', 'fromKey', 'explain', 'subject', 'topic']
+      required: ['question', 'options', 'answer', 'fromKey', 'explain', 'subject', 'topic', 'tag', 'month']
     }
   };
 
@@ -560,7 +617,7 @@ async function main() {
       console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Scanning: ${rec.n} [pages ${chunk.startPage + 1}-${chunk.endPage}/${chunk.totalPages}] (skip: ${rec.skip}, empty: ${emptyStreak}/${MAX_EMPTY_STREAK}, savedSoFar: ${rec.q.length})`);
 
       try {
-        const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 60. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
+        const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 60. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}]. tag: "subject|section|chapter" judged by the meaning of the question; copy an entry of the TAG LIST exactly if one fits, otherwise write a short broad Hindi chapter name (2-4 words) with subject from [${TAG_SUBS.join(', ')}]. month: "YYYY-MM" or "YYYY" only if the question clearly mentions it, else "".\nTAG LIST:\n${[...known].join('\n')}`;
 
         const j = await geminiCall(
           { generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0 } },
@@ -581,7 +638,9 @@ async function main() {
           if (have.has(k)) continue;
           have.add(k);
           fresh++;
-          rec.q.push({ v: 1, t: x.question, o: x.options, a: x.answer, k: !!x.fromKey, e: x.explain || '', s: x.subject, c: x.topic || '' });
+          rec.q.push({ v: 1, t: x.question, o: x.options, a: x.answer, k: !!x.fromKey, e: x.explain || '', s: x.subject, c: x.topic || '', ...tagFields(x) });
+          const g = rec.q[rec.q.length - 1].g;
+          if (g?.split('|').length === 3) known.add(g);
         }
 
         rec.skip += part.length;
