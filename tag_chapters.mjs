@@ -120,7 +120,23 @@ for (const r of first) {
 }
 
 const all = [...todo];
-console.log('Chapter / GK / CA baaki: ' + all.length);
+// ginti: ek jaisa sawal ek hi baar gino
+function stats(src, title) {
+  const total = new Set(), tagged = new Set();
+  for (const r of src) {
+    if (r.board) continue;
+    for (const x of r.q) {
+      total.add(sig(x));
+      if (x.g) tagged.add(sig(x));
+    }
+  }
+  console.log('===== ' + title + ' =====');
+  console.log('Total sawal   : ' + total.size);
+  console.log('Tag lag chuka : ' + tagged.size);
+  console.log('Tag baaki     : ' + (total.size - tagged.size));
+}
+stats(first, 'Shuru mein');
+console.log('Is run mein lagane ki koshish: ' + all.length);
 const clean = v => String(v || '').replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
 
 try {
@@ -151,6 +167,7 @@ try {
       const m = /^\d{4}(-(0[1-9]|1[0-2]))?$/.test(clean(y.m)) ? clean(y.m) : '';
       done.set(part[y.i][0], { g, m });
     }
+    console.log('Jaanche: ' + Math.min(a + BATCH, all.length) + ' / ' + all.length);
     if (b % 10 === 0) await save();
     await sleep(5000);
   }
@@ -158,6 +175,7 @@ try {
   console.error('Pass 1 error:', e.message);
 }
 await save();
+stats((await load()).src, 'Tag ke baad');
 
 // ===== PASS 2: NCERT / Bihar / UP chapter links (x.nc) =====
 const ghRes = await fetch('https://raw.githubusercontent.com/PrabhatsR27/Pdhaibasta/main/basta-quiz.json');
