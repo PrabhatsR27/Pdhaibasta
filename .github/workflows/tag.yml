@@ -2,6 +2,8 @@ name: Tag chapters
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '30 20 * * *' # roz raat 2:00 baje (IST)
 
 permissions:
   contents: read
