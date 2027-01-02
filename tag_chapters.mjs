@@ -19,6 +19,52 @@ const CH = [
   ['ca', 'करेंट अफेयर्स', 'नियुक्तियाँ-चर्चित व्यक्ति|पुरस्कार-सम्मान (CA)|खेल समसामयिकी|सरकारी योजनाएँ-नीतियाँ|सूचकांक-रिपोर्ट-रैंकिंग|सैन्य अभ्यास-रक्षा|सम्मेलन-समझौते-बैठकें|विज्ञान-अंतरिक्ष-प्रौद्योगिकी|अर्थव्यवस्था-बजट-बैंकिंग|राष्ट्रीय-अंतरराष्ट्रीय घटनाक्रम|बिहार-यूपी करेंट अफेयर्स|निधन-पुस्तकें-दिवस (CA)']
 ];
 
+// Tag ka version: sabko dobara tag karwana ho to yeh number badha dein
+const VER = 2;
+
+// Bade chapter -> alag-alag topic. Tag banega: subject|bada chapter|topic
+const SPLIT = {
+  his: {
+    'विश्व इतिहास': 'प्राचीन विश्व सभ्यताएँ|मध्यकालीन विश्व और सामंतवाद|पुनर्जागरण|धर्म सुधार आंदोलन|भौगोलिक खोजें|इंग्लैंड की क्रांति|अमेरिकी क्रांति|फ्रांसीसी क्रांति|नेपोलियन|औद्योगिक क्रांति|इटली का एकीकरण|जर्मनी का एकीकरण|साम्राज्यवाद-उपनिवेशवाद|चीन का इतिहास|जापान का इतिहास|प्रथम विश्व युद्ध|रूसी क्रांति|विश्व आर्थिक महामंदी|फासीवाद-नाज़ीवाद|द्वितीय विश्व युद्ध|शीत युद्ध|एशिया-अफ्रीका में स्वतंत्रता आंदोलन',
+    'बिहार का इतिहास': 'प्राचीन बिहार|मध्यकालीन बिहार|बिहार में 1857|बिहार के किसान-जनजातीय आंदोलन|चंपारण सत्याग्रह|बिहार में राष्ट्रीय आंदोलन|आधुनिक बिहार का गठन'
+  },
+  geo: {
+    'महाद्वीप': 'एशिया|यूरोप|अफ्रीका|उत्तरी अमेरिका|दक्षिणी अमेरिका|ऑस्ट्रेलिया-ओशिनिया|अंटार्कटिका',
+    'बिहार का भूगोल': 'बिहार: स्थिति और भौतिक स्वरूप|बिहार की नदियाँ|बिहार की जलवायु-मिट्टी|बिहार की कृषि-सिंचाई|बिहार के वन-वन्यजीव|बिहार के खनिज-उद्योग|बिहार की जनसंख्या|बिहार का परिवहन'
+  },
+  gk: {
+    'कला-संस्कृति-नृत्य-त्योहार': 'शास्त्रीय नृत्य|लोक नृत्य|संगीत और वाद्य यंत्र|चित्रकला|स्थापत्य और स्मारक|त्योहार और मेले',
+    'खेल-खिलाड़ी-शब्दावली': 'क्रिकेट|हॉकी-फुटबॉल|ओलंपिक और एशियाई खेल|अन्य खेल|खेल शब्दावली और ट्रॉफी'
+  }
+};
+
+// Jin vishayon ki fixed list nahi thi: subject -> section -> topic
+const EXTRA = {
+  eco: { 'अर्थशास्त्र': 'बुनियादी अवधारणाएँ|राष्ट्रीय आय|मुद्रा और बैंकिंग|मुद्रास्फीति|बजट और कर|पंचवर्षीय योजनाएँ-नीति आयोग|गरीबी-बेरोज़गारी|कृषि अर्थव्यवस्था|उद्योग और व्यापार|अंतरराष्ट्रीय आर्थिक संस्थाएँ' },
+  env: { 'पर्यावरण अध्ययन': 'पारिस्थितिकी तंत्र|जैव विविधता|राष्ट्रीय उद्यान-अभयारण्य|प्रदूषण|जलवायु परिवर्तन|प्राकृतिक संसाधन-संरक्षण|पर्यावरण कानून-सम्मेलन|आपदा प्रबंधन' },
+  math: {
+    'अंकगणित': 'संख्या पद्धति|लघुत्तम-महत्तम|भिन्न-दशमलव|सरलीकरण|घात-करणी|प्रतिशत|लाभ-हानि|साधारण ब्याज|चक्रवृद्धि ब्याज|अनुपात-समानुपात|औसत|समय-कार्य|चाल-समय-दूरी|मिश्रण|आयु',
+    'उच्च गणित': 'बीजगणित|ज्यामिति|क्षेत्रमिति|त्रिकोणमिति|निर्देशांक ज्यामिति|सांख्यिकी|प्रायिकता'
+  },
+  reason: { 'तर्कशक्ति': 'श्रृंखला|सादृश्यता|वर्गीकरण|कोडिंग-डिकोडिंग|रक्त संबंध|दिशा ज्ञान|क्रम-व्यवस्था|घड़ी-कैलेंडर|वेन आरेख|न्याय निगमन|पहेली|आकृति आधारित' },
+  hindi: {
+    'हिंदी व्याकरण': 'वर्ण-वर्तनी|संधि|समास|उपसर्ग-प्रत्यय|संज्ञा-सर्वनाम-विशेषण|क्रिया-काल|कारक|लिंग-वचन|पर्यायवाची|विलोम|मुहावरे-लोकोक्तियाँ|वाक्य शुद्धि|रस-छंद-अलंकार',
+    'हिंदी साहित्य': 'साहित्य का इतिहास|कवि-लेखक और रचनाएँ|अपठित गद्यांश-पद्यांश'
+  },
+  eng: { 'अंग्रेज़ी': 'Parts of Speech|Tenses|Articles|Prepositions|Voice|Narration|Synonyms-Antonyms|Idioms-Phrases|One Word Substitution|Spelling|Error Correction|Comprehension|Literature' },
+  sans: { 'संस्कृत': 'संस्कृत संधि|संस्कृत समास|शब्द रूप|धातु रूप|संस्कृत कारक-विभक्ति|संस्कृत प्रत्यय|अनुवाद|संस्कृत साहित्य' },
+  comp: { 'कंप्यूटर': 'कंप्यूटर का इतिहास|हार्डवेयर|मेमोरी-स्टोरेज|सॉफ्टवेयर-ऑपरेटिंग सिस्टम|MS Office|इंटरनेट-नेटवर्क|साइबर सुरक्षा|संख्या प्रणाली-प्रोग्रामिंग' },
+  teach: { 'शिक्षण अभिरुचि': 'शिक्षण विधियाँ|शिक्षण सिद्धांत-सूत्र|पाठ योजना|मूल्यांकन|शिक्षा नीतियाँ-आयोग|शिक्षक और कक्षा प्रबंधन' },
+  child: { 'बाल विकास': 'वृद्धि और विकास|पियाजे-कोहलबर्ग-वाइगोत्स्की|अधिगम के सिद्धांत|बुद्धि|व्यक्तित्व|अभिप्रेरणा|समावेशी शिक्षा' },
+  life: { 'जीवन कौशल': 'स्वास्थ्य और स्वच्छता|प्राथमिक उपचार|संचार कौशल|नैतिक मूल्य|सड़क और घरेलू सुरक्षा' }
+};
+
+const TOPICS = [
+  ...CH.flatMap(([s, sec, l]) => l.split('|').filter(c => !SPLIT[s]?.[c]).map(c => s + '|' + sec + '|' + c)),
+  ...[SPLIT, EXTRA].flatMap(o => Object.entries(o).flatMap(([s, secs]) =>
+    Object.entries(secs).flatMap(([sec, l]) => l.split('|').map(c => s + '|' + sec + '|' + c))))
+];
+
 const BATCH = 40, END = Date.now() + 45 * 60 * 1000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sig = q => q.t + q.o.join('|');
@@ -58,15 +104,16 @@ async function save() {
     if (r.board) continue;
     for (const x of r.q) {
       const val = done.get(sig(x));
-      if (!val || !val.g || x.g) continue;
+      if (!val || x.gv === VER) continue;
       x.g = val.g;
+      x.gv = VER;
       if (val.m) x.m = val.m;
       r.u = Date.now();
       n++;
     }
   }
   if (n) await upload(data);
-  console.log('Saved (x.g / x.m): ' + n);
+  console.log('Saved (naya tag): ' + n);
 }
 
 let k = 0;
@@ -104,19 +151,20 @@ const schemaPass2 = arr({ i: INT, c: INT });
 // ===== PASS 1: Smart chapter tag (x.g) + month (x.m) =====
 const first = (await load()).src;
 
-// chapter list: fixed + pehle se bane naye naam, taaki ek topic ke do naam na banein
-const known = new Set(CH.flatMap(([s, sec, l]) => l.split('|').map(c => s + '|' + sec + '|' + c)));
-const fixedNames = new Set([...known].map(v => { const p = v.split('|'); return p[0] + '|' + p[2]; }));
+// topic list: fixed + is version mein bane naye naam (purane chaude naam shamil nahi)
+const known = new Set(TOPICS);
+// index.html wale chapter 2-part tag rehte hain; toote hue bade chapter isme nahi
+const fixedNames = new Set(CH.flatMap(([s, , l]) => l.split('|').filter(c => !SPLIT[s]?.[c]).map(c => s + '|' + c)));
 for (const r of first) {
   if (r.board) continue;
-  for (const x of r.q) if (x.g?.split('|').length === 3) known.add(x.g);
+  for (const x of r.q) if (x.gv === VER && x.g?.split('|').length === 3) known.add(x.g);
 }
 
 const todo = new Map();
 for (const r of first) {
   if (r.board) continue;
   for (const x of r.q) {
-    if (!x.g) todo.set(sig(x), { x, from: (x.c || '') + (r.ch ? ' | ' + r.ch : '') + (r.n ? ' | ' + r.n : '') });
+    if (x.gv !== VER) todo.set(sig(x), { x, from: (x.c || '') + (r.ch ? ' | ' + r.ch : '') + (r.n ? ' | ' + r.n : '') });
   }
 }
 
@@ -128,25 +176,27 @@ function stats(src, title) {
     if (r.board) continue;
     for (const x of r.q) {
       total.add(sig(x));
-      if (x.g) tagged.add(sig(x));
+      if (x.gv === VER) tagged.add(sig(x));
     }
   }
   console.log('===== ' + title + ' =====');
   console.log('Total sawal   : ' + total.size);
-  console.log('Tag lag chuka : ' + tagged.size);
+  console.log('Naya tag laga : ' + tagged.size);
   console.log('Tag baaki     : ' + (total.size - tagged.size));
 }
 stats(first, 'Shuru mein');
 console.log('Is run mein lagane ki koshish: ' + all.length);
 const clean = v => String(v || '').replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
 
-try {
+let fails = 0;
   for (let a = 0, b = 1; a < all.length && Date.now() < END; a += BATCH, b++) {
+    try {
     const part = all.slice(a, a + BATCH);
     const out = await ask(
       'Classify each exam question into one subject (s), section (sec) and chapter (ch), judging by its meaning.\n' +
       'If an entry in the list below (subject|section|chapter) fits, copy it exactly.\n' +
-      'Only if none fits, create a short, broad, standard Hindi chapter name (2-4 words) and section. Reuse the same new name for similar questions.\n' +
+      'Always pick the most specific topic. Never use a catch-all name such as a whole subject or विश्व इतिहास.\n' +
+      'Only if none fits, create a short, specific, standard Hindi topic name (2-4 words) under the closest section. Reuse the same new name for similar questions.\n' +
       'm is "YYYY-MM" only if the question or "from" clearly mentions a month and year, "YYYY" if only a year is clear, otherwise "".\n' +
       'List:\n' + [...known].join('\n') +
       '\nQuestions:\n' +
@@ -161,7 +211,7 @@ try {
     for (const y of out) {
       if (!part[y.i]) continue;
       const s = clean(y.s).toLowerCase(), sec = clean(y.sec), ch = clean(y.ch);
-      if (!SUBS.includes(s) || !ch) continue;
+      if (!SUBS.includes(s) || !ch || SPLIT[s]?.[ch]) continue; // bada naam aaya to agli run mein dobara
       // fixed chapter: 2-part, naya chapter: 3-part
       const g = fixedNames.has(s + '|' + ch) ? s + '|' + ch : sec ? s + '|' + sec + '|' + ch : s + '|' + ch;
       if (!fixedNames.has(s + '|' + ch) && sec) known.add(g);
@@ -171,12 +221,27 @@ try {
     console.log('Jaanche: ' + Math.min(a + BATCH, all.length) + ' / ' + all.length);
     if (b % 10 === 0) await save();
     await sleep(2000);
+      fails = 0;
+    } catch (e) {
+      console.error('Pass 1 batch ' + b + ' chhoda:', e.message);
+      if (e.message.includes('limit khatam') || ++fails >= 5) break;
+    }
   }
-} catch (e) {
-  console.error('Pass 1 error:', e.message);
-}
 await save();
 stats((await load()).src, 'Tag ke baad');
+
+// ===== Har topic mein kitne sawal =====
+const perTag = new Map();
+for (const r of (await load()).src) {
+  if (r.board) continue;
+  for (const x of r.q) {
+    if (x.gv !== VER) continue;
+    if (!perTag.has(x.g)) perTag.set(x.g, new Set());
+    perTag.get(x.g).add(sig(x));
+  }
+}
+console.log('===== Topic-wise ginti =====');
+for (const [g, s] of [...perTag].sort((a, b) => b[1].size - a[1].size)) console.log(s.size + '  ' + g.replace(/\|/g, ' > '));
 
 // ===== PASS 2: NCERT / Bihar / UP chapter links (x.nc) =====
 const ghRes = await fetch('https://raw.githubusercontent.com/PrabhatsR27/Pdhaibasta/main/basta-quiz.json');
@@ -223,6 +288,7 @@ async function saveLinks() {
 
 const now = (await load()).src;
 try {
+  let fails = 0;
   for (const s of ['his', 'pol', 'geo', 'sci']) {
     const chs = [...NC.values()].filter(c => c.sub === s || (s !== 'sci' && c.sub === 'sst'));
     if (!chs.length) continue;
@@ -238,6 +304,7 @@ try {
     const l = [...m];
     const names = chs.map((c, i) => i + ' = ' + c.key + ' (e.g. ' + c.eg.join(' / ') + ')').join('\n');
     for (let a = 0, b = 1; a < l.length && Date.now() < END + 5 * 60 * 1000; a += BATCH, b++) {
+      try {
       const part = l.slice(a, a + BATCH);
       const out = await ask(
         'For each question pick the textbook chapters that teach it, at most one per board (NCERT, Bihar, UP), judging by meaning. ' +
@@ -256,6 +323,11 @@ try {
       }
       if (b % 10 === 0) await saveLinks();
       await sleep(2000);
+        fails = 0;
+      } catch (e) {
+        console.error('Pass 2 batch ' + b + ' chhoda:', e.message);
+        if (e.message.includes('limit khatam') || ++fails >= 5) throw e;
+      }
     }
   }
 } catch (e) {
