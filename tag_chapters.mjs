@@ -19,7 +19,7 @@ const CH = [
   ['ca', 'करेंट अफेयर्स', 'नियुक्तियाँ-चर्चित व्यक्ति|पुरस्कार-सम्मान (CA)|खेल समसामयिकी|सरकारी योजनाएँ-नीतियाँ|सूचकांक-रिपोर्ट-रैंकिंग|सैन्य अभ्यास-रक्षा|सम्मेलन-समझौते-बैठकें|विज्ञान-अंतरिक्ष-प्रौद्योगिकी|अर्थव्यवस्था-बजट-बैंकिंग|राष्ट्रीय-अंतरराष्ट्रीय घटनाक्रम|बिहार-यूपी करेंट अफेयर्स|निधन-पुस्तकें-दिवस (CA)']
 ];
 
-const BATCH = 40, END = Date.now() + 15 * 60 * 1000;
+const BATCH = 40, END = Date.now() + 45 * 60 * 1000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sig = q => q.t + q.o.join('|');
 
@@ -87,6 +87,7 @@ async function ask(text, schema) {
         ?.filter(p => p.text && !p.thought)
         .map(p => p.text)
         .join('') || '[]';
+      k++; // har request agli key se, taaki ek key par bojh na pade
       return JSON.parse(txt);
     }
     console.warn('Key ' + (k % KEYS.length + 1) + ' (' + model + '): ' + r.status);
@@ -169,7 +170,7 @@ try {
     }
     console.log('Jaanche: ' + Math.min(a + BATCH, all.length) + ' / ' + all.length);
     if (b % 10 === 0) await save();
-    await sleep(5000);
+    await sleep(2000);
   }
 } catch (e) {
   console.error('Pass 1 error:', e.message);
@@ -254,7 +255,7 @@ try {
         links.set(key, got);
       }
       if (b % 10 === 0) await saveLinks();
-      await sleep(5000);
+      await sleep(2000);
     }
   }
 } catch (e) {
