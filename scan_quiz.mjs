@@ -35,9 +35,9 @@ const QZFULL = /(^|[^a-z])(bpsc|tre|ssc|ctet|stet|upsc|pyq|full[ _-]*(test|mock|
 const SUB_KEYS = ['history','polity','geo','math','reason','eng','hindi','sci','comp','ca','phy','chem','bio','eco','env','sst','sans','teach','child','gk','life'];
 
 const MAX_BATCHES_PER_RUN = 150;
-const MAX_SKIP_PER_PDF = 5000; // Bade PDFs/chunks ke liye limit 2000 se 5000
+const MAX_SKIP_PER_PDF = 5000; // Bade PDFs/chunks ke liye limit 5000
 const MAX_RUN_MS = 20 * 60 * 1000;
-const MAX_EMPTY_STREAK = 2;
+const MAX_EMPTY_STREAK = 4; // 2 ki jagah 4 taaki chunk jaldi close na ho
 const LOW_YIELD_RECHECK_THRESHOLD = 15; // <15 Qs wale done PDFs ek baar re-check honge
 const PAGES_PER_CHUNK = 120; // Ek baar mein max 120 pages bhejega (1M token limit se kaafi neeche)
 const RUN_START = Date.now();
@@ -395,7 +395,7 @@ ${JSON.stringify(payload)}`;
 const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
 async function main() {
-  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API + Auto Page-Chunking (${PAGES_PER_CHUNK}p) + Full Auto-Audit].`);
+  console.log(`Loaded ${API_KEYS.length} Gemini API key(s) [Files API + Auto Page-Chunking (${PAGES_PER_CHUNK}p) + EmptyStreak=${MAX_EMPTY_STREAK}].`);
   const token = await getAccessToken();
 
   const found = await listDrive(token, "trashed=false and appProperties has { key='bastaQuiz' and value='1' }");
@@ -495,14 +495,12 @@ async function main() {
     const recheckReason = getRecheckReason(rec);
     if (recheckReason) {
       if (recheckReason === 'error_retry' || recheckReason === 'max_skip_resume') {
-        // Jahan ruka tha (pageOffset / skip) wahin se resume karega
         console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [AUTO-RESUME: ${recheckReason}] ${rec.n} (pageOffset: ${rec.pageOffset || 0}, skip: ${rec.skip || 0}, savedSoFar: ${rec.q.length})`);
         rec.done = false;
         rec.tries = 0;
         if (recheckReason === 'max_skip_resume') rec.recheckDone = true;
         rec.stopReason = recheckReason;
       } else {
-        // empty_streak_audit / low_yield_audit -> Ek baar fresh skip: 0 se re-check
         console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [AUTO-AUDIT: ${recheckReason}] ${rec.n} (savedSoFar: ${rec.q.length})`);
         rec.done = false;
         rec.recheckDone = true;
@@ -535,6 +533,14 @@ async function main() {
       byName.set(name, rec);
     }
 
+    // One-time safety re-check for EDU TERIA pages 1-120 (hatane ki zaroorat nahi)
+    if (rec.n === 'EDU TERIA NCERT All OUT Hindi 2026' && !rec.recheckP1Done) {
+      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] [ONE-TIME P1 RECHECK] ${rec.n}`);
+      rec.pageOffset = 0;
+      rec.skip = 0;
+      rec.recheckP1Done = true;
+    }
+
     if (typeof rec.pageOffset !== 'number') rec.pageOffset = 0;
     const chunk = await slicePdfChunk(pdfBuffer, rec.pageOffset, PAGES_PER_CHUNK);
     const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
@@ -544,7 +550,7 @@ async function main() {
     console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Chunk pages ${chunk.startPage + 1}-${chunk.endPage} / ${chunk.totalPages} : ${rec.n}`);
 
     while (!rec.done && batchesThisRun < MAX_BATCHES_PER_RUN && !isTimeUp()) {
-      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Scanning: ${rec.n} [pages ${chunk.startPage + 1}-${chunk.endPage}/${chunk.totalPages}] (skip: ${rec.skip}, savedSoFar: ${rec.q.length})`);
+      console.log(`[${elapsedStr()}] [PDF ${pdfNum}/${totalPdfs}] Scanning: ${rec.n} [pages ${chunk.startPage + 1}-${chunk.endPage}/${chunk.totalPages}] (skip: ${rec.skip}, empty: ${emptyStreak}/${MAX_EMPTY_STREAK}, savedSoFar: ${rec.q.length})`);
 
       try {
         const prompt = `STRICT RULE: copy only multiple choice questions that are already printed in this PDF, with their printed options. Never write, rephrase, translate or complete a question yourself. Never turn notes, headings or paragraphs into questions. If nothing qualifies, return an empty array. Skip the first ${rec.skip} questions and return the next 60. Keep original language. IMPORTANT FOR HINDI/DEVANAGARI: fix any broken PDF font encoding or doubled matras (e.g., fix "परियौजनाा" to "परियोजना", "हौगाा" to "होगा", "पटनाा" to "पटना") so the Hindi text is clean and properly spelled Unicode Devanagari. options: choices without letters. answer: 0-based index. fromKey: true only if PDF gives answer. explain: one short line. topic: short chapter name. subject: one of [${SUB_KEYS.join(', ')}].`;
