@@ -1631,10 +1631,10 @@ function qzPlay(title,key,list,back=quizHome){
     const c=el('div','','qz');$('list').append(c);
     if(i>=list.length){
       const done=el('div','','qz-card qz-end');
-      done.append(el('small','Your score'),el('strong',score+' / '+list.filter(x=>x.q.a>=0).length),el('small','Skipped: '+list.filter((x,n)=>!(n in picks)).length),el('small','Time: '+mmss(used())+' / '+mmss(list.length*LIMIT)),
-        el('button','Start again','qz-go',restart),el('button','Review questions','plain',()=>go(0)));
+      done.append(el('small','Your score'),el('strong',score+' / '+list.filter(x=>x.q.a>=0).length),Object.assign(el('div','','res3'),{innerHTML:[['Correct',list.filter((x,n)=>n in picks&&picks[n]===x.q.a).length,'g'],['Wrong',wrongNow().length,'r'],['Skipped',list.filter((x,n)=>!(n in picks)).length,'y']].map(a=>`<div class="${a[2]}"><b>${a[1]}</b><small>${a[0]}</small></div>`).join('')}),el('small','Time: '+mmss(used())+' / '+mmss(list.length*LIMIT)),
+        el('button','Start again',wrongNow().length?'plain':'qz-go',restart),el('button','Review questions','plain',()=>go(0)));
       const w=wrongNow(),k=skipNow(),base=title.replace(/^(Retry · )+/,'');
-      const again=(label,l)=>{if(l.length)done.append(el('button',label+' ('+l.length+')','plain',()=>qzPlay('Retry · '+base,'',l.slice(),back)))};
+      const again=(label,l)=>{if(l.length)done.append(el('button',label+' ('+l.length+')',label.startsWith('❌')?'qz-go':'plain',()=>qzPlay('Retry · '+base,'',l.slice(),back)))};
       again('❌ Retry wrong',w);again('⏭ Retry skipped',k);if(w.length&&k.length)again('🔁 Retry both',[...w,...k]);
       c.append(done);return;
     }
@@ -1671,7 +1671,7 @@ function qzPlay(title,key,list,back=quizHome){
     });
     card.append(...btns);
     if(q.v===0)card.append(el('small','ℹ️ Scanned PDF: this question could not be matched with the PDF automatically.'));
-    let ask=false;const bad=el('button','🗑 Wrong question, remove','qz-bad',async()=>{
+    let ask=false;const bad=el('button','🗑 Remove','qz-bad',async()=>{
       if(!ask){ask=true;bad.textContent='Remove for sure?';return}
       const f=await qzGet(r.id);if(f){f.q=f.q.filter(x=>!(x.t===q.t&&x.o.join()===q.o.join()));await qzPut(f)}
       if(i in picks&&picks[i]===q.a)score--;
@@ -1905,9 +1905,24 @@ function fulls(){
   }).filter(f=>f.qs.length).sort((a,b)=>b.qs.length-a.qs.length);
 }
 const bySub=qs=>{const g=new Map();qs.forEach((q,n)=>{const k=q.sub||(Z?.ch.s&&Z.ch.s!=='full'?nameOf(Z.ch.s):'Questions');if(!g.has(k))g.set(k,[]);g.get(k).push(n)});return g};
+/* Revision: har galat aur skip sawal, sabse naya haal */
+function revLists(){
+  const m=new Map(),key=q=>hash(q.t+q.o.join('|'));
+  for(const[k,v] of Object.entries(revAbsorb(hist())))m.set(+k,v);
+  const when=new Map();for(const h of J('qzhist',[]))for(const[rid,sig] of[...(h.wrong||[]),...(h.skip||[])]){const k=rid+'|'+sig;when.set(k,Math.max(h.u||0,when.get(k)||0))}
+  for(const r of pdf)for(const q of r.q||[]){if(!(q.w||q.sk)||!q.o?.[q.a])continue;const k=key(q),old=m.get(k);
+    if(old&&!((when.get(r.id+'|'+qzSig(q))||0)>old.t))continue;
+    m.set(k,{q:{id:old?.q?.id||'p:'+k,t:q.t,o:q.o,a:q.a,e:q.e,sub:old?.q?.sub||'Revision'},r:q.w?0:-1,t:old?.t||0})}
+  const of=r=>[...m.values()].filter(v=>v.r===r).map(v=>v.q);
+  return{wrong:of(0),skip:of(-1)};
+}
+function revCard(){
+  const{wrong,skip}=revLists(),row=(v,label,n)=>`<button class="ln" data-a="revgo" data-v="${v}" ${n?'':'disabled'}><span class="grow"><b>${label}</b></span><small class="qn">${n} Qs</small></button>`;
+  return`<h3 class="clh">Revision</h3><div class="grp">${row('wrong','Wrong Questions',wrong.length)}${row('skip','Skipped Questions',skip.length)}</div><button class="revall" data-a="revgo" data-v="all" ${wrong.length+skip.length?'':'disabled'}>Attempt All (${wrong.length+skip.length})</button>`;
+}
 function fullPage(){
   const l=fulls();
-  box.innerHTML=tabs()+`<h3 class="clh">${l.length} full tests<span>Long press to rename</span></h3>`+(l.length?l.map((f,i)=>`<button class="ft" data-a="full" data-v="${i}" data-full="${esc(f.rid)}"><b>${esc(f.name)}</b><small>${[f.qs.length+' questions',bestTag(f.key)].filter(Boolean).join(' · ')}</small><span class="chips2">${[...bySub(f.qs)].map(([k,v])=>`<i>${esc(k)} <em>${v.length}</em></i>`).join('')}</span></button>`).join(''):'<div class="dash">PYQ PDFs and PDFs with 70 or more questions appear here.</div>');
+  box.innerHTML=tabs()+revCard()+`<h3 class="clh">${l.length} full tests<span>Long press to rename</span></h3>`+(l.length?l.map((f,i)=>`<button class="ft" data-a="full" data-v="${i}" data-full="${esc(f.rid)}"><b>${esc(f.name)}</b><small>${[f.qs.length+' questions',bestTag(f.key)].filter(Boolean).join(' · ')}</small><span class="chips2">${[...bySub(f.qs)].map(([k,v])=>`<i>${esc(k)} <em>${v.length}</em></i>`).join('')}</span></button>`).join(''):'<div class="dash">PYQ PDFs and PDFs with 70 or more questions appear here.</div>');
 }
 function palHTML(){
   const col=n=>{if(!Z.mock&&Z.ans[n]>=0)return state(n);return Z.ans[n]>=0?'g':Z.ans[n]<0||Z.seen?.[n]?'y':'gr'};
@@ -1959,11 +1974,13 @@ function home(){
 }
 const shown=()=>chapters().filter(c=>c.s===sub&&(tab==='pdf'||cls==='All'||c.cls==cls));
 const EN={'प्राचीन भारत':'Ancient India','मध्यकालीन भारत':'Medieval India','आधुनिक भारत':'Modern India','राजव्यवस्था':'Polity','भूगोल':'Geography','भौतिकी':'Physics','रसायन विज्ञान':'Chemistry','जीव विज्ञान':'Biology','विविध':'Miscellaneous'};
+const openSec=new Set();
 function list(){
   const l=shown().filter(c=>c.name.toLowerCase().includes(find.toLowerCase())),g=new Map();
   for(const c of l){const k=c.sec||c.cls;if(!g.has(k))g.set(k,[]);g.get(k).push(c)}
-  box.querySelector('#bql').innerHTML=[...g].map(([k,cs])=>`<h3 class="clh">${typeof k==='string'?EN[k]||k:k?'Class '+k:'Chapters'}<span>${cs.length} chapters</span></h3><div class="grp">${cs.map((c,i)=>{const pc=Math.round(c.qs.filter(q=>q.id in P).length/c.qs.length*100),sets=Math.ceil(c.qs.length/30);
-    return`<button class="ln" data-a="open" data-v="${esc(c.key)}"><i class="no">${c.name.match(/\d+/)?.[0]||i+1}</i><span class="grow"><b>${esc(EN[c.name]||c.name.replace(/^अध्याय\s*\d+\s*[–:-]\s*/,''))}</b><small>${[sets>1?sets+' tests':'',bestTag(c.key)].filter(Boolean).join(' · ')}</small></span><small class="qn">${c.qs.length} Qs</small><span class="rg" style="--p:${pc}%"><i>${pc}%</i></span></button>`}).join('')}</div>`).join('')||'<div class="dash">No chapter found.</div>';
+  box.querySelector('#bql').innerHTML=[...g].map(([k,cs])=>{const fold=tab==='pdf'&&g.size>1;return(fold?`<details data-sec="${esc(k)}" ${find||openSec.has(sub+'|'+k)?'open':''}><summary>`:'')+`<h3 class="clh">${typeof k==='string'?k:k?'Class '+k:'Chapters'}<span>${cs.length} ${tab==='pdf'?(cs.length>1?'topics, ':'topic, ')+cs.reduce((n,c)=>n+c.qs.length,0)+' Qs':'chapters'}</span></h3><div class="grp">${cs.map((c,i)=>{const pc=Math.round(c.qs.filter(q=>q.id in P).length/c.qs.length*100),sets=Math.ceil(c.qs.length/30);
+    return`<button class="ln" data-a="open" data-v="${esc(c.key)}"><i class="no">${c.name.match(/\d+/)?.[0]||i+1}</i><span class="grow"><b>${esc(c.name.replace(/^अध्याय\s*\d+\s*[–:-]\s*/,''))}</b><small>${[sets>1?sets+' tests':'',bestTag(c.key)].filter(Boolean).join(' · ')}</small><span class="pbar"><i class="g" style="flex:${c.qs.filter(q=>P[q.id]===1).length}"></i><i class="r" style="flex:${c.qs.filter(q=>P[q.id]===0).length}"></i><i style="flex:${c.qs.filter(q=>!(q.id in P)).length}"></i></span></span><small class="qn">${c.qs.length} Qs</small></button>`}).join('')}</div>`.replace('</h3>',fold?'</h3></summary>':'</h3>')+(fold?'</details>':'')}).join('')||'<div class="dash">No chapter found.</div>';
+  box.querySelectorAll('#bql details').forEach(d=>d.ontoggle=()=>{if(!find)openSec[d.open?'add':'delete'](sub+'|'+d.dataset.sec)});
 }
 /* ---- dashboard: har test ka record ---- */
 const isRev=x=>x.src==='Mock'||x.src==='Revision';
@@ -1971,7 +1988,10 @@ const isRev=x=>x.src==='Mock'||x.src==='Revision';
 const hist=()=>{const h=read('bq:h',[]);for(const x of h)if(x.re===undefined)x.re=!isRev(x)&&h.some(y=>y.key===x.key&&y.t<x.t)?1:0;return h};
 /* jagah kam pade to purane re-attempt pehle hatein, normal test ka record bacha rahe */
 const trim=(h,max=60)=>{h.sort((a,b)=>b.t-a.t);while(h.length>max){let i=h.length-1;while(i>0&&!h[i].re)i--;h.splice(i||h.length-1,1)}return h};
-const saveH=h=>{trim(h);while(!save('bq:h',h)&&h.length>1)trim(h,h.length-1)};
+/* galat/skip ka pakka record (bq:rev): history chhatne par bhi bana rehta hai */
+const revSave=m=>{if(!save('bq:rev',m)){for(const v of Object.values(m))if(v.q)delete v.q.e;save('bq:rev',m)}};
+const revAbsorb=h=>{const m=read('bq:rev',{});for(const x of [...h].sort((a,b)=>a.t-b.t))(x.qs||[]).forEach((q,n)=>{const k=hash(q.t+q.o.join('|')),a=x.ans[n],r=a>=0?(a===q.a?1:0):-1,old=m[k];if(old&&x.t<old.t)return;if(r<1)m[k]={q,r,t:x.t};else m[k]={r:1,t:x.t}});revSave(m);return m};
+const saveH=h=>{revAbsorb(h);trim(h);while(!save('bq:h',h)&&h.length>1)trim(h,h.length-1)};
 /* har sawal ka sabse naya haal: 1 sahi, 0 galat, -1 skip */
 const latest=(h,skips=true)=>{const m=new Map();for(const x of [...h].sort((a,b)=>a.t-b.t))x.qs.forEach((q,n)=>{const a=x.ans[n],r=a>=0?(a===q.a?1:0):-1;if(r>=0||skips||!m.has(q.id))m.set(q.id,{q,r})});return[...m.values()]};
 /* subject ke sawal ka haal poori history se: kahin bhi (Mock, Daily, upar wala button) sahi kiya to gina jaye */
@@ -2135,6 +2155,7 @@ box.onclick=e=>{
   else if(a==='ans'){const q=Z.qs[Z.i];Z.ans[Z.i]=+v;if(!Z.mock){P[q.id]=+v===q.a?1:0;save('bq:p',P)}keep();quiz(true)}
   else if(a==='star'){const id=Z.qs[Z.i].id;B[id]?delete B[id]:B[id]=1;save('bq:b',B);backup();quiz()}
   else if(a==='pal')palette();
+  else if(a==='revgo'){const L=revLists(),qs=v==='all'?[...L.wrong,...L.skip]:L[v];if(qs.length)begin({key:'rev:'+v,name:'Revision: '+{wrong:'Wrong',skip:'Skipped',all:'All'}[v],src:'Revision',s:'rev',cls:0,qs},qs)}
   else if(a==='full'){pick=fulls()[+v];mode='all';setNo=-1;mix=false;from=null;quick()}
   else if(a==='sec')review(v,'all',0);
   else if(a==='rf')review(rv.sec,v,0);
@@ -2173,10 +2194,11 @@ function weak(h){
   return l.length?'<h3>Weak chapters</h3>'+l.map(x=>`<div class="dash"><strong>${esc(x[0])}</strong><div class="meter"><i class="no" style="flex:${x[1]}"></i><i class="ok" style="flex:${x[2]-x[1]}"></i></div><span class="nums"><i class="bad">${x[1]} wrong + skipped</i><i>of ${x[2]} questions</i></span></div>`).join(''):'';
 }
 /* ---- cloud backup: PDF quiz wale Drive sync ke saath (board='_bk' se chhupa rehta hai) ---- */
-async function backup(){try{await qzPut({id:'bq-backup',n:'',s:'',ch:'',board:'_bk',full:false,done:true,skip:0,q:[],data:{p:P,b:B,x:X,h:read('bq:h',[]),c:read('bq:ai2',{})}});qzSync()?.catch(()=>{})}catch(e){}}
+async function backup(){try{await qzPut({id:'bq-backup',n:'',s:'',ch:'',board:'_bk',full:false,done:true,skip:0,q:[],data:{p:P,b:B,x:X,h:read('bq:h',[]),v:read('bq:rev',{}),c:read('bq:ai2',{})}});qzSync()?.catch(()=>{})}catch(e){}}
 async function restore(){try{const d=(await qzGet('bq-backup'))?.data;if(!d)return;
   for(const[t,src,k]of[[P,d.p,'bq:p'],[X,d.x,'bq:x'],[B,localStorage.getItem('bq:b')?{}:d.b,'bq:b']]){for(const i in src)if(!(i in t))t[i]=src[i];save(k,t)}
   save('bq:ai2',{...d.c,...read('bq:ai2',{})});
+  const rv=read('bq:rev',{});for(const[k,v] of Object.entries(d.v||{}))if(!rv[k]||v.t>rv[k].t)rv[k]=v;revSave(rv);
   saveH([...new Map([...d.h,...read('bq:h',[])].map(x=>[x.t,x])).values()])}catch(e){}}
 /* ---- phone ka back button ---- */
 const deep=()=>box.isConnected&&(Z||sub||(tab==='dash'&&dsub)||box.querySelector('.shade'));
@@ -2395,7 +2417,7 @@ const FIX=[
 ...C('sci','भौतिकी',[["मापन", "मात्रक|मापन"], ["गति", "वेग|त्वरण|गति"], ["बल", "बल |घर्षण"], ["गुरुत्व", "गुरुत्व"], ["कार्य-ऊर्जा", "ऊर्जा"], ["दाब", "दाब"], ["ऊष्मा", "ऊष्मा|तापमान"], ["ध्वनि", "ध्वनि"], ["प्रकाश", "प्रकाश|लेंस|दर्पण"], ["विद्युत", "विद्युत|प्रतिरोध"], ["चुंबकत्व", "चुंबक"], ["आधुनिक भौतिकी", "रेडियोधर्मी|नाभिक"], ["अंतरिक्ष", "अंतरिक्ष|उपग्रह"]]),
 ...C('sci','रसायन विज्ञान',[["पदार्थ", "पदार्थ|मिश्रण"], ["परमाणु संरचना", "परमाणु|इलेक्ट्रॉन"], ["आवर्त सारणी", "आवर्त"], ["रासायनिक बंधन", "बंध"], ["अभिक्रिया", "अभिक्रिया|ऑक्सीकरण"], ["अम्ल-क्षार-लवण", "अम्ल|क्षार|लवण"], ["धातु-अधातु", "धातु|अयस्क"], ["कार्बन यौगिक", "कार्बन"], ["ईंधन", "ईंधन|दहन"], ["दैनिक रसायन", "साबुन|प्लास्टिक"]]),
 ...C('sci','जीव विज्ञान',[["कोशिका", "कोशिका"], ["ऊतक", "ऊतक"], ["वर्गीकरण", "वर्गीकरण|जगत"], ["पाचन-पोषण", "पाचन|विटामिन"], ["श्वसन-रक्त", "श्वसन|रक्त|हृदय"], ["उत्सर्जन", "उत्सर्जन|वृक्क"], ["तंत्रिका-हार्मोन", "हार्मोन|तंत्रिका"], ["कंकाल-ज्ञानेंद्रियाँ", "अस्थि|नेत्र"], ["रोग", "रोग|विषाणु"], ["पौधे", "पादप|पौध"], ["जनन", "जनन"], ["आनुवंशिकी", "आनुवंशिक|डीएनए"], ["पर्यावरण", "पर्यावरण|प्रदूषण"]])];
-const OTHER='विविध',SEC=['प्राचीन भारत','मध्यकालीन भारत','आधुनिक भारत','राजव्यवस्था','भूगोल','भौतिकी','रसायन विज्ञान','जीव विज्ञान','स्टैटिक GK','करेंट अफेयर्स',OTHER];
+const OTHER='विविध',SEC=['प्राचीन भारत','मध्यकालीन भारत','आधुनिक भारत','विश्व इतिहास','बिहार का इतिहास','राजव्यवस्था','भूगोल','महाद्वीप','बिहार का भूगोल','भौतिकी','रसायन विज्ञान','जीव विज्ञान','स्टैटिक GK','कला-संस्कृति-नृत्य-त्योहार','खेल-खिलाड़ी-शब्दावली','करेंट अफेयर्स',OTHER];
 /* GK aur CA ke topic: keyword nahi, sirf AI tag se */
 const GKCA=[['gk','स्टैटिक GK','महत्वपूर्ण दिवस-थीम|पुरस्कार-सम्मान|पुस्तकें-लेखक|अंतरराष्ट्रीय संगठन-मुख्यालय|खेल-खिलाड़ी-शब्दावली|कला-संस्कृति-नृत्य-त्योहार|प्रमुख संस्थान-अनुसंधान केंद्र|प्रथम-सर्वाधिक-सबसे बड़ा|कंप्यूटर-प्रौद्योगिकी|बिहार-यूपी विशेष GK'],['ca','करेंट अफेयर्स','नियुक्तियाँ-चर्चित व्यक्ति|पुरस्कार-सम्मान (CA)|खेल समसामयिकी|सरकारी योजनाएँ-नीतियाँ|सूचकांक-रिपोर्ट-रैंकिंग|सैन्य अभ्यास-रक्षा|सम्मेलन-समझौते-बैठकें|विज्ञान-अंतरिक्ष-प्रौद्योगिकी|अर्थव्यवस्था-बजट-बैंकिंग|राष्ट्रीय-अंतरराष्ट्रीय घटनाक्रम|बिहार-यूपी करेंट अफेयर्स|निधन-पुस्तकें-दिवस (CA)']].flatMap(([sub,sec,l])=>l.split('|').map(name=>({sub,sec,name})));
 /* tag: "sub|chapter" ya naya "sub|section|chapter" */
@@ -2450,7 +2472,7 @@ function fixedChapters(l){
     }}
   for(const[k,c] of[...m]){if(c.qs.size>=5||!c.sec||c.name===OTHER)continue;const o=['PDF',kind,c.s,OTHER].join('|');
     if(!m.has(o))m.set(o,{...c,key:o,sec:OTHER,name:OTHER,qs:new Map()});for(const[id,q] of c.qs)m.get(o).qs.set(id,q);m.delete(k)}
-  return[...m.values()].map(c=>({...c,qs:[...c.qs.values()]})).sort((a,b)=>(SEC.indexOf(a.sec)+1||99)-(SEC.indexOf(b.sec)+1||99)||b.qs.length-a.qs.length);
+  return[...m.values()].map(c=>({...c,qs:[...c.qs.values()]})).sort((a,b)=>(a.sec===OTHER?999:SEC.indexOf(a.sec)+1||99)-(b.sec===OTHER?999:SEC.indexOf(b.sec)+1||99)||b.qs.length-a.qs.length);
 }
 const splitChapters=chapters;
 chapters=function(src=tab==='pdf'?'PDF':'NCERT'){
@@ -2911,5 +2933,48 @@ new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['data-theme'
   paint();acc();
 })();
 </script>
+<style>#bql summary{cursor:pointer;list-style:none}#bql summary::-webkit-details-marker{display:none}#bql summary .clh span::after{content:' ▸'}#bql details[open]>summary .clh span::after{content:' ▾'}</style>
+<style id="layout4">
+/* topic list */
+html:root main #bq details{background:var(--card);border-radius:16px;margin:10px 0;box-shadow:var(--shadow);overflow:hidden}
+html:root main #bq summary .clh{margin:0!important;padding:16px 14px!important;gap:10px;align-items:center}
+html:root main #bq summary .clh span{white-space:nowrap}
+html:root main #bq details .grp{border-radius:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important}
+html:root main #bq details .ln{min-height:60px!important;padding:10px 14px!important}
+html:root main #bq details .ln>i.no{display:none}
+/* test screen: sirf sawal */
+html:root body:has(#bq .qz-q) main>.head{display:none!important}
+html:root body:has(#bq .qz-q) main{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+html:root body:has(.qz>.qz-card .qz-q) :is(nav,.hacts){display:none!important}
+html:root body:has(.qz>.qz-card .qz-q) main{display:flex;flex-direction:column;padding-bottom:96px!important}
+html:root body:has(.qz>.qz-card .qz-q) main>.head{position:static!important;order:0;background:none!important;box-shadow:none!important;padding:4px 0!important;margin:0!important;min-height:0!important}
+html:root body:has(.qz>.qz-card .qz-q) #title{font-size:1rem!important}
+html:root body:has(.qz>.qz-card .qz-q) #top{order:-1;margin:0!important;position:static!important;background:none!important;box-shadow:none!important;padding:8px 0 0!important}
+html:root body:has(.qz>.qz-card .qz-q) #list{order:1}
+html:root main .qz .qz-time{margin:6px 0!important;font-size:.9rem}
+html:root main .qz .qz-time *{font-size:.95rem!important}
+html:root main .qz .qz-card{padding:16px 12px!important}
+html:root main .qz button.qz-opt{min-height:52px!important}
+html:root body:has(.qz>.qz-card .qz-q) .qz-foot{position:fixed!important;left:0;right:0;bottom:0!important;margin:0!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))!important}
+</style>
+<style id="layout5">
+html:root main #bq .pbar{display:flex;height:5px;margin-top:8px;border-radius:9px;overflow:hidden;background:var(--line)}
+html:root main #bq .pbar i{background:var(--line)}
+html:root main #bq .pbar i.g{background:var(--ok)}
+html:root main #bq .pbar i.r{background:var(--no)}
+/* 3. test mein teal patti nahi */
+html:root body:has(.qz>.qz-card .qz-q)::before,html:root body:has(#bq .qz-q)::before{display:none!important}
+html:root main .qz{display:flex;flex-direction:column}
+html:root main .qz button.qz-bad{order:-1;align-self:flex-end;width:auto!important;margin:0!important;padding:4px 8px!important;min-height:32px!important;font-size:.75rem}
+html:root main .qz .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:10px 0}
+.res3 div{border:2px solid;border-radius:14px;padding:10px;text-align:center}.res3 b{display:block;font-size:1.5rem}
+.res3 .g{border-color:var(--ok)}.res3 .r{border-color:var(--no)}.res3 .y{border-color:var(--sk)}
+html:root main #bq .sc-act [data-a=review]{grid-column:1/-1;flex-basis:100%;background:var(--main)!important;color:var(--on)!important;min-height:52px}
+</style>
+<style>html:root main #list #bq button.revall{width:100%;margin:10px 0 4px;min-height:52px;background:var(--main)!important;color:var(--on)!important}#bq button[data-a=revgo]:disabled{opacity:.45}</style>
+<style id="tabs7">
+html:root main #list #bq .seg:has([data-a=tab]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px!important}
+html:root main #list #bq .seg button[data-a=tab]{width:100%;min-width:0;min-height:52px!important;padding:6px 4px!important;white-space:normal;line-height:1.25;font-size:.9rem}
+</style>
 </body>
 </html>
