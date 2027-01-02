@@ -1832,6 +1832,7 @@ let pdfSig=null;
 const load=async()=>{
   await restore();
   const fresh=(await qzAll().catch(()=>[])).filter(r=>!r.board),sig=fresh.map(r=>r.id+':'+r.u+':'+(r.q||[]).length).join()+'|'+(localStorage.getItem('bq:ai2')||'').length;
+  if(!allStore)allStore=await allKv().catch(()=>null);
   let changed=sig!==pdfSig;
   if(changed){pdf=fresh;pdfSig=sig;CM.clear();TC.clear()}
   if(!data.length){try{data=await idb()||read('bq:d',[])}catch(e){data=read('bq:d',[])}if(data.length){CM.clear();TC.clear();changed=true}}
@@ -1847,6 +1848,17 @@ async function sync(){
     if(kept)save('bq:t',Date.now());else note='Could not save on this phone; offline mode is unavailable.';
   }catch(e){note='Sync failed'}
   busy=false;if(!Z&&box.isConnected)home();
+}
+/* button: naya data lao aur All Boards abhi dobara jodo */
+let merging=false;
+async function mergeNow(){
+  if(merging||busy)return;merging=true;
+  const draw=()=>{if(!Z&&box.isConnected&&tab==='ncert'&&!sub&&!box.querySelector('.shade'))home()};
+  try{
+    await sync();await load();
+    draw();await new Promise(ok=>setTimeout(ok,60));
+    allStore=null;CM.clear();TC.clear();save('bq:matchday','');
+  }finally{merging=false;draw()}
 }
 /* ---- grouping ---- */
 const SUBS={sci:['Science','M9 3h6M10 3v6l-6 11h16L14 9V3'],his:['History','M4 21h16M5 10h14L12 4zM7 10v8M12 10v8M17 10v8'],geo:['Geography','M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18'],pol:['Polity','M12 4v16M6 20h12M4 8h16M4 8l-2 6h6zM20 8l-2 6h6z'],sst:['Social Science','M8 8a3 3 0 100 .1M16 8a3 3 0 100 .1M2 20c1-7 11-7 12 0M14 14c4-1 7 1 8 6']};
@@ -1982,6 +1994,7 @@ function home(){
   const top=tab==='ncert'
     ?hero(count(all)+' Qs',note?'Sync failed, try again':t?'Synced '+new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'Not synced yet',`<button data-a="sync" ${busy?'disabled':''}>${busy?'◌ Syncing…':ic('sync')+'Sync'}</button>`)
       +`<div class="seg">${['All','NCERT','Bihar','UP'].map(b=>`<button data-a="board" data-v="${b}" class="${b===board?'on':''}">${b==='All'?'All Boards':b}</button>`).join('')}</div>`
+      +(board==='All'?`<button class="pri wide" data-a="merge" ${merging||busy?'disabled':''}>${merging?'◌ Merge ho raha hai…':'Sync &amp; Merge'}</button>`:'')
     :hero(count(all)+' Qs',!get('gkey')?'Add Gemini key to sort':sorting&&sortLeft?sortLeft+' left to sort':kind==='pdf'?'All sources':'Made from theory','<button data-a="old">Manage</button>')
       +`<div class="seg">${[['pdf','Direct MCQ'],['theory','Theory based']].map(x=>`<button data-a="kind" data-v="${x[0]}" class="${kind===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
   const pins=J('pins',[]);const total_=k=>count(all.filter(c=>c.s===k));keys.sort((x,y)=>pins.includes('q:'+y)-pins.includes('q:'+x)||total_(y)-total_(x));
@@ -2135,6 +2148,7 @@ box.onclick=e=>{
   if(a==='close'){if(e.target===el)closeSheet()}
   else if(a==='old'){inOld=true;quizHome()}
   else if(a==='sync')sync();
+  else if(a==='merge')mergeNow();
   else if(a==='board'){board=v;sub='';home()}
   else if(a==='sub'){if(el.getAttribute('aria-disabled')==='true')return;sub=v;cls='All';find='';home();scrollTo(0,0)}
   else if(a==='back'){sub='';home()}
@@ -2376,7 +2390,23 @@ const merge=(l,key,name,cls,sk)=>({key,src:'PDF',s:sk,cls,name,qs:[...new Map(l.
 let ptab='pdf',pcls=0,psub='';
 const clsOf=c=>+(c.c||c.name.match(/class\s*(\d+)/i)?.[1]||0);
 const rawChapters=chapters;
-chapters=function(src=tab==='pdf'?'PDF':'NCERT'){if(src!=='NCERT')return rawChapters(src);if(!CM.has(board))CM.set(board,board==='All'?allChapters():rawChapters('NCERT'));return CM.get(board)};
+chapters=function(src=tab==='pdf'?'PDF':'NCERT'){if(src!=='NCERT')return rawChapters(src);if(!CM.has(board))CM.set(board,board==='All'?savedAll():rawChapters('NCERT'));return CM.get(board)};
+/* ---- All Boards ek baar banake phone mein save; data badle tabhi dobara ---- */
+let allStore=null;const dataMark=new WeakMap();
+const textMark=t=>{let h=0;for(let i=0;i<t.length;i++)h=h*31+t.charCodeAt(i)|0;return t.length+'.'+h};
+function allSig(){
+  const of=a=>{if(!dataMark.has(a))dataMark.set(a,textMark(JSON.stringify(a)));return dataMark.get(a)};
+  return ['v26',of(data),of(pdf),...['bq:ai2','bq:plan','bq:join','bq:chlink2','bq:subj'].map(k=>textMark(localStorage.getItem(k)||''))].join('|');
+}
+async function allKv(val){const t=(await db()).transaction('kv',val?'readwrite':'readonly'),s=t.objectStore('kv'),r=val?s.put(val,'all'):s.get('all');return new Promise((ok,no)=>{t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+/* din me zyada se zyada ek baar merge, wo bhi naya data ho tab; haath se joda turant lage */
+const dayNow=()=>new Date().toDateString(),handMark=()=>textMark((localStorage.getItem('bq:join')||'')+'|'+(localStorage.getItem('bq:chlink2')||''));
+function savedAll(){
+  if(!data.length)return allStore?.list||allChapters();
+  const hand=handMark(),old=allStore?.v==='v27'&&allStore.hand===hand?allStore:null;
+  if(old&&(old.day===dayNow()||old.sig===allSig()))return old.list;
+  const list=allChapters();allStore={v:'v27',hand,day:dayNow(),sig:allSig(),list};allKv(allStore).catch(()=>{});return list;
+}
 /* ---- All Boards: NCERT + Bihar + UP ka ek jaisa chapter ek saath ---- */
 const chClean=t=>String(t).replace(/\([^()]*(?:शताब्दी|शताब्दि|सदी|century|centuries|ई\.)[^()]*\)/giu,' ').replace(/^\s*(?:(?:अध्याय|पाठ|इकाई|chapter|unit)\s*[-:]?\s*\p{N}*|\p{N}+(?=\s*[.):–-]))\s*[.):–-]*\s*/iu,'').trim();
 function boardChapters(){
@@ -2395,9 +2425,12 @@ const chCan=(c,b)=>chNear(c,b)&&(b.board==='UP'?c.board!=='UP':b.board==='NCERT'
 const chSpell=t=>t.normalize('NFD').replace(/\u093C/g,'').replace(/\u0901/g,'\u0902')
   .replace(/(?:ङ्(?=[क-घ])|ञ्(?=[च-झ])|ण्(?=[ट-ढ])|न्(?=[त-ध])|म्(?=[प-भ]))/g,'\u0902')
   .replace(/(^|[\s,])(?:एवं|तथा|व|&)(?=[\s,]|$)/g,'$1और');
-const chName=c=>qzNorm(chSpell(chClean(c.name)));
-const chParts=c=>{const p=chSpell(chClean(c.name)).split(/\s*[,&]\s*|\s+(?:और|and)\s+/i).map(qzNorm).filter(Boolean);
-  return p.some(w=>/^(general|others?|अन्य|विविध|सामान्य|उपयोग|प्रकार)$/.test(w))?[]:p};
+const chMemo=f=>{const m=new Map();return n=>{let v=m.get(n);if(v===undefined){if(m.size>20000)m.clear();m.set(n,v=f(n))}return v}};
+const chKeyName=chMemo(n=>qzNorm(chSpell(chClean(n))));
+const chName=c=>chKeyName(c.name);
+const chParts=c=>chPartsOf(c.name);
+const chPartsOf=chMemo(n=>{const p=chSpell(chClean(n)).split(/\s*[,&]\s*|\s+(?:और|and)\s+/i).map(qzNorm).filter(Boolean);
+  return p.some(w=>/^(general|others?|अन्य|विविध|सामान्य|उपयोग|प्रकार)$/.test(w))?[]:p});
 /* 100% same naam: bina API, kisi bhi class se */
 function chExact(c,list){
   const n=chName(c);if(!n||c.board==='UP')return null;
@@ -2454,6 +2487,13 @@ function allChapters(){
   }
   return addPdf(placeOthers(out.map(({nc,ai,...c})=>({...c,qs:[...c.qs.values()]})))).sort((a,b)=>a.cls-b.cls||a.name.localeCompare(b.name,'hi',{numeric:true}));
 }
+/* ---- naam se topic: har list ke liye ek hi baar index ---- */
+function chFinder(pool){
+  const full=new Map(),part=new Map(),rx=new Map();
+  for(const c of pool){const k=chKeyName(c.name);if(!full.has(k))full.set(k,c);for(const p of chPartsOf(c.name))if(!part.has(p))part.set(p,c)}
+  return{name:n=>{const k=chKeyName(n);return full.get(k)||part.get(k)},
+    fix:f=>{if(!rx.has(f)){const r=new RegExp(f.re.source,'i');rx.set(f,pool.find(c=>r.test(c.name))||null)}return rx.get(f)}};
+}
 /* ---- Others wale sawal: tag, phir sawal ke text se sahi topic mein ---- */
 const chOther=n=>/^(general( questions?)?|others?( questions?| topics?)?|misc(ellaneous)?|अन्य.*|विविध.*|सामान्य( प्रश्न)?|मिले.?जुले.*)$/i.test(chClean(n));
 function placeOthers(all){
@@ -2462,22 +2502,20 @@ function placeOthers(all){
   const skip=/^(और|का|की|के|में|से|पर|एक|भारत|भारतीय|हमारा|हमारे|हमारी|जीवन|विश्व|the|and|of|our|in)$/;
   for(const o of all){
     if(!chOther(o.name))continue;
-    const pool=real.filter(c=>chSub(o.s,c.s)||chSub(c.s,o.s)),rest=[];
+    const pool=real.filter(c=>chSub(o.s,c.s)||chSub(c.s,o.s)),rest=[],at=chFinder(pool);
+    const topics=pool.map(c=>{const w=words(chClean(c.name)).filter(x=>x.length>1&&!skip.test(x));return{c,w,n:w.join('').length}}).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+    const res=FIX.filter(f=>f.sub===o.s||(o.s==='sst'&&f.sub!=='sci')).map(f=>[f,new RegExp(f.re.source,'i')]);
     for(const q of o.qs){
       const tag=[q.f,ai[q.id]].map(v=>v&&tagged(v)).find(t=>t&&!chOther(t.name));
       const names=[tag&&tag.name,q.c].filter(n=>n&&!chOther(n));
-      const by=n=>{const k=qzNorm(chSpell(chClean(n)));return pool.find(c=>qzNorm(chSpell(chClean(c.name)))===k)||pool.find(c=>chParts(c).includes(k))};
-      let to=names.map(by).find(Boolean);
+      let to;
+      for(const n of names)if((to=at.name(n)))break;
       const text=q.t+' '+(q.o[q.a]||'');
       if(!to){
-        const fs=tag?FIX.filter(f=>f.sub===tag.sub&&f.name===tag.name):FIX.filter(f=>(f.sub===o.s||(o.s==='sst'&&f.sub!=='sci'))&&text.search(new RegExp(f.re.source,'i'))>=0);
-        to=pool.find(c=>fs.some(f=>c.name.search(new RegExp(f.re.source,'i'))>=0));
+        const fs=tag?FIX.filter(f=>f.sub===tag.sub&&f.name===tag.name):res.filter(x=>x[1].test(text)).map(x=>x[0]);
+        for(const f of fs)if((to=at.fix(f)))break;
       }
-      if(!to&&!names.length){
-        const have=new Set(words(text));let best=0;
-        for(const c of pool){const w=words(chClean(c.name)).filter(x=>x.length>1&&!skip.test(x)),n=w.join('').length;
-          if(w.length&&n>best&&w.every(x=>have.has(x))){best=n;to=c}}
-      }
+      if(!to&&!names.length){const have=new Set(words(text));to=topics.find(x=>x.w.every(w=>have.has(w)))?.c}
       if(to)to.qs.push(q);
       else if(names.length){const k=o.s+'|'+qzNorm(names[0]);if(!fresh.has(k))fresh.set(k,{o,name:names[0],qs:[]});fresh.get(k).qs.push(q)}
       else rest.push(q);
@@ -2493,21 +2531,22 @@ function placeOthers(all){
 }
 /* ---- PDF ke sawal All Boards mein: tag se, na mile to PDF ke chapter naam se ---- */
 function addPdf(list){
-  const ai=read('bq:ai2',{}),norm=n=>qzNorm(chSpell(chClean(n)));
+  const ai=read('bq:ai2',{}),finders=new Map();
   const bare=q=>(q.t+q.o.join('')).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'');
   const seen=new Set(list.flatMap(c=>c.qs.map(bare))),subs=new Set(list.map(c=>c.s)),fresh=new Map(),keep=kind;
+  const finder=s=>{if(!finders.has(s))finders.set(s,chFinder(list.filter(x=>!chOther(x.name)&&(chSub(s,x.s)||chSub(x.s,s)))));return finders.get(s)};
   kind='pdf';const own=splitChapters('PDF');kind=keep;
   for(const c of own)for(const q of c.qs){
-    if(!String(q.id).startsWith('p:')||seen.has(bare(q)))continue;
+    if(!String(q.id).startsWith('p:'))continue;
+    const key=bare(q);if(seen.has(key))continue;
     const tag=[q.f,ai[q.id]].map(v=>v&&tagged(v)).find(t=>t&&!chOther(t.name));
     const s=tag?tag.sub:c.s,names=[tag&&tag.name,q.c,c.name].filter(n=>n&&!chOther(n));
     if(!names.length)continue;
-    const pool=list.filter(x=>!chOther(x.name)&&(chSub(s,x.s)||chSub(x.s,s)));
-    let to;
-    for(const n of names){const k=norm(n);to=pool.find(x=>norm(x.name)===k)||pool.find(x=>chParts(x).includes(k));if(to)break}
-    if(!to&&tag){const fs=FIX.filter(f=>f.sub===s&&f.name===tag.name);to=pool.find(x=>fs.some(f=>x.name.search(new RegExp(f.re.source,'i'))>=0))}
-    if(to){to.qs.push(q);seen.add(bare(q))}
-    else if(tag&&subs.has(s)){const k=s+'|'+norm(tag.name);if(!fresh.has(k))fresh.set(k,{name:tag.name,s,qs:new Map()});fresh.get(k).qs.set(bare(q),q)}
+    const at=finder(s);let to;
+    for(const n of names)if((to=at.name(n)))break;
+    if(!to&&tag)for(const f of FIX.filter(f=>f.sub===s&&f.name===tag.name))if((to=at.fix(f)))break;
+    if(to){to.qs.push(q);seen.add(key)}
+    else if(tag&&subs.has(s)){const k=s+'|'+chKeyName(tag.name);if(!fresh.has(k))fresh.set(k,{name:tag.name,s,qs:new Map()});fresh.get(k).qs.set(key,q)}
   }
   for(const[k,f] of fresh)if(f.qs.size>=3)list.push({key:'All|pdf|'+k,src:'NCERT',s:f.s,cls:Math.max(...list.filter(x=>x.s===f.s).map(x=>x.cls)),name:f.name,qs:[...f.qs.values()],ids:[]});
   return list;
@@ -2542,7 +2581,7 @@ function joinSave(undo){
 let chMatching=false,chWait=0;
 /* Gemini saari class aur board dekh kar khud chapter banata hai; bq:plan me yaad. Naye chapter aayein tabhi dobara poochta hai */
 async function aiMatchChapters(){
-  if(chMatching||!get('gkey')||!data.length||Date.now()<chWait)return;chMatching=true;
+  if(chMatching||!get('gkey')||!data.length||Date.now()<chWait||read('bq:matchday','')===dayNow())return;chMatching=true;
   let changed=false;
   try{
     const fams=new Map();
@@ -2570,7 +2609,8 @@ async function aiMatchChapters(){
         await qzSleep(2000);
       }
     }
-    if(changed){backup();if(box.isConnected&&!Z)say('Gemini ne chapter bana diye.')}
+    save('bq:matchday',dayNow());
+    if(changed){backup();if(box.isConnected&&!Z)say('Gemini ne chapter bana diye, kal se dikhenge.')}
   }catch(e){chWait=Date.now()+(e.status===429?600000:60000);if(box.isConnected&&!Z)say('Gemini merge ruk gaya: '+String(e.message).slice(0,100))}
   chMatching=false;
 }
@@ -2698,21 +2738,23 @@ chapters=function(src=tab==='pdf'?'PDF':'NCERT'){
   let c=FC.get(pdf);if(!c)FC.set(pdf,c={});
   return c[kind]||(c[kind]=fixedChapters(splitChapters('PDF')));
 };
-/* ek subject ki saari class ke test: ek baar banao, phir yaad rakho */
+/* Test tab: class me sirf NCERT ki usi class ke chapter; 'Other' me topic wise */
 function subjectTests(sk){
-  const ck=sk+'|'+pdf.reduce((n,r)=>n+(r.q||[]).length,0);
+  const ck=sk+'|'+data.length+'|'+pdf.reduce((n,r)=>n+(r.q||[]).length,0);
   if(!TC.has(ck))TC.set(ck,(async()=>{
-    const chs=(await req(store('ch').getAll())).filter(c=>subKey(c.s||'')===sk),keys=['NCERT','Bihar','UP'];
-    const social=['his','geo','pol'].includes(sk),keep=board,all=[];
-    for(const b of keys){board=b;chapters('NCERT').forEach(x=>all.push({...x,board:b}))}board=keep;
-    const classes=[...new Set([...all.filter(x=>x.s===sk||(social&&x.s==='sst')).map(x=>x.cls),...chs.map(clsOf)])].filter(Boolean).sort((a,b)=>a-b);
-    return Promise.all(classes.map(async cls=>{
-      const names=chs.filter(c=>clsOf(c)===cls).map(c=>clean(c.name)),groups=await topics(cls,sk,names);
-      const tests=groups.map(g=>({...merge(g,'T|'+cls+sk+'|'+g[0].name,g[0].name,cls,sk),names:g.map(i=>i.name)})).filter(t=>t.qs.length);
-      if(social)all.filter(x=>x.cls===cls&&x.s==='sst').forEach(x=>tests.push({...merge([x],'T|'+cls+'sst|'+x.board+x.name,x.name,cls,sk),names:[x.name],mixed:x.board}));
-      const byNo=n=>{const no=+(n.replace(/class\s*\d+/i,'').match(/\d+/)?.[0]||0),x=all.find(x=>x.cls===cls&&x.s===sk&&+(x.name.match(/\d+/)?.[0]||0)===no);return x&&{...merge([x],'T|'+cls+sk+'|'+x.name,x.name,cls,sk),byNo:no}};
-      return{cls,tests,row:Object.fromEntries(names.map(n=>[n,tests.find(t=>t.names.includes(n))||byNo(n)]))};
-    }));
+    const keep=board,keepKind=kind;board='NCERT';
+    const ncert=chapters('NCERT');board=keep;
+    kind='pdf';const topic=chapters('PDF').filter(c=>c.s===sk&&c.qs.length);kind=keepKind;
+    const social=['his','geo','pol'].includes(sk),out=[];
+    for(const cls of [6,7,8,9,10]){
+      const here=ncert.filter(c=>c.cls===cls);
+      let l=here.filter(c=>c.s===sk),mixed;
+      if(!l.length&&social){l=here.filter(c=>c.s==='sst');mixed='NCERT'}
+      const tests=l.map(c=>({key:'T|'+cls+sk+'|'+c.name,src:'NCERT',s:sk,cls,name:c.name,qs:c.qs.filter(q=>!q.pdf),mixed})).filter(t=>t.qs.length);
+      out.push({cls,tests});
+    }
+    out.push({cls:0,tests:topic.map(c=>({...c,key:'T|0'+sk+'|'+c.name,s:sk,cls:0}))});
+    return out;
   })().catch(e=>{TC.delete(ck);throw e}));
   return TC.get(ck);
 }
@@ -2727,13 +2769,15 @@ function chapterPdf(c,{files,chs,seen}){
     const id=seen[f.id+':'+(f.blob?f.blob.size:f.drive||'')]||Object.entries(seen).find(([k])=>k.startsWith(f.id+':'))?.[1],n=clean(f.name);
     /* pehle file ki pehchan se; na mile (doosra phone) to naam se, jab naam akela ho */
     const only=files.filter(x=>clean(x.name)===n).length===1;
-    const got=pdf.filter(r=>(id&&r.id===id)||(r.n===n&&(only||r.ch===clean(c.name))));
+    let got=pdf.filter(r=>id&&r.id===id);
+    if(!got.length)got=pdf.filter(r=>r.n===n&&r.ch===clean(c.name));
+    if(!got.length&&only)got=pdf.filter(r=>r.n===n);
     got.forEach(r=>recs.add(r));
     if(!got.length||got.some(r=>!r.done&&!(r.tries>=3)))wait.push({f,r:got[0]});
     else if(!got.some(r=>(r.q||[]).length))empty.push({f,r:got[0]});
   }
   /* chapter ke naam se jude purane record, agar is naam ka doosra chapter na ho */
-  if(chs.filter(x=>clean(x.name)===clean(c.name)).length===1)pdf.forEach(r=>{if(r.ch===clean(c.name)&&(!r.s||r.s===c.s||r.s==='pyq'))recs.add(r)});
+  if(!mine.length&&chs.filter(x=>clean(x.name)===clean(c.name)).length===1)pdf.forEach(r=>{if(r.ch===clean(c.name)&&(!r.s||r.s===c.s||r.s==='pyq'))recs.add(r)});
   const m=new Map();
   for(const r of recs)for(const q of r.q||[]){
     if(!q.o?.[q.a]||q.ai===-1)continue;
@@ -2781,12 +2825,12 @@ function subjectTabs(){
       return}
     host.textContent='';
     const byCls=!!top.querySelector('.chips');
-    all.filter(a=>a.tests.length&&(!byCls||a.cls===sel)).forEach(a=>{
-      host.append(el('h3','Class '+a.cls+' · '+a.tests.length+' tests','tcls'));
+    all.filter(a=>a.tests.length&&a.cls===(byCls?sel:0)).forEach(a=>{
+      host.append(el('h3',(a.cls?'Class '+a.cls:'Topic wise')+' · '+a.tests.length+' tests','tcls'));
       const g=el('div','','tgrp');
       g.append(...a.tests.map(t=>{const r=el('button','','trow',()=>openTest(t));r.append(el('span',t.name+(t.mixed?' · Social Science, '+t.mixed:''),''),el('small',[t.qs.length+' Qs',bestTag(t.key)].filter(Boolean).join(' · '),''));return r}));
       host.append(g)});
-    if(!host.childElementCount)host.append(el('div',!byCls?'No test for this subject yet. Sync in the Quiz tab.':sel?'No test for Class '+sel+' yet. Sync in the Quiz tab.':'Tests are class wise. Choose a class above.','dash'));
+    if(!host.childElementCount)host.append(el('div',byCls&&sel?'No test for Class '+sel+' yet. Sync in the Quiz tab.':'No topic wise test for this subject yet.','dash'));
   };
   draw();
 }
