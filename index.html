@@ -1664,6 +1664,7 @@ function qzPlay(title,key,list,back=quizHome){
       if(q.e)note.append(el('p',q.e));
       if(q.a>=0&&!q.k)note.append(el('small','⚠️ Answer chosen by AI. Please verify.'));
       c.insertBefore(note,foot);
+      aiRow();
       label();
     };
     btns.forEach((x,n)=>x.onclick=async()=>{
@@ -1677,6 +1678,14 @@ function qzPlay(title,key,list,back=quizHome){
       record();qzMark(r,q);
     });
     card.append(...btns);
+    const ai=el('button','🤖 AI Check','plain',async()=>{
+      ai.disabled=true;ai.textContent='◌ AI jaanch raha hai…';
+      let r;try{r=await aiCheck(q)}catch(e){r={msg:'Nahi ho paya: '+String(e.message).slice(0,90)}}
+      ai.disabled=false;ai.textContent='🤖 AI Check';out.textContent=r.msg;
+      const mark=()=>{if(i in picks)btns.forEach((x,n)=>{x.classList.toggle('ok',n===q.a);x.classList.toggle('no',n===picks[i]&&n!==q.a)})};mark();
+      if(r.old>=0){const u=el('button','Undo','plain',async()=>{await setAnswer(q,r.old,r.oldE);mark();out.textContent='Purana jawab wapas rakh diya.'});out.append(u)}
+    }),out=el('div','','qz-note'),aiRow=()=>{if(!ai.isConnected)card.append(ai,out)};
+    aiRow();
     if(q.v===0)card.append(el('small','ℹ️ Scanned PDF: this question could not be matched with the PDF automatically.'));
     let ask=false;const bad=el('button','🗑 Remove','qz-bad',async()=>{
       if(!ask){ask=true;bad.textContent='Remove for sure?';return}
@@ -1836,6 +1845,7 @@ const load=async()=>{
   let changed=sig!==pdfSig;
   if(changed){pdf=fresh;pdfSig=sig;CM.clear();TC.clear()}
   if(!data.length){try{data=await idb()||read('bq:d',[])}catch(e){data=read('bq:d',[])}if(data.length){CM.clear();TC.clear();changed=true}}
+  applyFixes();
   return changed;
 };
 async function sync(){
@@ -1843,7 +1853,7 @@ async function sync(){
   try{
     const res=await fetch(URL_,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);
     const src=(await res.json()).src;if(!Array.isArray(src))throw Error('format');
-    data=src.filter(r=>Array.isArray(r.q));pdf=[...pdf];CM.clear();TC.clear();
+    data=src.filter(r=>Array.isArray(r.q));applyFixes();pdf=[...pdf];CM.clear();TC.clear();
     let kept=true;try{await idb(data)}catch(e){kept=save('bq:d',data)}
     if(kept)save('bq:t',Date.now());else note='Could not save on this phone; offline mode is unavailable.';
   }catch(e){note='Sync failed'}
@@ -1859,6 +1869,49 @@ async function mergeNow(){
     draw();await new Promise(ok=>setTimeout(ok,60));
     allStore=null;CM.clear();TC.clear();save('bq:matchday','');
   }finally{merging=false;draw()}
+}
+/* ---- AI Check: jawab jaancho, galat ho to data me theek karo ---- */
+const fixKey=q=>qzNorm(q.t+q.o.join('|')),fixed=new WeakSet(),AIR={};
+function patch(list,map){let n=false;for(const q of list||[]){const f=q.o&&map[fixKey(q)];if(f&&(q.a!==f.a||q.e!==f.e)){q.a=f.a;q.e=f.e;q.k=true;delete q.ai;n=true}}return n}
+function applyFixes(){
+  const map=read('bq:fix',{});if(!Object.keys(map).length)return;
+  for(const a of [data,pdf])if(!fixed.has(a)){fixed.add(a);for(const r of a)patch(r.q,map)}
+  if(allStore&&!fixed.has(allStore.list)){fixed.add(allStore.list);for(const c of allStore.list)patch(c.qs,map)}
+}
+async function setAnswer(q,a,e){
+  const map=read('bq:fix',{}),key=fixKey(q);map[key]={a,e,at:Date.now()};
+  if(!save('bq:fix',map))throw Error('phone storage full');
+  const one={[key]:map[key]};q.a=a;q.e=e;
+  let hit=false;for(const r of data)if(patch(r.q,one))hit=true;
+  if(hit)await idb(data).catch(()=>{});
+  for(const r of await qzAll().catch(()=>[]))if(!r.board&&patch(r.q,one))await qzPut(r);
+  for(const r of pdf)patch(r.q,one);
+  if(allStore){for(const c of allStore.list)patch(c.qs,one);allKv(allStore).catch(()=>{})}
+  CM.clear();TC.clear();FC.delete(pdf);backup();
+}
+async function aiCheck(q){
+  if(!get('gkey'))return{msg:'Pehle Gemini key daalein.'};
+  const j=await inTime(qzGen({contents:[{parts:[{text:'Solve this Indian school or competitive exam MCQ carefully. Give correct as the 0-based option index, or -1 if no option or more than one option is correct or the question is unclear. sure is true only if you are certain. why is a short explanation in Hindi. '+JSON.stringify({question:q.t,options:q.o})}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'OBJECT',properties:{correct:{type:'INTEGER'},sure:{type:'BOOLEAN'},why:{type:'STRING'}},required:['correct','sure','why']}}}));
+  const x=JSON.parse(j.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join(''));
+  const L=n=>'ABCD'[n]||n+1,old=q.a,oldE=q.e;
+  if(!x.sure||!q.o[x.correct])return{msg:'⚠️ AI ko pakka nahi, jawab nahi badla. '+x.why};
+  if(x.correct===old)return{msg:'✓ Jawab sahi hai ('+L(old)+'). '+x.why};
+  await setAnswer(q,x.correct,x.why);
+  return{msg:'✏️ Sahi kar diya: '+L(old)+' → '+L(x.correct)+'. '+x.why,old,oldE};
+}
+const aiPanel=(q,n)=>{const r=AIR[q.id];return `<button class="plain wide" data-a="aicheck" data-v="${n}" ${r?.busy?'disabled':''}>${r?.busy?'◌ AI jaanch raha hai…':'🤖 AI Check'}</button>`
+  +(r&&!r.busy?`<div class="qz-note"><p>${esc(r.msg)}</p>${r.old>=0?`<button class="plain" data-a="aiundo" data-v="${n}">Undo</button>`:''}<small>Khud sahi jawab chunein:</small><div class="row">${q.o.map((o,k)=>`<button class="${k===q.a?'pri':'plain'} grow" data-a="aiset" data-v="${n}:${k}">${'ABCD'[k]||k+1}</button>`).join('')}</div></div>`:'')};
+async function aiAct(a,v){
+  const[n,k]=String(v).split(':').map(Number),z=Z,q=z?.qs[n];if(!q||AIR[q.id]?.busy)return;
+  const draw=()=>{if(Z!==z||box.querySelector('.shade'))return;if(box.querySelector('[data-a="rp"]'))review(rv.sec,rv.f,rv.i);else quiz(true)};
+  const prev=AIR[q.id];
+  try{
+    if(a==='aicheck'){AIR[q.id]={busy:true};draw();AIR[q.id]=await aiCheck(q)}
+    else if(a==='aiundo'){await setAnswer(q,prev.old,prev.oldE);AIR[q.id]={msg:'Purana jawab wapas rakh diya.'}}
+    else{const old=q.a;if(k!==old){await setAnswer(q,k,q.e);AIR[q.id]={msg:'✏️ Aapne jawab badal diya.',old,oldE:q.e}}}
+    if(!z.mock&&z.ans[n]>=0){P[q.id]=z.ans[n]===q.a?1:0;save('bq:p',P)}
+  }catch(e){AIR[q.id]={msg:'Nahi ho paya: '+(e.status===429?'Gemini quota khatam':String(e.message).slice(0,90))}}
+  draw();
 }
 /* ---- grouping ---- */
 const SUBS={sci:['Science','M9 3h6M10 3v6l-6 11h16L14 9V3'],his:['History','M4 21h16M5 10h14L12 4zM7 10v8M12 10v8M17 10v8'],geo:['Geography','M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18'],pol:['Polity','M12 4v16M6 20h12M4 8h16M4 8l-2 6h6zM20 8l-2 6h6z'],sst:['Social Science','M8 8a3 3 0 100 .1M16 8a3 3 0 100 .1M2 20c1-7 11-7 12 0M14 14c4-1 7 1 8 6']};
@@ -1965,7 +2018,7 @@ function review(sec,f,i){
   rv={sec,f,i:Math.max(0,Math.min(i,l.length-1))};const n=l[rv.i],q=Z.qs[n];
   box.innerHTML=`<div class="qz"><div class="row"><button data-a="res" aria-label="Back">←</button><b class="grow">${esc(sec||'All subjects')}</b><small>${l.length?rv.i+1:0} / ${l.length}</small></div>
   <div class="seg">${[['all','All'],['wrong','Wrong'],['skip','Skipped']].map(x=>`<button data-a="rf" data-v="${x[0]}" class="${x[0]===f?'on':''}">${x[1]}</button>`).join('')}</div>
-  ${q?`<div class="qz-card"><small>Question ${n+1}${kind_(n)==='y'?', skipped':''}</small><div class="qz-q">${esc(q.t)}</div>${q.o.map((o,k)=>`<button class="qz-opt ${k===q.a?'ok':k===Z.ans[n]?'no':''}" disabled><b>${'ABCD'[k]||k+1}</b><span class="grow">${esc(o)}</span></button>`).join('')}</div>${q.e?`<div class="qz-note ok"><strong>Explanation</strong><p>${esc(q.e)}</p></div>`:''}
+  ${q?`<div class="qz-card"><small>Question ${n+1}${kind_(n)==='y'?', skipped':''}</small><div class="qz-q">${esc(q.t)}</div>${q.o.map((o,k)=>`<button class="qz-opt ${k===q.a?'ok':k===Z.ans[n]?'no':''}" disabled><b>${'ABCD'[k]||k+1}</b><span class="grow">${esc(o)}</span></button>`).join('')}</div>${q.e?`<div class="qz-note ok"><strong>Explanation</strong><p>${esc(q.e)}</p></div>`:''}${aiPanel(q,n)}
   <div class="row" style="margin-top:10px"><button class="plain grow" data-a="rp">Previous</button><button class="pri grow" data-a="rn">Next</button></div>`:'<div class="dash">Nothing in this list.</div>'}</div>`;
   scrollTo(0,0);
 }
@@ -1995,7 +2048,7 @@ function home(){
     ?hero(count(all)+' Qs',note?'Sync failed, try again':t?'Synced '+new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'Not synced yet',`<button data-a="sync" ${busy?'disabled':''}>${busy?'◌ Syncing…':ic('sync')+'Sync'}</button>`)
       +`<div class="seg">${['All','NCERT','Bihar','UP'].map(b=>`<button data-a="board" data-v="${b}" class="${b===board?'on':''}">${b==='All'?'All Boards':b}</button>`).join('')}</div>`
       +(board==='All'?`<button class="pri wide" data-a="merge" ${merging||busy?'disabled':''}>${merging?'◌ Merge ho raha hai…':'Sync &amp; Merge'}</button>`:'')
-    :hero(count(all)+' Qs',!get('gkey')?'Add Gemini key to sort':sorting&&sortLeft?sortLeft+' left to sort':kind==='pdf'?'All sources':'Made from theory','<button data-a="old">Manage</button>')
+    :hero(count(all)+' Qs',!get('gkey')?'Add Gemini key to sort':kind==='pdf'?'All sources':'Made from theory','<button data-a="old">Manage</button>')+`<div id="bqsort" class="dash" ${sortText()?'':'hidden'}>${sortText()}</div>`
       +`<div class="seg">${[['pdf','Direct MCQ'],['theory','Theory based']].map(x=>`<button data-a="kind" data-v="${x[0]}" class="${kind===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
   const pins=J('pins',[]);const total_=k=>count(all.filter(c=>c.s===k));keys.sort((x,y)=>pins.includes('q:'+y)-pins.includes('q:'+x)||total_(y)-total_(x));
   box.innerHTML=tabs()+top+(keys.length?`<h3>Subjects</h3><div class="grid">${keys.map(k=>{const n=count(all.filter(c=>c.s===k)),art=ART[ARTKEY[k]||k]||ART.custom;
@@ -2119,7 +2172,7 @@ function quiz(shake){
   <div class="qz-prog"><i style="width:${(i+1)/qs.length*100}%"></i></div>
   <div class="qz-card"><small>${q.sub?esc(q.sub)+' · ':''}Question ${i+1}${q.pdf?' · From PDF':''}${Z.mock?', Time <b id="bqt">'+left()+'</b>':''}</small><div class="qz-q">${esc(q.t)}</div>
   ${q.o.map((o,n)=>{const c=done?(n===q.a?'ok':n===a?'no':''):Z.mock&&n===a?'pick':'';return`<button class="qz-opt ${c} ${shake&&c==='no'?'shake':''}" data-a="ans" data-v="${n}" ${done?'disabled':''}><b>${'ABCD'[n]||n+1}</b><span class="grow">${esc(o)}</span>${c==='ok'?'✓':c==='no'?'✗':''}</button>`}).join('')}</div>
-  ${done&&q.e?`<div class="qz-note ${a===q.a?'ok':'no'}"><strong>Explanation</strong><p>${esc(q.e)}</p></div>`:''}${done?'<button class="plain wide" data-a="report">'+(X[q.id]?'Reported':'Report wrong answer')+'</button>':''}
+  ${done&&q.e?`<div class="qz-note ${a===q.a?'ok':'no'}"><strong>Explanation</strong><p>${esc(q.e)}</p></div>`:''}${done?'<button class="plain wide" data-a="report">'+(X[q.id]?'Reported':'Report wrong answer')+'</button>':''}${Z.mock?'':aiPanel(q,i)}
   <div class="qz-foot" style="bottom:${document.querySelector('nav')?.offsetHeight||0}px"><button class="plain" data-a="prev" ${i?'':'disabled'}>Previous</button><button class="plain" data-a="skip">Skip</button><button class="qz-go" data-a="next">${i<qs.length-1?'Next':'Finish'}</button></div></div>`;
   box.innerHTML=`<div class="qwrap">${box.innerHTML}<aside class="side">${palHTML()}</aside></div>`;
   if(!shake)scrollTo(0,0);
@@ -2149,6 +2202,8 @@ box.onclick=e=>{
   else if(a==='old'){inOld=true;quizHome()}
   else if(a==='sync')sync();
   else if(a==='merge')mergeNow();
+  else if(a==='aicheck'||a==='aiundo'||a==='aiset')aiAct(a,v);
+  else if(a==='resort'){sortErr='';sortWait=0;aiFix()}
   else if(a==='board'){board=v;sub='';home()}
   else if(a==='sub'){if(el.getAttribute('aria-disabled')==='true')return;sub=v;cls='All';find='';home();scrollTo(0,0)}
   else if(a==='back'){sub='';home()}
@@ -2228,10 +2283,11 @@ function weak(h){
   return l.length?'<h3>Weak chapters</h3>'+l.map(x=>`<div class="dash"><strong>${esc(x[0])}</strong><div class="meter"><i class="no" style="flex:${x[1]}"></i><i class="ok" style="flex:${x[2]-x[1]}"></i></div><span class="nums"><i class="bad">${x[1]} wrong + skipped</i><i>of ${x[2]} questions</i></span></div>`).join(''):'';
 }
 /* ---- cloud backup: PDF quiz wale Drive sync ke saath (board='_bk' se chhupa rehta hai) ---- */
-async function backup(){try{await qzPut({id:'bq-backup',n:'',s:'',ch:'',board:'_bk',full:false,done:true,skip:0,q:[],data:{p:P,b:B,x:X,h:read('bq:h',[]),c:read('bq:ai2',{}),n:read('bq:plan',{}),j:read('bq:join',{})}});qzSync()?.catch(()=>{})}catch(e){}}
+async function backup(){try{await qzPut({id:'bq-backup',n:'',s:'',ch:'',board:'_bk',full:false,done:true,skip:0,q:[],data:{f:read('bq:fix',{}),p:P,b:B,x:X,h:read('bq:h',[]),c:read('bq:ai2',{}),n:read('bq:plan',{}),j:read('bq:join',{})}});qzSync()?.catch(()=>{})}catch(e){}}
 async function restore(){try{const d=(await qzGet('bq-backup'))?.data;if(!d)return;
   for(const[t,src,k]of[[P,d.p,'bq:p'],[X,d.x,'bq:x'],[B,localStorage.getItem('bq:b')?{}:d.b,'bq:b']]){for(const i in src)if(!(i in t))t[i]=src[i];save(k,t)}
   save('bq:ai2',{...d.c,...read('bq:ai2',{})});
+  save('bq:fix',{...d.f,...read('bq:fix',{})});
   for(const[k,v]of[['bq:plan',d.n],['bq:join',d.j]])if(v&&!localStorage.getItem(k))save(k,v);
   saveH([...new Map([...d.h,...read('bq:h',[])].map(x=>[x.t,x])).values()])}catch(e){}}
 /* ---- phone ka back button ---- */
@@ -2689,28 +2745,46 @@ const NORM={history:'his',polity:'pol',phy:'sci',chem:'sci',bio:'sci'};
 const FC=new WeakMap();
 /* Gemini har sawal ka chapter tay karta hai; jawab phone mein yaad, keyword sirf tab tak */
 const FAM=['sci','his','pol','geo','sst','gk'],idOf=f=>f.sub+'|'+f.name;
-let sorting=false,sortWait=0,sortLeft=0;
+let sorting=false,sortWait=0,sortLeft=0,sortErr='';
+const inTime=p=>Promise.race([p,new Promise((ok,no)=>setTimeout(()=>no(Error('Gemini se jawab nahi aaya')),90000))]);
+let sortTimer=0,sortList=null,sortFor=null,sortKind='';
+function sortText(){
+  if(!get('gkey'))return'';
+  if(sortErr)return`Sorting ruki: ${esc(sortErr)}${sortErr==='phone storage full'?'':' · 5 sec me khud retry'} · ${sortLeft} bache <button class="pri" data-a="resort">Retry</button>`;
+  if(sorting)return`◌ Sorting chal rahi hai… ${sortLeft} bache`;
+  return sortList&&!sortLeft?'✓ Sorting poori':'';
+}
+function paintSort(){const e=box.querySelector('#bqsort');if(e){const t=sortText();e.innerHTML=t;e.hidden=!t}}
 async function aiFix(){
   if(sorting||!get('gkey')||Date.now()<sortWait)return;
-  const map=read('bq:ai2',{}),todo=new Map();
-  for(const c of splitChapters('PDF'))if(FAM.includes(NORM[c.s]||c.s))for(const q of c.qs)if(q.f===undefined&&!(q.id in map))todo.set(q.id,{q,ch:c.name});
-  const l=[...todo.values()];sortLeft=l.length;if(!l.length)return;
-  sorting=true;
+  clearTimeout(sortTimer);sortErr='';
+  const map=read('bq:ai2',{}),key=kind;
+  if(!sortList||sortFor!==pdf||sortKind!==key){
+    const todo=new Map();
+    for(const c of splitChapters('PDF'))if(FAM.includes(NORM[c.s]||c.s))for(const q of c.qs)if(q.f===undefined&&!(q.id in map))todo.set(q.id,{q,ch:c.name});
+    sortList=[...todo.values()];sortFor=pdf;sortKind=key;
+  }
+  const l=sortList.filter(x=>!(x.q.id in map));sortLeft=l.length;if(!l.length){paintSort();return}
+  sorting=true;paintSort();
   const list=FIX.map((f,i)=>i+' = '+f.sec+' > '+f.name).join('\n');
   try{
     for(let a=0;a<l.length;a+=40){
       const part=l.slice(a,a+40);
-      const j=await qzGen({contents:[{parts:[{text:'Put each exam question into exactly one chapter, judging by its meaning. c is the chapter number, or -1 if none fits (maths, language, current affairs, computer and so on). Chapters:\n'+list+'\nQuestions:\n'+JSON.stringify(part.map((x,i)=>({i,q:x.q.t.slice(0,400),o:x.q.o.join(' | ').slice(0,200),from:x.ch})))}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{i:{type:'INTEGER'},c:{type:'INTEGER'}},required:['i','c']}}}});
+      const j=await inTime(qzGen({contents:[{parts:[{text:'Put each exam question into exactly one chapter, judging by its meaning. c is the chapter number, or -1 if none fits (maths, language, current affairs, computer and so on). Chapters:\n'+list+'\nQuestions:\n'+JSON.stringify(part.map((x,i)=>({i,q:x.q.t.slice(0,400),o:x.q.o.join(' | ').slice(0,200),from:x.ch})))}]}],generationConfig:{responseMimeType:'application/json',temperature:0,responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{i:{type:'INTEGER'},c:{type:'INTEGER'}},required:['i','c']}}}}));
       const now=read('bq:ai2',{});
       for(const x of JSON.parse(j.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('')))if(part[x.i])now[part[x.i].q.id]=FIX[x.c]?idOf(FIX[x.c]):'';
-      if(!save('bq:ai2',now))break;
+      if(!save('bq:ai2',now)){sortErr='phone storage full';break}
+      sortErr='';
       sortLeft=Math.max(0,l.length-a-40);FC.delete(pdf);
-      if(!Z&&box.isConnected&&tab==='pdf'&&!sub&&!box.querySelector('.shade'))home();
+      paintSort();
       await qzSleep(6000);
     }
-    backup();
-  }catch(e){sortWait=Date.now()+(e.status===429?600000:120000)}
+    if(!sortErr){backup();if(!Z&&box.isConnected&&tab==='pdf'&&!sub&&!box.querySelector('.shade'))setTimeout(home,50)}
+  }catch(e){sortErr=e.status===429?'Gemini quota khatam':String(e.message).slice(0,90)}
   sorting=false;
+  /* error par 5 sec me khud dobara; storage full ho to nahi, warna quota bekaar jayega */
+  if(sortErr&&sortErr!=='phone storage full'){sortWait=0;sortTimer=setTimeout(aiFix,5000)}
+  paintSort();
 }
 function fixedChapters(l){
   const ai=read('bq:ai2',{});
