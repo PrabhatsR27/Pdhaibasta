@@ -542,7 +542,14 @@ async function main() {
     }
 
     if (typeof rec.pageOffset !== 'number') rec.pageOffset = 0;
-    const chunk = await slicePdfChunk(pdfBuffer, rec.pageOffset, PAGES_PER_CHUNK);
+    let chunk;
+    try {
+      chunk = await slicePdfChunk(pdfBuffer, rec.pageOffset, PAGES_PER_CHUNK);
+    } catch (e) {
+      console.warn(` -> [${elapsedStr()}] pdf-lib failed on "${rec.n}" (${e.message}). Sending full PDF directly without chunking...`);
+      chunk = { buffer: pdfBuffer, totalPages: 1, startPage: 0, endPage: 1, isFull: true };
+    }
+
     const have = new Set(rec.q.map(x => norm(x.t + x.o.join(''))));
     let emptyStreak = 0;
     const pdfUriCache = new Map(); // keyIdx -> file_uri
